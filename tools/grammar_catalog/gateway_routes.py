@@ -10,7 +10,7 @@ ROUTES = {
     "ntp": (("identity", "transition-law", "progressive-units", "recursive-source", "rule-learning", "lexical-denotation") + RELATIONAL_FAMILIES, ("operation", "input"), ()),
     "ayat.read": (("rule-routing", "discourse", "arabic-governors"), ("text",), ("withdraw","withdraw_context","question","scene")),
     "text.read": (("recursive-source", "epistemic-measurement", "signed-inference", "arabic-governors", "rule-routing", "rule-learning", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("question", "answer", "question_cycle", "question_chain", "witness_recall", "licensed_speech")),
-    "cognitive.orchestrate": (("rule-routing", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("source_id", "lexical_text", "context", "mode", "usage_context")),
+    "cognitive.orchestrate": (("rule-routing", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("source_id", "lexical_text", "context", "mode", "usage_context", "slge_profile", "slge_task")),
     "cognitive.lesson": (("lexical-denotation", "identity", "transition-law", "morphology", "numeric-program", "rule-learning") + RELATIONAL_FAMILIES, ("lesson",), ()),
     "sources.seal": (("lexical-denotation", "rule-learning"), ("operation",), ()),
     "concept.matrix": (("lexical-denotation", "rule-learning"), ("version",), ()),
