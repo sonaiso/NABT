@@ -17,13 +17,16 @@ OPERATIONS = {
     "count_source_bytes": {
         "contract_id": "slge.count-source-bytes.v1",
         "scope": "exact UTF-8 encoding of the original request text",
-        "source_refs": ["RawInput.raw_text"],
+        "source_refs": ["RawInput.raw_text", "docs/SLGE_PIPELINE_V1_AR.md"],
+        "test_refs": ["tests/test_slge_pipeline.py::test_source_byte_count_is_exact_and_fixed_operation_only"],
         "evidence_kind": "source_identity",
     },
     "count_licensed_occurrences": {
         "contract_id": "slge.count-licensed-occurrences.v1",
         "scope": "occurrences accepted by the installed orchestration morphology owner",
-        "source_refs": ["owner_reports.morphology"],
+        "source_refs": ["tools/grammar_catalog/orchestration.py::_lexical",
+                        "owner_reports.morphology"],
+        "test_refs": ["tests/test_slge_pipeline.py::test_occurrence_count_requires_exact_source_bound_owner"],
         "evidence_kind": "owner_license",
     },
 }
@@ -135,7 +138,7 @@ def compose(request, report):
 
     reports = report.get("owner_reports", {})
     ledger = report.get("dispatch_ledger", [])
-    parse_status = "OWNER_REPORTS_PRESERVED" if reports else "DEFER"
+    parse_status = ("OWNER_REPORTS_PRESERVED_WITH_LIMITS" if reports else "DEFER")
     frame = _frame(report, task)
     domains = _domains(report)
     retrieved = [{"owner": row.get("name"), "record_id": row.get("record_id"),
@@ -176,7 +179,9 @@ def compose(request, report):
         "stages": [
             {"id": "raw_input", "status": "PRESERVED", "source_sha256": source["sha256"]},
             {"id": "multi_reading_parse", "status": parse_status,
-             "owner_reports_ref": "/owner_reports", "owner_reports_sha256": _digest(reports)},
+             "owner_reports_ref": "/owner_reports", "owner_reports_sha256": _digest(reports),
+             "stopped_at": report.get("stopped_at"),
+             "unexecuted_layers": deepcopy(report.get("unexecuted_layers", []))},
             {"id": "intent_proposition_frame", "status": frame["status"], "value": frame},
             {"id": "multi_domain_membership", "status": domains["status"], "value": domains},
             {"id": "documented_retrieval", "status": "OWNER_RECEIPTS_ONLY" if retrieved else "NO_RETRIEVAL",
