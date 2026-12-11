@@ -2267,3 +2267,31 @@ request mutation checks, independent gateway replay and frozen training replay.
 It is a prerequisite of `make check` and `io-gateway-native`. Actual full release
 gate and CI outcomes are retained with the PR; this paragraph does not assert
 that merely discovering a test executes it. See `docs/NTL_UPDATE_MEMORY_V1_AR.md`.
+
+## Recursive NABT–NTL–NTP composition over A116 (2026-12-11)
+
+`Nabt.NabtNtlNtpComposition` adds three declarations to the exact theorem
+manifest. `encodeA116Surface_valid` proves the bounded encoding of the existing
+`Fin 29 × Fin 4` cells; `declared_a116_cell_count` reuses the existing
+116/87/29 count; and `nabt_ntl_ntp_recursive_composition` lifts
+`RealizationContracts` over every finite `Certified` seed/unary/binary tree.
+The component predicates for NABT acceptance, NTL witness licensing, NTP receipt
+replay and guardian clearance are explicit contract parameters. Thus the result
+is conditional on each real primitive operation proving its contract; Lean does
+not infer Python-to-Lean refinement or app correctness from names or types.
+
+The compiled proof catalogue now records 1,667 declarations and is pinned with
+all generated layer references under
+`evidence/nabt_ntl_ntp_composition_v1/integration`. The proof audit completed:
+1,667 manifest declarations were exported, and the observed axioms were only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+The `ntl-update-memory-check` gate completed: the native finite owner matched
+all 32 states; all 15 focused tests passed; and the added public NTP lesson case
+recomputed the NTL answer after witness withdrawal, replayed against the
+original request, and rejected a tampered receipt. Frozen training replay also
+matched its recorded model and metrics. These runtime checks cover the update
+lesson route and its current finite owner, not every adapter or domain. The
+complete `make test`, `make conformance` and `make check` outcomes must be
+recorded separately after they finish; no full release pass is inferred from
+these focused results.
