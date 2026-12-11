@@ -2294,4 +2294,6 @@ matched its recorded model and metrics. These runtime checks cover the update
 lesson route and its current finite owner, not every adapter or domain. The
 complete `make test`, `make conformance` and `make check` outcomes must be
 recorded separately after they finish; no full release pass is inferred from
-these focused results.
+these focused results. Mashru's reader keeps its own frozen, content-pinned
+catalogue; its selector is independent of the refreshed NABT catalogue so a
+new Lean index cannot silently invalidate Mashru's retained owner reference.
