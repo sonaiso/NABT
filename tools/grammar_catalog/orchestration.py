@@ -53,7 +53,8 @@ def dispatch(cursor, layer, profile, mask, *, policy=None):
 
 def validate(request):
     if type(request) is not dict or "text" not in request or set(request) - {
-            "text", "source_id", "lexical_text", "context", "mode", "usage_context"}:
+            "text", "source_id", "lexical_text", "context", "mode", "usage_context",
+            "slge_profile", "slge_task"}:
         raise ValueError("Expected source and installed owner inputs; caller licenses are forbidden")
     _encoded(request, 262144)
     from tools.lexical_training.contextual_alignment import validate_request
@@ -70,6 +71,11 @@ def validate(request):
     if "usage_context" in request:
         from .usage_witness import validate_context
         validate_context(request["usage_context"])
+    if "slge_profile" in request:
+        from .slge_pipeline import validate_profile
+        validate_profile(request["slge_profile"], request.get("slge_task"))
+    elif "slge_task" in request:
+        raise ValueError("slge_task requires an explicit SLGE profile")
     return deepcopy(request)
 
 
@@ -230,6 +236,9 @@ def run(request, *, _recover=True):
         result["source_reading"] = {"branch_status": "NOT_ATTEMPTED_AFTER_SOURCE_REJECTION",
                                     "derived_sources": [], "occurrences": []}
         result["conditional_readings"] = []
+        if "slge_profile" in p:
+            from .slge_pipeline import compose
+            result["slge_pipeline"] = compose(p, result)
         return result
     if _recover:
         from tools.arabic_training.source_reading import analyze as read_source
@@ -246,11 +255,14 @@ def run(request, *, _recover=True):
                 # Discourse context declares entities/participants, without
                 # source offsets. Replay those premises on the new text.
                 # Usage witnesses, in contrast, bind exact source occurrences.
-                branch={k:v for k,v in p.items() if k not in {'text','source_id','usage_context'}}
+                branch={k:v for k,v in p.items() if k not in {'text','source_id','usage_context','slge_profile','slge_task'}}
                 branch.update(text=candidate['text'],source_id=derived_id)
                 result['conditional_readings'].append({'reading':candidate,'source_id':derived_id,
                     'parent_claim_promoted':False,'withheld_parent_context':['usage_context'],
                     'result':run(branch,_recover=False)})
+    if "slge_profile" in p:
+        from .slge_pipeline import compose
+        result["slge_pipeline"] = compose(p, result)
     return result
 
 
