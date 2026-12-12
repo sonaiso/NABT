@@ -83,6 +83,12 @@ ntl-update-memory-check: io-gateway-build
 
 check io-gateway-native: ntl-update-memory-check
 
+.PHONY: composition-application-check
+composition-application-check: io-gateway-build
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_composition_application_contracts -v
+
+check io-gateway-native: composition-application-check
+
 .PHONY: ntp-check
 ntp-check:
 	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients -v

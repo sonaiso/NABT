@@ -1677,7 +1677,10 @@ def theoremManifest : List Name := [
   ``Nabt.UpdateMemory.signature_injective,
   ``Nabt.UpdateMemory.present_collision,
   ``Nabt.UpdateMemory.same_law_separates,
-  ``Nabt.UpdateMemory.no_answer_only_update
+  ``Nabt.UpdateMemory.no_answer_only_update,
+  ``Nabt.UpdateMemory.withdrawal_recomputes_projection,
+  ``Nabt.UpdateMemory.active_property_and_law_projection,
+  ``Nabt.UpdateMemory.withdrawn_law_projection
 ]
 
 run_cmd do
