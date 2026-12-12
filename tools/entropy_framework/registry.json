@@ -2256,14 +2256,16 @@
         "id": "numeric-program",
         "title_ar": "البرنامج العددي القابل لإعادة التنفيذ",
         "formal_modules": [
-          "Nabt.Program"
+          "Nabt.Program",
+          "Nabt.SLGECore"
         ],
         "runtime_paths": [
           "src/nabt/program.py",
           "tools/grammar_catalog/operation_runtime.py",
           "tools/lexical_training/ntl_curriculum.py",
           "tools/lexical_training/ntl_course.py",
-          "tools/lexical_training/ntl_core.py"
+          "tools/lexical_training/ntl_core.py",
+          "src/nabt/slge_core.py"
         ],
         "native_targets": [],
         "entrypoint_ids": [
@@ -2279,16 +2281,20 @@
           "tests/test_operation_rag.py",
           "tests/test_ntl_curriculum.py",
           "tests/test_ntl_course.py",
-          "tests/test_ntl_core.py"
+          "tests/test_ntl_core.py",
+          "tests/test_slge_core.py"
         ],
         "doc_paths": [
           "docs/INTEGRATION.md",
           "docs/OPERATION_RAG_V1_AR.md",
-          "docs/NTL_CURRICULUM_AR.md"
+          "docs/NTL_CURRICULUM_AR.md",
+          "docs/SLGE_AR_CORE_V0_1_AR.md"
         ],
-        "scope": "The existing inert instruction language compiles and replays shape, learning, source revision and controlled text-query workflows with typed domains.",
+        "scope": "The bounded SLGE-AR Core v0.1 token grammar parses arithmetic expressions, assignments, branches and bounded loops, compiles to a structured execution graph, and is semantically equivalent in the Lean specification. The Python UTF-8 lexer has conformance tests but is not refined by the Lean proof.",
         "open_debts": [
-          "Program serialization and domain preservation do not prove a full refinement of the Python interpreter or confer theorem authority on a number."
+          "The Lean completeness theorem begins from normalized tokens; Python UTF-8 tokenization and source-to-token identity are tested, not formally proved.",
+          "SLGE-AR Core v0.1 has no multi-statement blocks, functions, unbounded while loops, static contract language, or proof of arbitrary Arabic prose understanding; these remain future grammar versions.",
+          "The Python runtime implementation is tested against examples but is not mechanically extracted from or formally refined to the Lean evaluator."
         ]
       },
       {
