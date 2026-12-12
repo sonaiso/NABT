@@ -2267,3 +2267,47 @@ request mutation checks, independent gateway replay and frozen training replay.
 It is a prerequisite of `make check` and `io-gateway-native`. Actual full release
 gate and CI outcomes are retained with the PR; this paragraph does not assert
 that merely discovering a test executes it. See `docs/NTL_UPDATE_MEMORY_V1_AR.md`.
+
+## Recursive NABT–NTL–NTP composition over A116 (2026-12-11)
+
+`Nabt.NabtNtlNtpComposition` adds three declarations to the exact theorem
+manifest. `encodeA116Surface_valid` proves the bounded encoding of the existing
+`Fin 29 × Fin 4` cells; `declared_a116_cell_count` reuses the existing
+116/87/29 count; and `nabt_ntl_ntp_recursive_composition` lifts
+`RealizationContracts` over every finite `Certified` seed/unary/binary tree.
+The component predicates for NABT acceptance, NTL witness licensing, NTP receipt
+replay and guardian clearance are explicit contract parameters. Thus the result
+is conditional on each real primitive operation proving its contract; Lean does
+not infer Python-to-Lean refinement or app correctness from names or types.
+
+The compiled proof catalogue now records 1,670 declarations and is pinned with
+all generated layer references under
+`evidence/nabt_ntl_ntp_composition_v1_1/integration`. The proof audit completed:
+1,670 manifest declarations were exported, and the observed axioms were only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+The `ntl-update-memory-check` gate completed: the native finite owner matched
+all 32 states; all focused tests passed; and the public NTP lesson case
+recomputed the NTL answer after witness withdrawal, replayed against the
+original request, and rejected a tampered receipt. Frozen training replay also
+matched its recorded model and metrics.
+
+`composition-application-check` now exercises every application ID in the
+installed operation adapter table through the public gateway and fresh replay,
+checks the bound owner source and input/output contract, and rejects status or
+semantic-authority promotion. The lesson sample checks exact withdrawal
+recomputation; a separate `ntp.forward` sample checks A116 restoration and its
+observation-only ceiling. This is finite integration conformance, not a proof
+that arbitrary Python implementations refine Lean contracts. Each Python/Lean
+refinement bridge remains open unless separately discharged for that owner.
+Continuation verification on 2026-12-12: `make formal` and `make conformance`
+passed; the proof-catalogue and grammar-link check passed with 1,670 declarations
+and no unresolved links; `make test` passed all 4,593 tests with 250 explicit
+skips; the 15-test update-memory gate passed across all 32 finite states and
+reproduced its retained training metrics; and the 13-adapter public-gateway and
+replay gate passed. `make check` was started but interrupted before completion
+while rerunning the full test suite, so no aggregate release-gate pass is claimed.
+Mashru's reader keeps its own frozen,
+content-pinned catalogue; its selector is independent of the refreshed NABT
+catalogue so a new Lean index cannot silently invalidate its retained owner
+reference.

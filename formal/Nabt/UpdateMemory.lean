@@ -33,6 +33,7 @@ def observe (m : Memory) : Answer :=
 
 def addProperty (m : Memory) : Memory := (true, m.2)
 def addLaw (m : Memory) : Memory := (m.1, true, m.2.2)
+def withdrawLaw (m : Memory) : Memory := (m.1, false, m.2.2)
 def signature (m : Memory) := (observe m, observe (addProperty m), observe (addLaw m))
 
 def memories : List Memory :=
@@ -75,5 +76,29 @@ theorem no_answer_only_update :
         f (observe (true, false, false, false, false)) := (hf _).symm
     _ = f (observe (false, true, false, false, false)) := congrArg f present_collision
     _ = observe (addLaw (false, true, false, false, false)) := hf _
+
+/-- Withdrawing the active law recomputes its dependent capacity slot. -/
+theorem withdrawal_recomputes_projection (m : Memory) :
+    observe (withdrawLaw m) =
+      (false, m.2.2.1, m.2.2.2.1, m.2.2.2.2) := by
+  cases m with
+  | mk property rest =>
+    cases rest with
+    | mk law rest =>
+      cases rest with
+      | mk eventPositive rest =>
+        cases rest with
+        | mk eventNegative state =>
+          cases property <;> cases law <;> cases eventPositive <;>
+            cases eventNegative <;> cases state <;> decide
+
+theorem active_property_and_law_projection :
+    observe (true, true, false, false, false) = (true, false, false, false) := by
+  decide
+
+theorem withdrawn_law_projection :
+    observe (withdrawLaw (true, true, false, false, false)) =
+      (false, false, false, false) := by
+  decide
 
 end Nabt.UpdateMemory
