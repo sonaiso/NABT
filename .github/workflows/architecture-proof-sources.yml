@@ -1,0 +1,42 @@
+name: Isolated architecture proof sources
+on:
+  push:
+    branches: [slge/architecture-proof-source-snapshot-v1]
+permissions:
+  contents: read
+jobs:
+  snapshot:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - name: Collect only pinned formal libraries and proof catalogs
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd "$RUNNER_TEMP"
+          mkdir -p snapshot
+          git init snapshot/NABT
+          git -C snapshot/NABT remote add origin https://github.com/sonaiso/NABT.git
+          git -C snapshot/NABT fetch --depth=1 --filter=blob:none origin edc1771ba14a9650bf806907e8c24917c0cf7a3c
+          git -C snapshot/NABT sparse-checkout init --cone
+          git -C snapshot/NABT sparse-checkout set formal vendor/mashru vendor/alghanem-a116 evidence/nabt_ntl_ntp_composition_v1_1/integration evidence/morphology_concepts_v1/integration integrations tools
+          git -C snapshot/NABT checkout --detach FETCH_HEAD
+          test "$(git -C snapshot/NABT rev-parse HEAD)" = edc1771ba14a9650bf806907e8c24917c0cf7a3c
+          git init snapshot/Algebra
+          git -C snapshot/Algebra remote add origin https://github.com/Saleh1967/Algebra.git
+          git -C snapshot/Algebra fetch --depth=1 origin 5d131b565e9fd953cbb625b538aae050ce1fef5d
+          git -C snapshot/Algebra checkout --detach FETCH_HEAD
+          test "$(git -C snapshot/Algebra rev-parse HEAD)" = 5d131b565e9fd953cbb625b538aae050ce1fef5d
+          printf '%s\n' 'NABT edc1771ba14a9650bf806907e8c24917c0cf7a3c' 'Algebra 5d131b565e9fd953cbb625b538aae050ce1fef5d' > snapshot/REVISIONS.txt
+          tar --exclude=.git -czf proof-sources.tar.gz -C snapshot .
+          sha256sum proof-sources.tar.gz > proof-sources.sha256
+      - name: Upload pinned source snapshot
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: slge-architecture-proof-sources-v1
+          path: |
+            ${{ runner.temp }}/proof-sources.tar.gz
+            ${{ runner.temp }}/proof-sources.sha256
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
