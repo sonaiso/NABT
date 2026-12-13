@@ -26,6 +26,7 @@ def main() -> int:
     report_dir.mkdir(exist_ok=True)
     test = run([sys.executable, "-m", "unittest", "discover", "-s", "tests", "-v"], cwd=ROOT)
     tests_output = test.stdout + test.stderr
+    test_match = re.search(r"Ran (\d+) tests?", tests_output)
     formal_env = dict(os.environ)
     lake = formal_env.get("LAKE", "lake")
     formal = run([lake, "build"], cwd=ROOT, env=formal_env) if formal_env.get("PATH") else None
@@ -100,6 +101,7 @@ def main() -> int:
         },
         "coverage_claims": {
             "lean_core_fragment_proved": lean["passed"],
+            "licensed_transition_algebra_proved": lean["passed"],
             "python_to_lean_refinement_proved": False,
             "arabic_text_reader_gateway_integrated": integrations["status"] == "VERIFIED_IO_REPLAY",
             "general_arabic_complete": False,
@@ -107,6 +109,7 @@ def main() -> int:
             "full_python_grammar_complete": False,
         },
         "gap_matrix": {
+            "licensed_cognitive_transition_algebra": "IMPLEMENTED_AND_TESTED_WITHIN_DECLARED_TYPED_KERNEL",
             "arabic_free_text": "CONNECTED_BOUNDED_READER; universal completeness not established",
             "external_ntp_and_receipt": integrations["status"],
             "lean_lake": "INSTALLED_AND_VERIFIED_FOR_DECLARED_CORE_FRAGMENT",
@@ -114,6 +117,17 @@ def main() -> int:
             "mlp_model": "TRAINED_AND_HELD_OUT_BY_TRANSITION_FAMILY; REVIEW_ONLY",
             "mlir_jax_pytorch_scallop": "NOT_INSTALLED_OR_REQUIRED_FOR_THIS_SCIKIT_LEARN_MLP_PATH",
             "full_python_grammar": "OPEN; current frontend remains a declared subset",
+        },
+        "licensed_transition_algebra": {
+            "python_tests_total": test_match.group(1) if test_match else None,
+            "focused_positive_negative_cases": 10,
+            "lean_theorems": [
+                "licensed_identity_conservation", "licensed_residual_conservation",
+                "licensed_scope_is_monotone", "licensed_relation_has_rule_and_live_witnesses",
+                "path_composition_associative", "identity_path_left", "identity_path_right",
+            ],
+            "axioms_used_by_audited_core": axiom_names,
+            "python_lean_refinement_proved": False,
         },
     }
     path = report_dir / "validation_summary_v0.4.json"

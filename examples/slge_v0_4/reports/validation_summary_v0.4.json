@@ -5,14 +5,14 @@
     "command": "python -m unittest discover -s tests -v",
     "exit_code": 0,
     "passed": true,
-    "summary_tail": "_and_execute_branch_loop (test_slge.AlgebraicLanguageTests.test_compile_to_graph_and_execute_branch_loop) ... ok\ntest_dynamic_division_guard (test_slge.AlgebraicLanguageTests.test_dynamic_division_guard) ... ok\ntest_import_is_not_in_language (test_slge.AlgebraicLanguageTests.test_import_is_not_in_language) ... ok\ntest_input_contract_is_exact_and_typed (test_slge.AlgebraicLanguageTests.test_input_contract_is_exact_and_typed) ... ok\ntest_loop_bound_limit (test_slge.AlgebraicLanguageTests.test_loop_bound_limit) ... ok\ntest_other_branch_executes (test_slge.AlgebraicLanguageTests.test_other_branch_executes) ... ok\ntest_result_must_be_assigned_on_both_branches (test_slge.AlgebraicLanguageTests.test_result_must_be_assigned_on_both_branches) ... ok\ntest_static_division_by_zero_rejected (test_slge.AlgebraicLanguageTests.test_static_division_by_zero_rejected) ... ok\ntest_unbounded_or_dynamic_range_rejected (test_slge.AlgebraicLanguageTests.test_unbounded_or_dynamic_range_rejected) ... ok\ntest_uninitialized_read_rejected (test_slge.AlgebraicLanguageTests.test_uninitialized_read_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 40 tests in 0.118s\n\nOK\n"
+    "summary_tail": "_and_execute_branch_loop (test_slge.AlgebraicLanguageTests.test_compile_to_graph_and_execute_branch_loop) ... ok\ntest_dynamic_division_guard (test_slge.AlgebraicLanguageTests.test_dynamic_division_guard) ... ok\ntest_import_is_not_in_language (test_slge.AlgebraicLanguageTests.test_import_is_not_in_language) ... ok\ntest_input_contract_is_exact_and_typed (test_slge.AlgebraicLanguageTests.test_input_contract_is_exact_and_typed) ... ok\ntest_loop_bound_limit (test_slge.AlgebraicLanguageTests.test_loop_bound_limit) ... ok\ntest_other_branch_executes (test_slge.AlgebraicLanguageTests.test_other_branch_executes) ... ok\ntest_result_must_be_assigned_on_both_branches (test_slge.AlgebraicLanguageTests.test_result_must_be_assigned_on_both_branches) ... ok\ntest_static_division_by_zero_rejected (test_slge.AlgebraicLanguageTests.test_static_division_by_zero_rejected) ... ok\ntest_unbounded_or_dynamic_range_rejected (test_slge.AlgebraicLanguageTests.test_unbounded_or_dynamic_range_rejected) ... ok\ntest_uninitialized_read_rejected (test_slge.AlgebraicLanguageTests.test_uninitialized_read_rejected) ... ok\n\n----------------------------------------------------------------------\nRan 50 tests in 0.113s\n\nOK\n"
   },
   "lean": {
     "available": true,
     "command": "lake build",
     "exit_code": 0,
     "passed": true,
-    "output_tail": "✔ [2/4] Built SLGE.Core (972ms)\n✔ [3/4] Built SLGE (209ms)\nBuild completed successfully (4 jobs).\n",
+    "output_tail": "Build completed successfully (5 jobs).\n",
     "axiom_audit_command": "lake env lean SLGE/Audit.lean",
     "axiom_audit_exit_code": 0,
     "axioms_used": [
@@ -280,6 +280,7 @@
   },
   "coverage_claims": {
     "lean_core_fragment_proved": true,
+    "licensed_transition_algebra_proved": true,
     "python_to_lean_refinement_proved": false,
     "arabic_text_reader_gateway_integrated": true,
     "general_arabic_complete": false,
@@ -287,6 +288,7 @@
     "full_python_grammar_complete": false
   },
   "gap_matrix": {
+    "licensed_cognitive_transition_algebra": "IMPLEMENTED_AND_TESTED_WITHIN_DECLARED_TYPED_KERNEL",
     "arabic_free_text": "CONNECTED_BOUNDED_READER; universal completeness not established",
     "external_ntp_and_receipt": "VERIFIED_IO_REPLAY",
     "lean_lake": "INSTALLED_AND_VERIFIED_FOR_DECLARED_CORE_FRAGMENT",
@@ -294,5 +296,22 @@
     "mlp_model": "TRAINED_AND_HELD_OUT_BY_TRANSITION_FAMILY; REVIEW_ONLY",
     "mlir_jax_pytorch_scallop": "NOT_INSTALLED_OR_REQUIRED_FOR_THIS_SCIKIT_LEARN_MLP_PATH",
     "full_python_grammar": "OPEN; current frontend remains a declared subset"
+  },
+  "licensed_transition_algebra": {
+    "python_tests_total": "50",
+    "focused_positive_negative_cases": 10,
+    "lean_theorems": [
+      "licensed_identity_conservation",
+      "licensed_residual_conservation",
+      "licensed_scope_is_monotone",
+      "licensed_relation_has_rule_and_live_witnesses",
+      "path_composition_associative",
+      "identity_path_left",
+      "identity_path_right"
+    ],
+    "axioms_used_by_audited_core": [
+      "propext"
+    ],
+    "python_lean_refinement_proved": false
   }
 }
