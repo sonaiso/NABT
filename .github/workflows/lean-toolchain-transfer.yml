@@ -1,0 +1,101 @@
+name: Isolated Lean 4.34.1 archive transfer
+on:
+  push:
+    branches: [slge/lean-toolchain-transfer-4.34.1]
+permissions:
+  contents: read
+jobs:
+  transfer:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download the official pinned release
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p "$RUNNER_TEMP/lean-transfer"
+          cd "$RUNNER_TEMP/lean-transfer"
+          curl --fail --location --retry 2 --connect-timeout 15 --max-time 240 'https://github.com/leanprover/lean4/releases/download/v4.34.1/lean-4.34.1-linux.tar.zst' -o lean-4.34.1-linux.tar.zst
+          echo '47bf4bbd78f70c2e9670598ab7124d92b6efb7330ff33e5fbb4030f6fd72e4e4  lean-4.34.1-linux.tar.zst' | sha256sum --check --strict
+          test "$(stat -c %s lean-4.34.1-linux.tar.zst)" -eq 580432872
+          split -b 64M -d -a 2 lean-4.34.1-linux.tar.zst part-
+          sha256sum part-* > SHA256SUMS.parts
+      - name: Retain component hashes
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-manifest
+          path: ${{ runner.temp }}/lean-transfer/SHA256SUMS.parts
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 00
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-00
+          path: ${{ runner.temp }}/lean-transfer/part-00
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 01
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-01
+          path: ${{ runner.temp }}/lean-transfer/part-01
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 02
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-02
+          path: ${{ runner.temp }}/lean-transfer/part-02
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 03
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-03
+          path: ${{ runner.temp }}/lean-transfer/part-03
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 04
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-04
+          path: ${{ runner.temp }}/lean-transfer/part-04
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 05
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-05
+          path: ${{ runner.temp }}/lean-transfer/part-05
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 06
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-06
+          path: ${{ runner.temp }}/lean-transfer/part-06
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 07
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-07
+          path: ${{ runner.temp }}/lean-transfer/part-07
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
+      - name: Retain archive segment 08
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: lean-4.34.1-transfer-part-08
+          path: ${{ runner.temp }}/lean-transfer/part-08
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 1
