@@ -1840,7 +1840,10 @@
           "src/nabt/counting.py",
           "src/nabt/certificates.py",
           "tools/arabic_training/sign_curriculum.py",
-          "tools/grammar_catalog/operation_runtime.py"
+          "tools/grammar_catalog/operation_runtime.py",
+          "tools/grammar_catalog/graded_count.py",
+          "tools/lexical_training/graded_observer.py",
+          "tools/lexical_training/train_graded_observer.py"
         ],
         "native_targets": [
           "exportTable"
@@ -1852,19 +1855,27 @@
         ],
         "checker_paths": [
           "tools/check_conformance.py",
-          "tools/check_integrity.py"
+          "tools/check_integrity.py",
+          "integrations/graded_count/CountProof.lean",
+          "integrations/graded_count/Certificate.lean",
+          "integrations/graded_count/Export.lean",
+          "integrations/graded_count/verify.py"
         ],
         "test_paths": [
           "tests/test_machine.py",
           "tests/test_counting_review_fixes.py",
           "tests/test_sign_curriculum.py",
-          "tests/test_operation_rag.py"
+          "tests/test_operation_rag.py",
+          "tests/test_graded_count.py",
+          "tests/test_graded_gateway.py",
+          "tests/test_graded_observer.py"
         ],
         "doc_paths": [
           "docs/ARCHITECTURE.md",
           "docs/TAAQOL_FOUNDATION.md",
           "docs/SIGN_ONLY_CURRICULUM_AR.md",
-          "docs/OPERATION_RAG_V1_AR.md"
+          "docs/OPERATION_RAG_V1_AR.md",
+          "integrations/graded_count/README.md"
         ],
         "scope": "The installed 97-state law computes transition/cost effects, compositional execution and exact bounded enumeration/rank/unrank.",
         "open_debts": [
@@ -3716,7 +3727,8 @@
           "lexical-curriculum"
         ],
         "checker_paths": [
-          "tools/evaluate_meaning_preservation_v1.py"
+          "tools/evaluate_meaning_preservation_v1.py",
+          "integrations/graded_count/MeaningProof.lean"
         ],
         "test_paths": [
           "tests/test_meaning_preservation_v1.py",

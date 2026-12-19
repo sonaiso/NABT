@@ -1,0 +1,78 @@
+"""Check the separate Lean integration and compare every bounded DP cell."""
+import argparse
+import json
+import os
+from pathlib import Path
+import re
+import subprocess
+import sys
+import tempfile
+
+HERE = Path(__file__).resolve().parent
+ROOT = HERE.parents[1]
+FORMAL = ROOT / "formal"
+sys.path[:0] = [str(ROOT / "src"), str(ROOT)]
+from nabt.machine import MAX_WEIGHT, STATE_COUNT, Machine
+from tools.grammar_catalog import graded_count as graded
+
+
+def compare(lines):
+    data = iter(lines)
+    checks = 0
+
+    def check(expected, name):
+        nonlocal checks
+        observed = json.loads(next(data, "null"))
+        if (type(observed) is not list or observed != list(expected)
+                or json.dumps(observed) != json.dumps(expected)):
+            raise ValueError(f"Lean export mismatch at {name}")
+        checks += 1
+
+    classes, rows, flags = graded.projection()
+    check(classes, "partition")
+    waqf = Machine()
+    check([waqf.pot(q) for q in range(STATE_COUNT)], "potentials")
+    for i, row in enumerate(rows):
+        check([list(t) for t in row], f"multiplicities {i}")
+    for wasl in (False, True):
+        m = Machine("wasl" if wasl else "waqf")
+        check([int(f[int(wasl)]) for f in flags], m.mode)
+        for f in range(3 * MAX_WEIGHT + 3):
+            for w in range(MAX_WEIGHT + 1):
+                check([graded._count(wasl, f, w, i) for i in range(13)], (m.mode, f, w))
+        for q in range(STATE_COUNT):
+            for w in range(MAX_WEIGHT + 1):
+                if graded.cardinality(m, w, q) != m.count(w, q):
+                    raise ValueError(f"Owner count mismatch at {(m.mode, q, w)}")
+    if next(data, None) is not None:
+        raise ValueError("Trailing export data")
+    return {"checked_lines": checks, "dp_cells": 2 * 51 * 17 * 13,
+            "state_grades": 2 * STATE_COUNT * (MAX_WEIGHT + 1), "classes": len(rows),
+            "scope": "finite execution comparison with theorem-backed Lean lookup"}
+
+
+def verify(lake):
+    subprocess.run([lake, "build", "Nabt.BoundedLaw", "Nabt.MeaningPreservation",
+                    "Nabt.NabtNtlNtpComposition"], cwd=FORMAL, check=True, stdout=sys.stderr)
+    lean = Path(lake).with_name("lean") if Path(lake).is_absolute() else "lean"
+    with tempfile.TemporaryDirectory(prefix="graded-") as work:
+        env = dict(os.environ, LEAN_PATH=os.pathsep.join([work, str(FORMAL / ".lake/build/lib/lean")]))
+        for name in ("CountProof", "Certificate", "MeaningProof", "Export"):
+            src = HERE / (name + ".lean")
+            if re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", src.read_text(encoding="utf-8")):
+                raise ValueError(f"Disallowed proof construct in {name}")
+            out = subprocess.run([lean, "-j1", "-o", str(Path(work) / (name + ".olean")), src.name],
+                                 cwd=HERE, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+            print(out.stdout, file=sys.stderr, flush=True)
+            out.check_returncode()
+            if "sorryAx" in out.stdout or "uses `sorry`" in out.stdout:
+                raise ValueError("Unchecked proof dependency")
+        data = subprocess.run([lean, "--run", "Export.lean"], cwd=HERE, env=env,
+                              stdout=subprocess.PIPE, text=True, check=True).stdout
+        return compare(line for line in data.splitlines() if line.startswith("["))
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--lake", default="lake")
+    print(json.dumps(verify(parser.parse_args().lake)))

@@ -4,8 +4,10 @@ from copy import deepcopy
 from .relational import FAMILIES as RELATIONAL_FAMILIES
 
 
-# This operation has never had a legacy route. Only the NTP envelope can
-# request it. Its family references navigate the same proof and test map.
+# NTP-only operations have no legacy route. Their family references
+# navigate the same proof and test map without registering new theorems.
+GRADED_OPERATION = "graded.count"
+GRADED_FAMILIES = ("identity", "transition-law", "progressive-units")
 DOCUMENT_OPERATION = "document.compose"
 DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
                      "construction", "lexical-denotation") + RELATIONAL_FAMILIES

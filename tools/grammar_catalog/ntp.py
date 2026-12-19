@@ -24,6 +24,9 @@ def validate(payload):
         source(payload['input'])
     elif op == 'think':
         routes.validate('text.read', payload['input'])
+    elif op == routes.GRADED_OPERATION:
+        from .graded_count import validate as validate_count
+        validate_count(payload['input'])
     elif op == routes.DOCUMENT_OPERATION:
         from .document116 import validate as validate_document
         validate_document(payload['input'])
@@ -344,11 +347,16 @@ def execute(route, payload, *, inside_worker=False):
         operation, inputs = p['operation'], p['input']
     elif route == routes.DOCUMENT_OPERATION:
         raise ValueError('Document composition requires the NTP envelope')
+    elif route == routes.GRADED_OPERATION:
+        raise ValueError('Graded counting requires the NTP envelope')
     else:
         operation, inputs = route, payload
     if operation == 'forward':
         from tools.lexical_training.ntp_recursive import forward
         return forward(inputs)
+    if operation == routes.GRADED_OPERATION:
+        from .graded_count import execute as count
+        return count(inputs)
     owner_operation = operation
     representation_source = 'ORIGINAL_INPUT'
     if operation == 'think':
