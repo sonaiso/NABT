@@ -1790,7 +1790,8 @@
         ],
         "checker_paths": [
           "tools/check_integrity.py",
-          "tools/lexical_training/cumulative_v14_audit.py"
+          "tools/lexical_training/cumulative_v14_audit.py",
+          "integrations/document_concept/DocumentProof.lean"
         ],
         "test_paths": [
           "tests/test_cumulative_outcomes.py",
@@ -2599,7 +2600,11 @@
           "tools/grammar_catalog/temporal.py",
           "tools/grammar_catalog/application.py",
           "tools/grammar_catalog/application_cli.py",
-          "tools/grammar_catalog/relational.py"
+          "tools/grammar_catalog/relational.py",
+          "tools/grammar_catalog/document116/__init__.py",
+          "tools/grammar_catalog/document116/segment.py",
+          "tools/grammar_catalog/document116/meaning.py",
+          "tools/grammar_catalog/document116/compose.py"
         ],
         "native_targets": [
           "exportDiscourseEvidence",
@@ -2622,7 +2627,9 @@
           "tests/test_irab_agent.py",
           "tests/test_temporal_context.py",
           "tests/test_context_application.py",
-          "tests/test_relational_rag.py"
+          "tests/test_relational_rag.py",
+          "tests/test_ntp_document.py",
+          "tests/test_document_composition.py"
         ],
         "doc_paths": [
           "docs/DISCOURSE_READING.md",
@@ -2632,7 +2639,8 @@
           "docs/CONTEXT_APPLICATION_SPEC_AR.md",
           "docs/CONTEXT_APPLICATION_AR.md",
           "docs/RELATIONAL_RAG_V1_AR.md",
-          "docs/RELATIONAL_RAG_ACCEPTANCE_V1.md"
+          "docs/RELATIONAL_RAG_ACCEPTANCE_V1.md",
+          "docs/DOCUMENT_COMPOSITION_V1_AR.md"
         ],
         "scope": "Existing reading/query paths preserve complete scoped claims; claim_bindings select each predicate witness and predicate_interpretations carry acquired noun and derivation evidence.",
         "open_debts": [
@@ -2701,7 +2709,8 @@
           "tools/lexical_training/train_awamil_voice.py",
           "tools/grammar_catalog/awamil_cli.py",
           "tools/lexical_training/agent_plan.py",
-          "tools/grammar_catalog/agent_cli.py"
+          "tools/grammar_catalog/agent_cli.py",
+          "tools/grammar_catalog/document116/clause.py"
         ],
         "native_targets": [
           "arabicInnaFragmentProbe"
@@ -2724,7 +2733,8 @@
           "tests/test_awamil_style_profile.py",
           "tests/test_awamil_occurrence.py",
           "tests/test_awamil_training.py",
-          "tests/test_progressive_agent_plan.py"
+          "tests/test_progressive_agent_plan.py",
+          "tests/test_document_clause.py"
         ],
         "doc_paths": [
           "docs/ARABIC_SYNTAX.md",
@@ -2892,7 +2902,8 @@
           "tools/grammar_catalog/composition_explanation.py",
           "tools/grammar_catalog/source_evidence_view.py",
           "tools/grammar_catalog/opencyc_slice.py",
-          "tools/lexical_training/ntl_update_memory.py"
+          "tools/lexical_training/ntl_update_memory.py",
+          "tools/grammar_catalog/document116/proof.py"
         ],
         "native_targets": [
           "verifiedReading",
@@ -2913,7 +2924,9 @@
           "tools/check_qualified_inference.py",
           "tools/source_learning_connection.py",
           "formal/GroundedPassageMain.lean",
-          "formal/ScopedQuantifier.lean"
+          "formal/ScopedQuantifier.lean",
+          "integrations/document_concept/Replay.lean",
+          "integrations/document_concept/verify.py"
         ],
         "test_paths": [
           "tests/test_semantics.py",
@@ -3032,7 +3045,9 @@
           "formal/RootSenseProfile.lean",
           "tools/lexical_training/knowledge_records.py",
           "tools/lexical_training/teaching.py",
-          "tools/grammar_catalog/gateway.py"
+          "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/document116/lexicon.py",
+          "tools/grammar_catalog/document116/coverage.py"
         ],
         "native_targets": [
           "lexicalDenotation"
@@ -3085,7 +3100,8 @@
           "tests/test_lineage_roles.py",
           "tests/test_masdar_frames.py",
           "tests/test_morphology_matrix.py",
-          "tests/test_event_roles.py"
+          "tests/test_event_roles.py",
+          "tests/test_document_lexicon.py"
         ],
         "doc_paths": [
           "docs/LEXICAL_DENOTATION.md",
