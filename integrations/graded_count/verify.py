@@ -60,14 +60,53 @@ def compare(lines):
             "scope": "finite execution comparison with theorem-backed Lean lookup"}
 
 
+def compare_arabic(lines):
+    from nabt.alphabet import CARRIERS
+    from tools.grammar_catalog import graded_segments as sg
+
+    stream = iter(lines)
+
+    def check(expected, label):
+        if json.dumps(json.loads(next(stream, "null"))) != json.dumps(expected):
+            raise ValueError(f"Arabic export mismatch at {label}")
+
+    check([sg.PLACE[c] for c in CARRIERS], "contact classes")
+    check([sg.separator(q) for q in range(97)], "separator")
+    tags = {"C": 1, "V": 2, "CV": 3}
+    machine = Machine()
+    for q in range(97):
+        row = []
+        for a in range(116):
+            exit_state, cost = machine.transition(q, a)
+            row.append(0 if exit_state == 96 else tags[sg.atom_role(a, cost)])
+        check(row, ("transition", q))
+
+    def sample(m, xs):
+        analysis = m.analyse(xs)
+        if not analysis.licensed:
+            return [0]
+        return [sg.FAMILIES.index(p["shape"]) + 1 for p in sg.project_analysis(analysis)]
+
+    for mode in ("waqf", "wasl"):
+        machine = Machine(mode)
+        for a in range(116):
+            check([sample(machine, (a, b)) for b in range(116)], (mode, a))
+        for xs in ((84,), (84, 3), (84, 11), (84, 3, 11), (84, 11, 11), (84, 3, 11, 11)):
+            check(sample(machine, xs), (mode, xs))
+    if next(stream, None) is not None:
+        raise ValueError("Trailing Arabic export data")
+    return {"group_assignments": 29, "separator_states": 97, "edge_tags": 97 * 116,
+            "marked_pair_endings": 2 * 116 ** 2, "family_endings": 12}
+
+
 def verify(lake):
     subprocess.run([lake, "build", "Nabt.BoundedLaw", "Nabt.MeaningPreservation",
-                    "Nabt.NabtNtlNtpComposition"], cwd=FORMAL, check=True, stdout=sys.stderr)
+                    "Nabt.NabtNtlNtpComposition", "Nabt.Sequence"], cwd=FORMAL, check=True, stdout=sys.stderr)
     lean = Path(which(lake) or lake).absolute().with_name("lean")
     with tempfile.TemporaryDirectory(prefix="graded-") as work:
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([work, str(FORMAL / ".lake/build/lib/lean")]))
         failures = []
-        for name in ("CountProof", "Certificate", "MeaningProof", "Export"):
+        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport"):
             if failures and name == "Export":
                 raise ValueError("Lean verification failed in " + ", ".join(failures))
             src = HERE / (name + ".lean")
@@ -88,10 +127,16 @@ def verify(lake):
                     raise subprocess.CalledProcessError(proc.returncode, cmd)
         # Run the compiled exporter once without elaborating its proofs again.
         runner = Path(work) / "Run.lean"
-        runner.write_text("import Export\ndef main : IO Unit := exportCounts\n", encoding="utf-8")
+        runner.write_text("import Export\nimport ArabicExport\ndef main : IO Unit := do\n"
+                          "  exportCounts\n  exportArabic\n", encoding="utf-8")
         data = subprocess.run([lean, "--run", runner.name], cwd=work, env=env,
                               stdout=subprocess.PIPE, text=True, check=True).stdout
-        return compare(line for line in data.splitlines() if line.startswith("["))
+        counts, marker, arabic = data.partition("ARABIC-A116\n")
+        if not marker:
+            raise ValueError("Missing Arabic conformance data")
+        report = compare(line for line in counts.splitlines() if line.startswith("["))
+        report["progressive_arabic"] = compare_arabic(arabic.splitlines())
+        return report
 
 
 if __name__ == "__main__":
