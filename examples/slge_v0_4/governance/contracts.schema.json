@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://iso-city.example/slge/contracts-v0.1.schema.json",
+  "title": "SLGE Unified Contract Record v0.1",
+  "type": "object",
+  "required": ["record_type", "id", "schema_version", "status", "scope", "content_digest"],
+  "properties": {
+    "record_type": {
+      "enum": ["SourceRef", "WitnessSpan", "Rule", "MorphAnalysis", "SyntaxGraph", "EventFrame", "KnowledgeAssertion", "DecisionProposal", "ExecutionRequest", "Authorization", "GuardResult", "NTPReceipt", "RevocationEvent"]
+    },
+    "id": {"type": "string", "minLength": 1},
+    "schema_version": {"const": "0.1"},
+    "status": {
+      "enum": ["PROPOSED", "LICENSED", "SELECTED", "REJECTED", "DEFERRED", "MISSING", "NOT_APPLICABLE", "ABSTAINED", "REVOKED"]
+    },
+    "scope": {
+      "type": "object",
+      "required": ["domain", "context", "world", "version"],
+      "properties": {
+        "domain": {"type": "string", "minLength": 1},
+        "context": {"type": "string", "minLength": 1},
+        "world": {"type": "string", "minLength": 1},
+        "region": {"type": ["string", "null"]},
+        "time_frame": {"type": ["string", "null"]},
+        "time_start": {"type": ["string", "null"]},
+        "time_end": {"type": ["string", "null"]},
+        "spatial_frame": {"type": ["string", "null"]},
+        "version": {"type": "string", "minLength": 1}
+      },
+      "additionalProperties": false
+    },
+    "source_refs": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "created_by": {"type": ["string", "null"]},
+    "created_at": {"type": ["string", "null"], "format": "date-time"},
+    "content_digest": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "payload": {"type": "object"}
+  },
+  "allOf": [
+    {
+      "if": {"properties": {"record_type": {"const": "SourceRef"}}},
+      "then": {"properties": {"payload": {"required": ["work", "edition", "locator", "rights"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "WitnessSpan"}}},
+      "then": {"properties": {"payload": {"required": ["source_id", "surface_text", "normalization", "span"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "Rule"}}},
+      "then": {"properties": {"payload": {"required": ["rule_id", "family", "premises", "conditions", "blockers", "conclusion"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "MorphAnalysis"}}},
+      "then": {"properties": {"payload": {"required": ["witness_id", "surface", "lemma", "pos", "features", "rule_ids"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "SyntaxGraph"}}},
+      "then": {"properties": {"payload": {"required": ["witness_id", "nodes", "edges", "rule_ids"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "EventFrame"}}},
+      "then": {"properties": {"payload": {"required": ["predicate", "participants", "evidence_refs"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "KnowledgeAssertion"}}},
+      "then": {"properties": {"payload": {"required": ["subject", "predicate", "object", "relation_type", "support_refs"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "DecisionProposal"}}},
+      "then": {"properties": {"payload": {"required": ["request_id", "alternatives", "guard_ids", "required_authority"]}}}
+    },
+    {
+      "if": {"properties": {"record_type": {"const": "NTPReceipt"}}},
+      "then": {"properties": {"payload": {"required": ["request_id", "connector_id", "action", "result", "input_digest", "output_digest"]}}}
+    }
+  ],
+  "additionalProperties": false
+}
