@@ -142,7 +142,7 @@ def verify(lake):
     with tempfile.TemporaryDirectory(prefix="graded-") as work:
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([work, str(FORMAL / ".lake/build/lib/lean")]))
         failures = []
-        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport", "LexicalFold", "MarkMask"):
+        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport", "LexicalFold", "MarkMask", "SentenceProof", "EvidenceClosure", "FiberTransfer"):
             if failures and name == "Export":
                 raise ValueError("Lean verification failed in " + ", ".join(failures))
             src = HERE / (name + ".lean")
@@ -157,7 +157,7 @@ def verify(lake):
                     if "sorryAx" in line or "uses `sorry`" in line:
                         raise ValueError("Unchecked proof dependency")
                 if proc.wait():
-                    if name in ("Certificate", "MeaningProof", "LexicalFold", "MarkMask"):
+                    if name in ("Certificate", "MeaningProof", "LexicalFold", "MarkMask", "SentenceProof", "EvidenceClosure", "FiberTransfer"):
                         failures.append(name)
                         continue
                     raise subprocess.CalledProcessError(proc.returncode, cmd)
@@ -165,8 +165,8 @@ def verify(lake):
             raise ValueError("Lean verification failed in " + ", ".join(failures))
         # Run the compiled exporter once without elaborating its proofs again.
         runner = Path(work) / "Run.lean"
-        runner.write_text("import Export\nimport ArabicExport\nimport LexicalFold\nimport MarkMask\ndef main : IO Unit := do\n"
-                          "  exportCounts\n  exportArabic\n  IO.println \"FOLD256\"\n  Nabt.LexicalFold.exportLexicalFold\n  IO.println \"MASKS\"\n  Nabt.MarkMask.exportMasks\n", encoding="utf-8")
+        runner.write_text("import Export\nimport ArabicExport\nimport LexicalFold\nimport MarkMask\nimport SentenceProof\nimport EvidenceClosure\nimport FiberTransfer\ndef main : IO Unit := do\n"
+                          "  exportCounts\n  exportArabic\n  IO.println \"FOLD256\"\n  Nabt.LexicalFold.exportLexicalFold\n  IO.println \"MASKS\"\n  Nabt.MarkMask.exportMasks\n  IO.println \"SENTENCES\"\n  Nabt.SentenceProof.exportSentences\n", encoding="utf-8")
         data = subprocess.run([lean, "--run", runner.name], cwd=work, env=env,
                               stdout=subprocess.PIPE, text=True, check=True).stdout
         counts, marker, arabic = data.partition("ARABIC-A116\n")
@@ -179,6 +179,10 @@ def verify(lake):
         octets, marker, masks = octets.partition("MASKS\n")
         if not marker:
             raise ValueError("Missing mark-mask output")
+        masks, marker, sentences = masks.partition("SENTENCES\n")
+        if not marker or json.loads(sentences) != [1, 2, 1, 1, 1, 1, 2, 0, 0, 0, 0]:
+            raise ValueError("Head or attachment probe changed")
+        report["sentence_probes"] = {"structural_accept": 7, "rejected": 4}
         report["mark_masks"] = compare_masks(masks.splitlines())
         report["lexical_fold"] = compare_octets(octets.splitlines())
         report["progressive_arabic"] = compare_arabic(arabic.splitlines())

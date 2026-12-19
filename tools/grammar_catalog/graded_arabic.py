@@ -4,7 +4,7 @@ from functools import lru_cache
 from nabt.errors import NabtError, resource_limit
 from . import graded_contacts, graded_census, graded_morphology, graded_roles, graded_segments as sg
 from . import graded_surface as surface
-from . import graded_bytes, graded_partial, graded_word_check
+from . import graded_bytes, graded_partial, graded_word_check, graded_witness
 
 # Explicit order and independent premises. Absence of an exhaustive source
 # certificate is not a proof that a spelling, role or sense is impossible.
@@ -139,6 +139,7 @@ def execute(inputs):
     ledger = _ledger(facts, opposed)
     return dict(reading, text=text, mode=mode, schema="nabt.graded-arabic.v1",
                 source_identity=exact_source, literal_marks=masked, four_modes=boundaries,
+                governor_observation=graded_witness.governor_windows(roles),
                 alternatives=others, contact_review=contact, roles=roles, morphology=morph, stages=ledger,
                 authority="NO_SEMANTIC_PROMOTION", world_truth_established=False,
                 root_licensed=ledger["root"]["passed"], complete_arabic=ledger["meaning"]["passed"],
