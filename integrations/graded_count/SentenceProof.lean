@@ -317,7 +317,57 @@ end Sample
 
 def exportSentences : IO Unit := IO.println (Sample.probes.map (verdict Sample.ctx))
 
+/-!
+A concrete conditional instance, not an oracle for parsing. The first eleven
+coordinates are the segment line numbers of Quranic Arabic Corpus morphology
+0.4, 18:23 (file sha256 a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46).
+See https://corpus.quran.com/wordmorphology.jsp?location=(18:23:5)
+and https://irobquran.com/al-kahf/23 . The last coordinate is a distinct
+analysis slot, tagged zero and reserved for the supplied implicit subject.
+No token is inserted into the source. Excluding that premise rejects the
+outer frame. The demonstrative object's analysis and the rest of the
+discourse require further evidence beyond this local predication test.
+-/
+namespace QuotedSpeech
+
+def slot (lo hi : Nat) : Span := ⟨18, 4, 23, 1, lo, hi⟩
+def provenance : Source Nat :=
+  ⟨18, 4, 23, 1, [63067,63068,63069,63070,63071,63072,63073,63074,63075,63076,63077,0]⟩
+def saying : Frame := .verbal (slot 2 4) (slot 11 12)
+def content : Frame := .nominal (slot 7 8) (slot 8 9)
+def about : Dependent := .prepositional (slot 4 6)
+def tomorrow : Dependent := .adverbial (slot 10 11)
+def outerClause : Parse := .attach (.core saying) .musnad about
+def quotation : Parse := .attach (.core content) .musnad tomorrow
+def embedded : Parse := ClauseEmbedding outerClause .musnad (.occupying .object) quotation
+def support : List Evidence :=
+  [saying.fact, content.fact, .attached saying.musnad about, .attached content.musnad tomorrow,
+   .embedded saying.musnad (.occupying .object) content]
+def record : Context := ⟨provenance, support⟩
+def removeOne (e : Evidence) : Context := ⟨provenance, support.filter (fun x => decide (x ≠ e))⟩
+
+theorem retained_coordinates :
+    spanAtoms provenance content.musnad = [63075] ∧
+    spanAtoms provenance content.musnadIlayh = [63074] ∧
+    spanAtoms provenance saying.musnadIlayh = [0] ∧
+    heads embedded = [saying] ∧ heads quotation = [content] := by
+  decide +kernel
+
+set_option maxRecDepth 8192 in
+set_option maxHeartbeats 6000000 in
+theorem minimal_for_this_parse :
+    valid record embedded = true ∧
+    support.map (fun e => valid (removeOne e) embedded) = [false,false,false,false,false] ∧
+    valid (removeOne saying.fact) quotation = true ∧
+    valid (removeOne content.fact) outerClause = true ∧
+    valid record (.attach (.core content) .musnadIlayh tomorrow) = false := by
+  decide +kernel
+
+end QuotedSpeech
+
 end Nabt.SentenceProof
+
+#print axioms Nabt.SentenceProof.QuotedSpeech.minimal_for_this_parse
 
 #print axioms Nabt.SentenceProof.head_unique
 #print axioms Nabt.SentenceProof.head_evidence

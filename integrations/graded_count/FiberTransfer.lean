@@ -84,7 +84,7 @@ theorem sufficiency_iff {X K Q V : Type} (code : X → K) (ask : X → Q → V) 
     intro x q
     have ex : ∃ z, code z = code x := ⟨x, rfl⟩
     dsimp only [read]
-    rw [dif_pos ex, h _ x (Classical.choose_spec ex) q]
+    rw [dite_eq_left ex, h _ x (Classical.choose_spec ex) q]
 
 /-- A permutation gives a candidate. A contrasting attested origin is
 indispensable, and a surviving counter-witness must also be dealt with. -/
@@ -155,6 +155,45 @@ theorem lift_to_family {A B I : Type} (p : A → List B) (c : A → B → Bool)
   obtain ⟨i,hi⟩ := exhaust a ha
   exact (coverage_iff p c (edition i)).mp (verified i) a hi
 
+/-- A repair must meet every existing gap. Conversely, meeting the gaps
+suffices, provided the old witnesses remain valid under the same checker. -/
+theorem repair_iff {A B : Type} (old more : A → List B) (accept : A → B → Bool)
+    (required : List A) :
+    uncovered (fun a => old a ++ more a) accept required = [] ↔
+      uncovered more accept (uncovered old accept required) = [] := by
+  rw [coverage_iff, coverage_iff]
+  constructor
+  · intro h a ha
+    obtain ⟨mem, no⟩ := List.mem_filter.mp ha
+    obtain ⟨b, hb, good⟩ := h a mem
+    rcases List.mem_append.mp hb with hb | hb
+    · have yes : (old a).any (accept a) = true := List.any_eq_true.mpr ⟨b, hb, good⟩
+      simp [yes] at no
+    · exact ⟨b, hb, good⟩
+  · intro h a ha
+    cases test : (old a).any (accept a) with
+    | true =>
+      obtain ⟨b, hb, good⟩ := List.any_eq_true.mp test
+      exact ⟨b, List.mem_append.mpr (.inl hb), good⟩
+    | false =>
+      have miss : a ∈ uncovered old accept required :=
+        List.mem_filter.mpr ⟨ha, by simp [test]⟩
+      obtain ⟨b, hb, good⟩ := h a miss
+      exact ⟨b, List.mem_append.mpr (.inr hb), good⟩
+
+/-- Any code supporting all questions refines the answer profile. Thus the
+profile is the coarsest sufficient partition, without a claim about bit cost. -/
+theorem minimal_profile {X K Q V : Type} (code : X → K) (ask : X → Q → V)
+    (ok : ∃ read : K → Q → Option V, ∀ x q, read (code x) q = some (ask x q)) :
+    (∀ x y, code x = code y → ask x = ask y) ∧
+    (∃ read : (Q → V) → Q → Option V, ∀ x q, read (ask x) q = some (ask x q)) := by
+  constructor
+  · intro x y h
+    exact funext ((sufficiency_iff code ask).mp ok x y h)
+  · exact ⟨fun f q => some (f q), fun _ _ => rfl⟩
+
+#print axioms repair_iff
+#print axioms minimal_profile
 #print axioms coverage_iff
 #print axioms sufficiency_iff
 #print axioms history_inverse

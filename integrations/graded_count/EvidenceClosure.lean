@@ -317,7 +317,45 @@ theorem raw_countermodel :
     rw [head_target, hd] at denied
     exact denied rfl
 
+/-- Person is relative to the reported speech event. The supplied anchor
+is an integer day, so shifting backwards is not truncated at zero. -/
+namespace Deixis
+inductive Person where
+  | speaker | addressee | third
+  deriving DecidableEq
+structure Utterance where
+  speaker : Nat
+  addressee : Nat
+  third : Option Nat
+  day : Int
+
+def who (u : Utterance) : Person → Option Nat
+  | .speaker => some u.speaker
+  | .addressee => some u.addressee
+  | .third => u.third
+
+def quote (u : Utterance) (s a : Nat) (t : Option Nat) (offset : Int) : Utterance :=
+  ⟨s, a, t, u.day + offset⟩
+
+theorem quoted_roles (u : Utterance) (s a : Nat) (t : Option Nat) (d : Int) :
+    who (quote u s a t d) .speaker = some s ∧
+    who (quote u s a t d) .addressee = some a ∧
+    who (quote u s a t d) .third = t := by
+  exact ⟨rfl, rfl, rfl⟩
+
+theorem quote_shift (u : Utterance) (s a : Nat) (t : Option Nat) (d r : Int) :
+    (quote u s a t d).day + r = u.day + (d + r) := by
+  exact Int.add_assoc u.day d r
+
+theorem tomorrow_in_yesterday (u : Utterance) (s a : Nat) (t : Option Nat) :
+    (quote u s a t (-1)).day + 1 = u.day := by
+  rw [quote_shift]
+  omega
+end Deixis
+
 end Nabt.EvidenceClosure
+
+#print axioms Nabt.EvidenceClosure.Deixis.tomorrow_in_yesterday
 
 #print axioms Nabt.EvidenceClosure.partition
 #print axioms Nabt.EvidenceClosure.disjointness
