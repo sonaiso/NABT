@@ -108,6 +108,23 @@ def compare_arabic(lines):
             "marked_pair_endings": 2 * 116 ** 2, "family_endings": 12, "stage_assignments": 2 ** 14}
 
 
+def compare_octets(lines):
+    from tools.grammar_catalog.graded_bytes import encode, decode
+    stream = iter(lines)
+    def check(words):
+        numbers = json.loads(next(stream, "null"))
+        if numbers != list(map(encode, words)) or list(map(decode, numbers)) != words:
+            raise ValueError("Byte address comparison failed")
+    check([bytes([i]) for i in range(256)])
+    for i in range(256):
+        check([bytes([i, j]) for j in range(256)])
+    check([b"", bytes([0, 255, 0, 255])] +
+          [s.encode() for s in ("يد", "يَدٌ", "كَتَبَ", "مَدَّ", "مَدَّ", "أُولَئِكَ")])
+    if next(stream, None) is not None:
+        raise ValueError("Trailing lexical fold data")
+    return {"singletons": 256, "pairs": 65536, "extra": 8}
+
+
 def verify(lake):
     subprocess.run([lake, "build", "Nabt.BoundedLaw", "Nabt.MeaningPreservation",
                     "Nabt.NabtNtlNtpComposition", "Nabt.Sequence"], cwd=FORMAL, check=True, stdout=sys.stderr)
@@ -115,7 +132,7 @@ def verify(lake):
     with tempfile.TemporaryDirectory(prefix="graded-") as work:
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([work, str(FORMAL / ".lake/build/lib/lean")]))
         failures = []
-        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport"):
+        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport", "LexicalFold"):
             if failures and name == "Export":
                 raise ValueError("Lean verification failed in " + ", ".join(failures))
             src = HERE / (name + ".lean")
@@ -136,14 +153,18 @@ def verify(lake):
                     raise subprocess.CalledProcessError(proc.returncode, cmd)
         # Run the compiled exporter once without elaborating its proofs again.
         runner = Path(work) / "Run.lean"
-        runner.write_text("import Export\nimport ArabicExport\ndef main : IO Unit := do\n"
-                          "  exportCounts\n  exportArabic\n", encoding="utf-8")
+        runner.write_text("import Export\nimport ArabicExport\nimport LexicalFold\ndef main : IO Unit := do\n"
+                          "  exportCounts\n  exportArabic\n  IO.println \"FOLD256\"\n  Nabt.LexicalFold.exportLexicalFold\n", encoding="utf-8")
         data = subprocess.run([lean, "--run", runner.name], cwd=work, env=env,
                               stdout=subprocess.PIPE, text=True, check=True).stdout
         counts, marker, arabic = data.partition("ARABIC-A116\n")
         if not marker:
             raise ValueError("Missing Arabic conformance data")
         report = compare(line for line in counts.splitlines() if line.startswith("["))
+        arabic, marker, octets = arabic.partition("FOLD256\n")
+        if not marker:
+            raise ValueError("Missing byte proof output")
+        report["lexical_fold"] = compare_octets(octets.splitlines())
         report["progressive_arabic"] = compare_arabic(arabic.splitlines())
         return report
 
