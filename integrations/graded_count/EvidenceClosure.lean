@@ -317,7 +317,7 @@ theorem raw_countermodel :
     rw [head_target, hd] at denied
     exact denied rfl
 
-/-- Person is relative to the reported speech event. The supplied anchor
+/- Person is relative to the reported speech event. The supplied anchor
 is an integer day, so shifting backwards is not truncated at zero. -/
 namespace Deixis
 inductive Person where
