@@ -11,6 +11,7 @@ import Nabt.RuleLearning
 import Nabt.PropertyEvidence
 import Nabt.Obligations
 import Nabt.Program
+import Nabt.SLGECore
 import Nabt.SemanticInference
 import Nabt.ArabicReading
 import Nabt.Governors
