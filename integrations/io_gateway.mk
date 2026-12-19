@@ -12,6 +12,11 @@ io-gateway:
 	PYTHONPATH=src:. $(PYTHON) -m tools.grammar_catalog gateway run --request examples/io_gateway/contrast.json --output $(EVIDENCE_DIR)/io-contrast.json
 	PYTHONPATH=src:. $(PYTHON) -m tools.grammar_catalog gateway verify --request examples/io_gateway/contrast.json --receipt $(EVIDENCE_DIR)/io-contrast.json
 
+.PHONY: graded-count-check
+io-gateway io-gateway-native: graded-count-check
+graded-count-check:
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_graded_count tests.test_graded_observer tests.test_graded_gateway -v
+
 io-gateway-build:
 	cd formal && $(LAKE) build verifiedReading classicalSemanticProbe progressiveUnitProbe alignedAcquisition connectedAcquisitionV3 temporalContextProbe recursiveBridgeProbe epistemicMeasurement lexicalDenotation scopedCompositionProbe linguisticTruth updateMemoryProbe
 

@@ -26,6 +26,7 @@ PASSIVE_MODEL = "evidence/passive_relation_transfer_v1/model.json"
 MASHRU_MODELS = ("tools/lexical_training/data/mashru_force_v1.json",
                  "tools/lexical_training/data/mashru_dependencies_v1.json")
 INSPECTION_MODEL = "tools/lexical_training/data/inspection_roles_v1.json"
+GRADED_OBSERVER = "tools/lexical_training/data/graded_observer_v1.json"
 V13_MODELS = tuple("evidence/v13_occurrence_transfer_v1/" + name
                    for name in ("parent.json", "checkpoint.json", "protocol.json"))
 CUMULATIVE_INPUTS = tuple("evidence/cumulative_outcomes_v1/" + name for name in
@@ -34,6 +35,7 @@ CUMULATIVE_V14_INPUTS = tuple("evidence/cumulative_v14/" + name for name in
                             ("manifest.json", "weights.json.gz", "protocol.json",
                              "skill_layout.json", "evaluation.json", "training.json"))
 OPTIONAL_NEURAL_INPUTS = frozenset((
+    GRADED_OBSERVER,
     *V13_MODELS, *CUMULATIVE_INPUTS, *CUMULATIVE_V14_INPUTS, INSPECTION_MODEL, "evidence/inspection_discourse_v1/train.tsv",
     *MASHRU_MODELS,
     PATTERN_MODEL, NOMINAL_STEMS, CORPUS_VERB_MODEL, VERB_RULES, VERB_HEADS, VERB_LANE, VERB_DICTIONARY, VERB_STUDIES,
@@ -85,6 +87,14 @@ def snapshot():
             raise ValueError("Document checker source escapes package")
         if path.is_file() and path.suffix in (".lean", ".py"):
             value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    # Bind the counting check to this snapshot without claiming Lean ran.
+    graded = ROOT / "integrations/graded_count"
+    if graded.is_symlink() or not graded.resolve().is_relative_to(ROOT):
+        raise ValueError("Graded checker escapes repository")
+    for path in sorted(graded.rglob("*.lean")):
+        if path.is_symlink() or not path.resolve().is_relative_to(graded):
+            raise ValueError("Graded checker source escapes package")
+        value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     morphology_package = ROOT / "integrations/verb_morphology"
     morphology_sources = [*morphology_package.glob("*.lean"), *morphology_package.glob("Archive/*.lean"),
                           *(ROOT / "vendor/alghanem-a116/A116").rglob("*.lean")]
@@ -102,6 +112,7 @@ def snapshot():
                        "evidence/ontological_continuity_v1/training/train.json",
                        "evidence/cognitive_orchestration_v1/dispatch.json",
         "tools/lexical_training/data/classical_books_domains_v1.json",
+        GRADED_OBSERVER,
         "tools/lexical_training/data/ifadah_programs_v1.json",
         *MASHRU_MODELS,
         "tools/lexical_training/data/ntl_apprentice_model_v1.json",
@@ -175,7 +186,8 @@ def catalog():
             "ntp_only_operations": [
                 {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
                 {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
-                {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)}],
+                {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)},
+                {"id": gateway_routes.GRADED_OPERATION, "proof_families": list(gateway_routes.GRADED_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}
 
 

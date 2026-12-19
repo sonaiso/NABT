@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 import subprocess
+import sys
 import tempfile
 
 from check_integrity import ROOT, check
@@ -24,6 +25,10 @@ def main():
             path = Path(tmp) / "law.json"
             path.write_bytes(result.stdout)
             report = check(path)
+        graded = subprocess.run(
+            [sys.executable, "-I", str(ROOT / "integrations/graded_count/verify.py"), "--lake", args.lake],
+            check=True, text=True, stdout=subprocess.PIPE)
+        report["graded_count"] = json.loads(graded.stdout)
         report["kernel_build_checked"] = True
         report["scope"] = "Lean kernel build and complete table conformance; not a full Python refinement proof"
         content = json.dumps(report, ensure_ascii=False, indent=2) + "\n"
