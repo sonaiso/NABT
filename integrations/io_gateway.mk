@@ -20,10 +20,15 @@ graded-count-check:
 .PHONY: arabic-progressive-native arabic-progressive-check
 io-gateway io-gateway-native: arabic-progressive-check
 arabic-progressive-check:
-	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_graded_segments tests.test_graded_census tests.test_graded_surface tests.test_graded_roles tests.test_graded_forms tests.test_graded_morphology tests.test_graded_arabic tests.test_graded_arabic_gateway tests.test_graded_generation -v
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_graded_segments tests.test_graded_census tests.test_graded_surface tests.test_graded_roles tests.test_graded_forms tests.test_graded_morphology tests.test_graded_arabic tests.test_graded_arabic_gateway tests.test_graded_generation tests.test_graded_bytes tests.test_graded_partial tests.test_graded_word_check tests.test_graded_endings -v
 	PYTHONPATH=src:. $(PYTHON) -m integrations.graded_count.arabic_evidence --check
 
 io-gateway-native: arabic-progressive-native
+.PHONY: lexical-fold-audit
+lexical-fold-audit:
+	PYTHONPATH=src:. $(PYTHON) -m integrations.graded_count.lexical_audit --check
+
+arabic-progressive-native: lexical-fold-audit
 arabic-progressive-native: io-gateway-build
 	PYTHONPATH=src:. NABT_GRADED_ARABIC_NATIVE=1 $(PYTHON) -m unittest tests.test_graded_surface -v
 

@@ -91,10 +91,6 @@ def snapshot():
     graded = ROOT / "integrations/graded_count"
     if graded.is_symlink() or not graded.resolve().is_relative_to(ROOT):
         raise ValueError("Graded checker escapes repository")
-    for path in [ROOT / "formal/Nabt/AffixFunctions.lean", graded / "verify.py", graded / "arabic_evidence.py"]:
-        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
-            raise ValueError("Arabic source escapes repository")
-        value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     for path in sorted(graded.rglob("*.lean")):
         if path.is_symlink() or not path.resolve().is_relative_to(graded):
             raise ValueError("Graded checker source escapes package")
@@ -141,7 +137,17 @@ def snapshot():
             # Availability itself is bound, so restoration invalidates replay.
             value["files"][relative] = "UNAVAILABLE"
     # Bind optional style and usage source bytes, including their absence.
-    optional_sources = ("evidence/cognitive_curriculum_v1/learning_framework.json",
+    # A partial installation may lack the affix evidence or offline proof
+    # checkers. Bind absence explicitly. The role reader still checks its pin.
+    optional_sources = ("formal/Nabt/AffixFunctions.lean", "integrations/graded_count/verify.py",
+                        "integrations/graded_count/arabic_evidence.py",
+                        "integrations/graded_count/lexical_audit.py",
+                        "integrations/graded_count/check_ledger.py",
+                        "integrations/graded_count/crossjoin.py",
+                        "integrations/graded_count/partialmatch.py",
+                        "integrations/graded_count/lexical_sources.json",
+                        "integrations/graded_count/lexical_extra.json",
+                        "evidence/cognitive_curriculum_v1/learning_framework.json",
                         STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
         "evidence/linguistic_truth_v1/sources/"+name for name in (
             "shakhsiyya3_linguistic_truth_selected.txt", "shakhsiyya3_command_supplement.txt",

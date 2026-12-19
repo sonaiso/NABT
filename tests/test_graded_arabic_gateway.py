@@ -47,6 +47,9 @@ class GradedArabicGatewayTests(unittest.TestCase):
                          "tools/grammar_catalog/graded_roles.py",
                          "tools/grammar_catalog/graded_morphology.py",
                          "formal/Nabt/AffixFunctions.lean",
+                         "tools/grammar_catalog/graded_partial.py",
+                         "integrations/graded_count/LexicalFold.lean",
+                         "integrations/graded_count/MarkMask.lean",
                          "integrations/graded_count/ProgressiveArabic.lean"):
             self.assertEqual(files[relative], sha256((gateway.ROOT / relative).read_bytes()).hexdigest())
 
@@ -62,6 +65,8 @@ class GradedArabicGatewayTests(unittest.TestCase):
         for field in ("root_licensed", "complete_arabic", "neural_selection_permitted",
                       "world_truth_established"):
             self.assertIs(owner[field], False)
+        self.assertTrue(owner["source_identity"]["restored"])
+        self.assertEqual(set(owner["four_modes"]), {"ibtida", "wasl", "fasl", "waqf"})
         verdict = gateway.accept_output(receipt, expected_request=request)
         self.assertTrue(verdict["valid"], verdict)
         self.assertFalse(verdict["semantic_rank_promoted"])

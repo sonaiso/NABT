@@ -125,6 +125,16 @@ def compare_octets(lines):
     return {"singletons": 256, "pairs": 65536, "extra": 8}
 
 
+def compare_masks(lines):
+    from nabt.alphabet import CARRIERS
+    from tools.grammar_catalog.graded_partial import count
+    from tools.grammar_catalog.graded_segments import MODES
+    pairs = [count(a + b)["counts"] for a in CARRIERS for b in CARRIERS]
+    if list(map(json.loads, lines)) != [[row[mode] for row in pairs] for mode in MODES]:
+        raise ValueError("Partial pointing counts disagree with Lean")
+    return {"carrier_pairs": len(pairs), "endpoints": len(MODES)}
+
+
 def verify(lake):
     subprocess.run([lake, "build", "Nabt.BoundedLaw", "Nabt.MeaningPreservation",
                     "Nabt.NabtNtlNtpComposition", "Nabt.Sequence"], cwd=FORMAL, check=True, stdout=sys.stderr)
@@ -132,7 +142,7 @@ def verify(lake):
     with tempfile.TemporaryDirectory(prefix="graded-") as work:
         env = dict(os.environ, LEAN_PATH=os.pathsep.join([work, str(FORMAL / ".lake/build/lib/lean")]))
         failures = []
-        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport", "LexicalFold"):
+        for name in ("CountProof", "Certificate", "MeaningProof", "Export", "ProgressiveArabic", "ArabicExport", "LexicalFold", "MarkMask"):
             if failures and name == "Export":
                 raise ValueError("Lean verification failed in " + ", ".join(failures))
             src = HERE / (name + ".lean")
@@ -147,14 +157,16 @@ def verify(lake):
                     if "sorryAx" in line or "uses `sorry`" in line:
                         raise ValueError("Unchecked proof dependency")
                 if proc.wait():
-                    if name in ("Certificate", "MeaningProof"):
+                    if name in ("Certificate", "MeaningProof", "LexicalFold", "MarkMask"):
                         failures.append(name)
                         continue
                     raise subprocess.CalledProcessError(proc.returncode, cmd)
+        if failures:
+            raise ValueError("Lean verification failed in " + ", ".join(failures))
         # Run the compiled exporter once without elaborating its proofs again.
         runner = Path(work) / "Run.lean"
-        runner.write_text("import Export\nimport ArabicExport\nimport LexicalFold\ndef main : IO Unit := do\n"
-                          "  exportCounts\n  exportArabic\n  IO.println \"FOLD256\"\n  Nabt.LexicalFold.exportLexicalFold\n", encoding="utf-8")
+        runner.write_text("import Export\nimport ArabicExport\nimport LexicalFold\nimport MarkMask\ndef main : IO Unit := do\n"
+                          "  exportCounts\n  exportArabic\n  IO.println \"FOLD256\"\n  Nabt.LexicalFold.exportLexicalFold\n  IO.println \"MASKS\"\n  Nabt.MarkMask.exportMasks\n", encoding="utf-8")
         data = subprocess.run([lean, "--run", runner.name], cwd=work, env=env,
                               stdout=subprocess.PIPE, text=True, check=True).stdout
         counts, marker, arabic = data.partition("ARABIC-A116\n")
@@ -164,6 +176,10 @@ def verify(lake):
         arabic, marker, octets = arabic.partition("FOLD256\n")
         if not marker:
             raise ValueError("Missing byte proof output")
+        octets, marker, masks = octets.partition("MASKS\n")
+        if not marker:
+            raise ValueError("Missing mark-mask output")
+        report["mark_masks"] = compare_masks(masks.splitlines())
         report["lexical_fold"] = compare_octets(octets.splitlines())
         report["progressive_arabic"] = compare_arabic(arabic.splitlines())
         return report
