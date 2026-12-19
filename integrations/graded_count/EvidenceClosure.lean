@@ -166,7 +166,16 @@ theorem step_frame (s topic : Nat) (op : Step) (d : Tree) :
 theorem join_iff (l : Ledger) (s : Nat) (e a t : Tree) :
     Licensed l (.join s e a t) ↔
       Valid l (head (.join s e a t)) ∧ Licensed l e ∧ Licensed l a ∧ Licensed l t := by
-  simp [Licensed, obligations, and_assoc]
+  simp [Licensed, obligations]
+  intro _
+  constructor
+  · intro all
+    exact ⟨fun n h => all n (Or.inl h), fun n h => all n (Or.inr (Or.inl h)),
+           fun n h => all n (Or.inr (Or.inr h))⟩
+  · rintro ⟨he,ha,ht⟩ n (h | h | h)
+    · exact he n h
+    · exact ha n h
+    · exact ht n h
 
 theorem join_same_occurrence {l : Ledger} {s : Nat} {e a t : Tree}
     (h : Licensed l (.join s e a t)) :

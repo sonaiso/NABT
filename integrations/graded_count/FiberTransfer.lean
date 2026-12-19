@@ -1,6 +1,4 @@
 import Nabt.Sequence
-import Nabt.Law
-import Nabt.MeaningPreservation
 
 /-!
 Weighted A116 records keep the ordered observations and the exact integer

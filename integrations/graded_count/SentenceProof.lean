@@ -237,7 +237,7 @@ inductive Within : Parse → Parse → Prop where
 theorem within_valid (c : Context) (x p : Parse) (path : Within x p) :
     valid c p = true → valid c x = true := by
   induction path with
-  | here _ => exact fun h => h
+  | here => exact fun h => h
   | modify _ _ _ ih =>
     intro h
     rw [valid, Bool.and_eq_true] at h
