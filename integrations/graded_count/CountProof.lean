@@ -80,7 +80,7 @@ private def tally (u j : Nat) : List (Nat × Nat × Nat) → List (Nat × Nat ×
     else if u < v ∨ (u = v ∧ j < k) then (u, j, 1) :: (v, k, n) :: xs
     else (v, k, n) :: tally u j xs
 
-private def histogram (q : Nat) : List Atom → List (Nat × Nat × Nat)
+def histogram (q : Nat) : List Atom → List (Nat × Nat × Nat)
   | [] => []
   | a :: xs => tally (Law.cost q a) (cls (Law.step q a)) (histogram q xs)
 
@@ -92,15 +92,15 @@ private theorem tally_sum (u j : Nat) (G : Nat → Nat → Nat) :
   | (v, k, n) :: xs => by
     rw [tally]
     by_cases same : u = v ∧ j = k
-    · rw [if_pos same]
+    · rw [ite_eq_left same]
       obtain ⟨rfl, rfl⟩ := same
       simp only [List.map_cons, List.sum_cons, Nat.succ_mul]
       omega
-    · rw [if_neg same]
+    · rw [ite_eq_right same]
       by_cases before : u < v ∨ (u = v ∧ j < k)
-      · rw [if_pos before]
+      · rw [ite_eq_left before]
         simp only [List.map_cons, List.sum_cons, Nat.one_mul]
-      · rw [if_neg before]
+      · rw [ite_eq_right before]
         simp only [List.map_cons, List.sum_cons]
         rw [tally_sum u j G xs]
         omega
@@ -140,8 +140,6 @@ theorem count_eq (ok : rowsReady = true) (wasl : Bool) (fuel w q : Nat) (hq : q 
   | zero => simp only [count, Count.count, final_eq wasl q hq]
   | succ f ih =>
     simp only [count, Count.count, final_eq wasl q hq]
-    congr 1
-    symm
     let G : Nat → Nat → Nat := fun u j => if u ≤ w then count wasl f (w - u) j else 0
     have byCell :
         (Law.alphabet.map fun a => if Law.cost q a ≤ w then
@@ -162,8 +160,11 @@ theorem count_eq (ok : rowsReady = true) (wasl : Bool) (fuel w q : Nat) (hq : q 
       intro e _
       simp only [G]
       split <;> simp
-    exact (congrArg List.sum byCell).trans
+    have sums := (congrArg List.sum byCell).trans
       ((bucket_sum ok q hq G).trans (congrArg List.sum byRow).symm)
+    -- Do not let a generic congruence tactic normalize the full alphabet sum.
+    exact congrArg (fun k : Nat =>
+      (if w = 0 ∧ classFinal wasl (cls q) = true then 1 else 0) + k) sums.symm
 
 theorem wordCount_eq (ok : rowsReady = true) (wasl : Bool) (q w : Nat) (hq : q < 97) :
     wordCount wasl q w = Law.wordCount wasl q w :=

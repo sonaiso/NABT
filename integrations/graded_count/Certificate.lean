@@ -81,7 +81,8 @@ private theorem history_eq (wasl : Bool) (maxWeight n back w i : Nat)
       rw [cell_dense maxWeight _ w i hw hi]
       unfold advance
       rw [count]
-      congr 1
+      refine congrArg (fun k : Nat =>
+        (if w = 0 ∧ classFinal wasl i = true then 1 else 0) + k) ?_
       apply congrArg List.sum
       apply List.map_congr_left
       intro e he
@@ -108,7 +109,7 @@ theorem lookup_eq (wasl : Bool) (maxFuel maxWeight fuel w i : Nat)
   change (if fuel ≤ maxFuel then
     cell (readAt [] (history wasl maxWeight maxFuel) (maxFuel - fuel)) w i
     else 0) = _
-  rw [if_pos hf]
+  rw [ite_eq_left hf]
   have h := history_eq wasl maxWeight maxFuel (maxFuel - fuel) w i
     (Nat.sub_le maxFuel fuel) hw hi
   rw [show maxFuel - (maxFuel - fuel) = fuel by omega] at h

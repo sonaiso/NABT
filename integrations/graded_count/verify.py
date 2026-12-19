@@ -86,7 +86,10 @@ def verify(lake):
                         failures.append(name)
                         continue
                     raise subprocess.CalledProcessError(proc.returncode, cmd)
-        data = subprocess.run([lean, "--run", "Export.lean"], cwd=HERE, env=env,
+        # Run the compiled exporter once without elaborating its proofs again.
+        runner = Path(work) / "Run.lean"
+        runner.write_text("import Export\ndef main : IO Unit := exportCounts\n", encoding="utf-8")
+        data = subprocess.run([lean, "--run", runner.name], cwd=work, env=env,
                               stdout=subprocess.PIPE, text=True, check=True).stdout
         return compare(line for line in data.splitlines() if line.startswith("["))
 
