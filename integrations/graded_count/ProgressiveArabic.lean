@@ -78,6 +78,16 @@ def segments : Nat → List Atom → List Shape
 private abbrev Live (q : Nat) : Prop :=
   q < 96 ∧ (q ≤ 4 ∨ (6 ≤ q ∧ q ≤ 36) ∨ 67 ≤ q)
 
+-- The upstream Slot derives BEq separately from DecidableEq. Use the
+-- propositional equality decision for membership, with no BEq assumption.
+private def memDec (s : Shape) : (xs : List Shape) → Decidable (s ∈ xs)
+  | [] => isFalse (by simp)
+  | x :: xs =>
+    letI : Decidable (s ∈ xs) := memDec s xs
+    decidable_of_iff (s = x ∨ s ∈ xs) List.mem_cons.symm
+
+private instance (s : Shape) (xs : List Shape) : Decidable (s ∈ xs) := memDec s xs
+
 private instance (q : Nat) : Decidable (Live q) := by
   unfold Live
   infer_instance
@@ -196,5 +206,24 @@ theorem gate_iff (cleared : Nat → Prop) (n : Nat) :
 theorem gap_blocks (cleared : Nat → Prop) (k n : Nat) (hk : k ≤ n)
     (missing : ¬ cleared k) : ¬ Gate cleared n :=
   fun h => missing ((gate_iff cleared n).mp h k hk)
+
+/-- The two projections of the cited noun n39448. This decides only the
+machine paths. The source and its spans are checked independently. -/
+theorem najsh_contact :
+    Law.step 76 49 = 96 ∧
+    (Law.machine true).run 0 [96, 19, 49, 99] = 96 ∧
+    ¬ (Law.machine true).Licensed 0 [96, 19, 49, 99] ∧
+    (Law.machine false).Licensed 0 [96, 19, 51] := by decide +kernel
+
+def prefixOK (cleared : Nat → Bool) : Nat → Bool
+  | 0 => cleared 0
+  | n + 1 => prefixOK cleared n && cleared (n + 1)
+
+theorem prefix_spec (cleared : Nat → Bool) (n : Nat) :
+    prefixOK cleared n = true ↔ ∀ k ≤ n, cleared k = true := by
+  rw [← gate_iff (fun k => cleared k = true) n]
+  induction n with
+  | zero => rfl
+  | succ n ih => simp only [prefixOK, Gate, Bool.and_eq_true, ih]
 
 end Nabt.ProgressiveArabic

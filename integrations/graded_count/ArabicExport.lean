@@ -11,6 +11,8 @@ open Nabt Nabt.ProgressiveArabic
 #print axioms shape_cannot_license
 #print axioms gate_iff
 #print axioms gap_blocks
+#print axioms prefix_spec
+#print axioms najsh_contact
 
 /-- A shape and a boundary never replace the source address. -/
 theorem source_stays_distinct (xs ys : List Atom) (different : xs ≠ ys) :
@@ -45,3 +47,9 @@ def exportArabic : IO Unit := do
       IO.println (Law.alphabet.map fun b => sample wasl [a, b])
     for xs in witnesses do
       IO.println (sample wasl xs)
+  -- Compare every assignment of the fourteen local stage verdicts.
+  for block in List.range 128 do
+    IO.println ((List.range 128).map fun offset =>
+      let mask := 128 * block + offset
+      (List.range 14).map fun n =>
+        if prefixOK (fun k => mask.testBit k) n then (1 : Nat) else 0)

@@ -93,10 +93,19 @@ def compare_arabic(lines):
             check([sample(machine, (a, b)) for b in range(116)], (mode, a))
         for xs in ((84,), (84, 3), (84, 11), (84, 3, 11), (84, 11, 11), (84, 3, 11, 11)):
             check(sample(machine, xs), (mode, xs))
+    from tools.grammar_catalog.graded_arabic import STAGES, _ledger
+    if len(STAGES) != 14:
+        raise ValueError("Stage count changed")
+    for block in range(128):
+        expected = []
+        for mask in range(128 * block, 128 * (block + 1)):
+            facts = {key for k, (_, keys) in enumerate(STAGES) if mask & (1 << k) for key in keys}
+            expected.append([int(r["passed"]) for r in _ledger(facts).values()])
+        check(expected, ("clearance", block))
     if next(stream, None) is not None:
         raise ValueError("Trailing Arabic export data")
     return {"group_assignments": 29, "separator_states": 97, "edge_tags": 97 * 116,
-            "marked_pair_endings": 2 * 116 ** 2, "family_endings": 12}
+            "marked_pair_endings": 2 * 116 ** 2, "family_endings": 12, "stage_assignments": 2 ** 14}
 
 
 def verify(lake):
