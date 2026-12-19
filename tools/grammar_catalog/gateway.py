@@ -91,6 +91,10 @@ def snapshot():
     graded = ROOT / "integrations/graded_count"
     if graded.is_symlink() or not graded.resolve().is_relative_to(ROOT):
         raise ValueError("Graded checker escapes repository")
+    for path in [ROOT / "formal/Nabt/AffixFunctions.lean", graded / "verify.py", graded / "arabic_evidence.py"]:
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("Arabic source escapes repository")
+        value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     for path in sorted(graded.rglob("*.lean")):
         if path.is_symlink() or not path.resolve().is_relative_to(graded):
             raise ValueError("Graded checker source escapes package")
@@ -187,7 +191,9 @@ def catalog():
                 {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
                 {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
                 {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)},
-                {"id": gateway_routes.GRADED_OPERATION, "proof_families": list(gateway_routes.GRADED_FAMILIES)}],
+                {"id": gateway_routes.GRADED_OPERATION, "proof_families": list(gateway_routes.GRADED_FAMILIES)},
+                {"id": gateway_routes.GRADED_ARABIC_OPERATION,
+                 "proof_families": list(gateway_routes.GRADED_ARABIC_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}
 
 

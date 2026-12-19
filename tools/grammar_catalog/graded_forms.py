@@ -135,3 +135,60 @@ def inventory(mode="waqf"):
             "scope": "ISOLATED_WORD_SHAPES", "table_sha256": owner.table_sha256,
             "mode": mode, "authority": "NONE", "role_licensed": False, "complete_arabic": False,
             "role_inventory_rows": total, "excluded_rows": skipped, "families": report}
+
+
+def iter_short():
+    """One record per marked 1c/2c address, including all rejected addresses.
+
+    A literal Maqayis heading match is keyed on two written carriers, even
+    when the second carrier is a long-vowel extension. Only the written
+    hamza seat is folded. This does not supply missing vowels or radicals.
+    """
+    from itertools import product
+    from nabt.alphabet import CARRIERS, render_word
+    from . import graded_morphology
+
+    _, blocks = graded_morphology._maqayis()
+    heads = {}
+    for b in blocks:
+        if len(b.heading) <= 2:
+            key = b.heading.translate(graded_morphology.verb_sources.SEATS)
+            heads.setdefault(key, []).append({"heading": b.heading, "span": [b.start_byte, b.end_byte],
+                                             "sha256": b.block_sha256})
+    owners = {mode: Machine(mode) for mode in ("wasl", "waqf")}
+    by_mode = {mode: _index(owner)[0] for mode, owner in owners.items()}
+    for width in (1, 2):
+        for cells in product(range(ALPHABET_SIZE), repeat=width):
+            key = "".join(CARRIERS[c // 4] for c in cells)
+            modes = {}
+            for mode, owner in owners.items():
+                analysis = owner.analyse(cells)
+                shape = "+".join(p["shape"] for p in graded_segments.project_analysis(analysis)) if analysis.licensed else None
+                modes[mode] = {"family": shape, "weight": analysis.consonant_weight,
+                               "exit": analysis.final_state, "failure": analysis.failure_code,
+                               "roles": by_mode[mode].get(shape, {}).get(cells, [])}
+            yield {"cells": list(cells), "surface": render_word(cells), "number": str(encode_cells(cells)),
+                   "carrier_key": key, "maqayis_heading_candidates": heads.get(key, []), "modes": modes,
+                   "weak_carrier": bool(set(key) & set("اوي")), "doubled": width == 2 and key[0] == key[1],
+                   "root_licensed": False, "role_licensed": False}
+
+
+def short_inventory():
+    counts = {mode: {} for mode in ("wasl", "waqf")}
+    seen, headed, raw = set(), set(), 0
+    for row in iter_short():
+        raw += 1
+        seen.add(row["carrier_key"])
+        headings = row["maqayis_heading_candidates"]
+        headed.update(b["heading"] for b in headings)
+        for mode, result in row["modes"].items():
+            band = str(len(row["cells"])) + "c"
+            key = result["family"] or "BLOCKED"
+            bucket = counts[mode].setdefault(band, {}).setdefault(key, Counter())
+            bucket["raw"] += 1
+            bucket["heading_candidate"] += int(bool(headings))
+            bucket["role_candidate"] += int(bool(result["roles"]))
+            bucket["both"] += int(bool(result["roles"] and headings))
+    return {"marked_addresses": raw, "carrier_keys": len(seen), "matched_headings": len(headed),
+            "scope": "LITERAL_CARRIERS_WITH_HAMZA_SEAT_FOLDING", "modes": counts,
+            "role_license": False, "root_license": False}

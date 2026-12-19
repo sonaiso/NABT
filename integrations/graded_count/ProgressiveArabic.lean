@@ -226,4 +226,42 @@ theorem prefix_spec (cleared : Nat → Bool) (n : Nat) :
   | zero => rfl
   | succ n ih => simp only [prefixOK, Gate, Bool.and_eq_true, ih]
 
+/-- A proposed contact break puts two *separate* accepted runs side by
+side. It preserves slots and weight. It does not grant the concatenated
+word a license. The counterexample above is a reason for the distinction. -/
+theorem replayed_contact (left right : List Atom)
+    (hl : (Law.machine true).Licensed 0 left)
+    (hr : (Law.machine true).Licensed 0 right) :
+    (segments 0 left ++ segments 0 right).flatten = slots 0 left ++ slots 0 right ∧
+    (∀ s ∈ segments 0 left ++ segments 0 right, s ∈ permitted true) ∧
+    consonants (slots 0 left ++ slots 0 right) =
+      (Law.machine true).weight 0 left + (Law.machine true).weight 0 right := by
+  obtain ⟨lf, lv, lw⟩ := licensed_cover true left hl
+  obtain ⟨rf, rv, rwgt⟩ := licensed_cover true right hr
+  refine ⟨?_, ?_, ?_⟩
+  · rw [List.flatten_append, lf, rf]
+  · intro s hs
+    exact (List.mem_append.mp hs).elim (lv s) (rv s)
+  · rw [consonants_append, lw, rwgt]
+
+/-- The missing bridge is explicit: independent surface readings must
+have a faithful, accepted projection. The induction on licensed words
+then transfers to the externally specified sound sequences. -/
+theorem cover_of_total_alignment {Source : Type} (wasl : Bool)
+    (domain : Source → Prop) (sounds : Source → Shape)
+    (align : Source → List Atom → Prop)
+    (total : ∀ x, domain x → ∃ xs, align x xs ∧ (Law.machine wasl).Licensed 0 xs ∧
+      slots 0 xs = sounds x) :
+    ∀ x, domain x → ∃ xs, align x xs ∧ segments 0 xs ∈ decompositions (sounds x) ∧
+      (∀ s ∈ segments 0 xs, s ∈ permitted wasl) ∧
+      consonants (sounds x) = (Law.machine wasl).weight 0 xs := by
+  intro x hx
+  obtain ⟨xs, aligned, ok, faithful⟩ := total x hx
+  obtain ⟨_, valid, weight⟩ := licensed_cover wasl xs ok
+  refine ⟨xs, aligned, ?_, valid, ?_⟩
+  · rw [← faithful]
+    exact licensed_decomposition wasl xs ok
+  · rw [← faithful]
+    exact weight
+
 end Nabt.ProgressiveArabic

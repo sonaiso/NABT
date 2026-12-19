@@ -8,6 +8,9 @@ from .relational import FAMILIES as RELATIONAL_FAMILIES
 # navigate the same proof and test map without registering new theorems.
 GRADED_OPERATION = "graded.count"
 GRADED_FAMILIES = ("identity", "transition-law", "progressive-units")
+GRADED_ARABIC_OPERATION = "graded.arabic"
+GRADED_ARABIC_FAMILIES = GRADED_FAMILIES + (
+    "classical-transforms", "lexical-denotation", "morphology", "derivation-patterns")
 DOCUMENT_OPERATION = "document.compose"
 DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
                      "construction", "lexical-denotation") + RELATIONAL_FAMILIES

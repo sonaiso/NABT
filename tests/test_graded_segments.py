@@ -28,9 +28,18 @@ class SegmentTests(unittest.TestCase):
                     row.append([0] if not accepted else [1, 1] if b % 4 != 3 else [2] if w == 1 else [3])
                 data.append(row)
             data.extend([[i] if i < 5 or mode == "waqf" else [0] for i in range(1, 7)])
+        # Independent oracle: the low n+1 bits are all set iff their
+        # remainder modulo 2^(n+1) is 2^(n+1)-1.
+        for start in range(0, 2 ** 14, 128):
+            data.append([[int((mask + 1) % (2 ** (n + 1)) == 0) for n in range(14)]
+                         for mask in range(start, start + 128)])
         raw = list(map(json.dumps, data))
-        self.assertEqual(compare_arabic(raw)["edge_tags"], 11252)
-        raw[-1] = "[6]"
+        counts = compare_arabic(raw)
+        self.assertEqual(counts["edge_tags"], 11252)
+        self.assertEqual(counts["stage_assignments"], 16384)
+        with self.assertRaises(ValueError):
+            compare_arabic(raw[:-1])
+        raw[-129] = "[6]"
         with self.assertRaises(ValueError):
             compare_arabic(raw)
         for a, f in enumerate(sg.fibers()):

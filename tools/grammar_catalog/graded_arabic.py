@@ -2,7 +2,7 @@
 from functools import lru_cache
 
 from nabt.errors import NabtError, resource_limit
-from . import graded_census, graded_morphology, graded_roles, graded_segments as sg
+from . import graded_contacts, graded_census, graded_morphology, graded_roles, graded_segments as sg
 from . import graded_surface as surface
 
 # Explicit order and independent premises. Absence of an exhaustive source
@@ -124,9 +124,11 @@ def execute(inputs):
     if primary["status"] != "REJECT" and primary["code"] != "RESOURCE_LIMIT":
         roles = _observe(graded_roles.lookup, text)
         morph = _observe(graded_morphology.observe, text)
+    contact = (graded_contacts.review(primary, mode)
+               if reading["status"] == "UNLICENSED_SHAPE" else None)
     ledger = _ledger(facts, opposed)
     return dict(reading, text=text, mode=mode, schema="nabt.graded-arabic.v1",
-                alternatives=others, roles=roles, morphology=morph, stages=ledger,
+                alternatives=others, contact_review=contact, roles=roles, morphology=morph, stages=ledger,
                 authority="NO_SEMANTIC_PROMOTION", world_truth_established=False,
                 root_licensed=ledger["root"]["passed"], complete_arabic=ledger["meaning"]["passed"],
                 neural_selection_permitted=ledger["training"]["passed"])

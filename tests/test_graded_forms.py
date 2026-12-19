@@ -101,3 +101,17 @@ class GradedFormsTests(unittest.TestCase):
         for family, mode in (("CCVV", "wasl"), ("CV", "other"), (True, "waqf")):
             with self.assertRaises(ValueError):
                 next(forms.iter_forms(family, mode))
+
+    def test_all_marked_short_addresses_include_unlicensed_combinations(self):
+        data = forms.short_inventory()
+        self.assertEqual(data["marked_addresses"], 116 + 116**2)
+        self.assertEqual(data["carrier_keys"], 29 + 29**2)
+        self.assertEqual(data["matched_headings"], 468)
+        self.assertFalse(data["root_license"] or data["role_license"])
+        for mode, counts in data["modes"].items():
+            self.assertEqual(counts["1c"]["BLOCKED"]["raw"], 32)
+            self.assertEqual(counts["2c"]["BLOCKED"]["raw"], 4020)
+            self.assertEqual(sum(x["heading_candidate"] for x in counts["2c"].values()), 468 * 16)
+            self.assertEqual(counts["2c"]["CVC"]["role_candidate"], 26)
+            self.assertEqual(counts["2c"]["CVC"]["both"], 21)
+            self.assertEqual(counts["2c"]["CV+CV"]["raw"], 7056)

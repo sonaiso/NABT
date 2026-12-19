@@ -13,6 +13,8 @@ open Nabt Nabt.ProgressiveArabic
 #print axioms gap_blocks
 #print axioms prefix_spec
 #print axioms najsh_contact
+#print axioms replayed_contact
+#print axioms cover_of_total_alignment
 
 /-- A shape and a boundary never replace the source address. -/
 theorem source_stays_distinct (xs ys : List Atom) (different : xs ≠ ys) :

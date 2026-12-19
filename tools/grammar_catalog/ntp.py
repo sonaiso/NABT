@@ -27,6 +27,9 @@ def validate(payload):
     elif op == routes.GRADED_OPERATION:
         from .graded_count import validate as validate_count
         validate_count(payload['input'])
+    elif op == routes.GRADED_ARABIC_OPERATION:
+        from .graded_arabic import validate as validate_arabic
+        validate_arabic(payload['input'])
     elif op == routes.DOCUMENT_OPERATION:
         from .document116 import validate as validate_document
         validate_document(payload['input'])
@@ -349,6 +352,8 @@ def execute(route, payload, *, inside_worker=False):
         raise ValueError('Document composition requires the NTP envelope')
     elif route == routes.GRADED_OPERATION:
         raise ValueError('Graded counting requires the NTP envelope')
+    elif route == routes.GRADED_ARABIC_OPERATION:
+        raise ValueError('Graded Arabic requires the NTP envelope')
     else:
         operation, inputs = route, payload
     if operation == 'forward':
@@ -357,6 +362,9 @@ def execute(route, payload, *, inside_worker=False):
     if operation == routes.GRADED_OPERATION:
         from .graded_count import execute as count
         return count(inputs)
+    if operation == routes.GRADED_ARABIC_OPERATION:
+        from .graded_arabic import execute as analyze_arabic
+        return analyze_arabic(inputs)
     owner_operation = operation
     representation_source = 'ORIGINAL_INPUT'
     if operation == 'think':
