@@ -26,6 +26,20 @@ class GradedObserverTests(unittest.TestCase):
         self.assertTrue(all(v for head in data["nonzero_from_zero_initialization"].values()
                             for v in head.values()))
 
+    def test_frozen_transfer_sources_keep_the_full_denominator(self):
+        from integrations.graded_count import transfer
+        raw = transfer.replay()
+        self.assertEqual(raw, transfer.REPORT.read_bytes())
+        report = json.loads(raw)
+        for sample in (report["q2_282"], report["authored_test"]):
+            self.assertEqual(sample["train_overlap"], [])
+            self.assertEqual(sample["synthetic_holdout_overlap"], [])
+            self.assertEqual(sample["total"], sample["strict_unreadable"] + sample["scored"]["n"])
+        source = report["q2_282"]
+        self.assertEqual((source["total"], source["strict_unreadable"]), (129, 107))
+        self.assertEqual(source["scored"]["joint_correct"], 14)
+        self.assertEqual(source["scored"]["always_accept_both_correct"], 22)
+
     def test_disjoint_design_and_independent_oracle(self):
         train, holdout = training.partition()
         self.assertFalse(set(train).intersection(holdout))

@@ -123,4 +123,53 @@ theorem applicable_sound (g : Grammar) (components : ComponentInvariants)
   exact ⟨checked, (final_eq wasl _ (exit_lt wasl i.cells 0 (by decide))).symm,
     wordCount_exact wasl 0 ((Law.machine wasl).weight 0 i.cells) (by decide)⟩
 
+/-- A typed processing decision after source validation and before rank replay.
+Zero rejects a shape, one authorizes only its count, two defers for budget. -/
+def disposition (accepted : Bool) (w : Nat) : Nat :=
+  if accepted then (if w ≤ 16 then 1 else 2) else 0
+
+theorem disposition_exact (accepted : Bool) (w : Nat) :
+    (disposition accepted w = 1 ↔ accepted = true ∧ w ≤ 16) ∧
+    (disposition accepted w = 0 ↔ accepted = false) ∧
+    (disposition accepted w = 2 ↔ accepted = true ∧ 16 < w) := by
+  cases accepted <;> by_cases h : w ≤ 16 <;> simp [disposition, h] <;> omega
+
+/-- The join fragment only. A missing seed or blocked join remains undefined.
+Unary transformations need their own preservation argument. -/
+def cellJoins (read : Seed → Option (List Atom)) (gate : Nat → Bool) :
+    PartialAlgebra (List Atom) where
+  seed := read
+  unary := fun _ _ => none
+  binary := fun r x y => if gate r then some (x ++ y) else none
+
+def effectJoins (wasl : Bool) (read : Seed → Option (List Atom)) (gate : Nat → Bool) :
+    PartialAlgebra (Effect Nat) where
+  seed := fun s => (read s).map (Law.machine wasl).effect
+  unary := fun _ _ => none
+  binary := fun r x y => if gate r then some (x.compose y) else none
+
+theorem join_transport (wasl : Bool) (read : Seed → Option (List Atom)) (gate : Nat → Bool) :
+    Hom (cellJoins read gate) (effectJoins wasl read gate) (Law.machine wasl).effect := by
+  constructor
+  · intro s; rfl
+  · intro r x; rfl
+  · intro r x y
+    cases h : gate r <;> simp [cellJoins, effectJoins, h, Machine.effect_append]
+
+/-- The count query preserves definedness, the exact exit, the processing
+decision and the cardinality through arbitrary nested licensed joins. -/
+def inspectGrade (wasl : Bool) (q : Nat) (exit w : Nat) : Nat × Nat × Option Nat :=
+  let result := disposition ((Law.machine wasl).final exit) w
+  (exit, result, if result = 1 then some (wordCount wasl q w) else none)
+
+theorem tree_observation (wasl : Bool) (read : Seed → Option (List Atom))
+    (gate : Nat → Bool) (tree : Tree) (q : Nat) :
+    (MeaningPreservation.eval (effectJoins wasl read gate) tree).map
+      (fun e => inspectGrade wasl q (e.transform q) (e.weight q)) =
+    (MeaningPreservation.eval (cellJoins read gate) tree).map
+      (fun xs => inspectGrade wasl q ((Law.machine wasl).run q xs)
+        ((Law.machine wasl).weight q xs)) := by
+  rw [← eval_transport _ _ _ (join_transport wasl read gate) tree]
+  cases MeaningPreservation.eval (cellJoins read gate) tree <;> rfl
+
 end Nabt.GradedCount

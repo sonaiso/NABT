@@ -1,4 +1,6 @@
 """Independent checks for the quotient, exact transition split and owner boundary."""
+from collections import Counter
+import json
 import unittest
 from unittest.mock import patch
 
@@ -29,6 +31,36 @@ class GradedCountTests(unittest.TestCase):
                     self.assertEqual(gc.cardinality(machine, w, q), machine.count(w, q), (mode, q, w))
             for q, w in ((0, 3), (1, 0), (35, 0), (36, 0), (6, 2), (96, 1)):
                 self.assertEqual(gc.cardinality(machine, w, q), oracle.forward_count(w, mode, q))
+
+    def test_dense_export_against_independent_uncompressed_oracle(self):
+        from integrations.graded_count import verify
+        # All 97 states stay distinct. Compute each bounded-length frontier
+        # from letter identities, including the zero-cost case.
+        states = range(97)
+        edges = [Counter(oracle.transition(q, a) for a in range(116)) for q in states]
+        classes, rows, _ = gc.projection()
+        records = [classes, list(map(oracle.potential, states)), *rows]
+        for mode in ("waqf", "wasl"):
+            flags = [int(oracle.final(q, mode)) for q in states]
+            records.append([flags[q] for q in gc.REPRESENTATIVES])
+            records.extend([[0 if not accepted else 1 if w <= 16 else 2 for w in range(65)]
+                            for accepted in flags])
+            layer = [flags] + [[0] * 97 for _ in range(16)]
+            for f in range(51):
+                for w, row in enumerate(layer):
+                    by_class = [row[q] for q in gc.REPRESENTATIVES]
+                    self.assertEqual([by_class[c] for c in classes], row, (mode, w, f))
+                    records.append(by_class)
+                if f < 50:
+                    layer = [[int(w == 0 and flags[q]) +
+                              sum(n * layer[w-cost][t] for (t, cost), n in edges[q].items() if cost <= w)
+                              for q in states] for w in range(17)]
+        raw = [json.dumps(row) for row in records]
+        self.assertEqual(verify.compare(raw)["dp_cells"], 22542)
+        for altered in (raw[:-1], raw + ["[]"], raw[:18] + ["[0]"] + raw[19:],
+                        raw[:-1] + ["[true]"]):
+            with self.assertRaises(ValueError):
+                verify.compare(altered)
 
     def test_class_cannot_replace_labelled_state_or_potential(self):
         classes, _, _ = gc.projection()

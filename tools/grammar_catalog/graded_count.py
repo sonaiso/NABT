@@ -44,7 +44,7 @@ def projection():
     return _derive(Machine("waqf"), Machine("wasl"))
 
 
-@lru_cache(maxsize=2 * 51 * 17 * 13, typed=True)
+@lru_cache(maxsize=2 * (3 * MAX_WEIGHT + 3) * (MAX_WEIGHT + 1) * len(REPRESENTATIVES), typed=True)
 def _count(wasl, fuel, weight, i):
     _, rows, flags = projection()
     total = int(weight == 0 and flags[i][int(wasl)])
@@ -74,6 +74,13 @@ def validate(inputs):
     return machine, text, cells, kind, split
 
 
+def disposition(accepted, weight):
+    """Only called on a checked analysis. Scores and lexical labels are out of scope."""
+    if not accepted:
+        return "UNLICENSED_SHAPE"
+    return "DEFER" if weight > MAX_WEIGHT else "COUNTED"
+
+
 def execute(inputs):
     machine, text, cells, kind, split = validate(inputs)
     prefix = machine.effect(cells[:split])
@@ -98,10 +105,11 @@ def execute(inputs):
               "prefix_state": q, "prefix_weight": prefix.weights[0],
               "suffix_weight": remaining, "count": None, "suffix_count": None, "rank": None,
               "observation": graded_observer.predict(cells)}
-    if not exact.licensed:
-        return dict(result, status="UNLICENSED_SHAPE", reason=exact.failure_code)
-    if w > MAX_WEIGHT:
-        return dict(result, status="DEFER", reason="RESOURCE_LIMIT", maximum_weight=MAX_WEIGHT)
+    status = disposition(exact.licensed, w)
+    if status == "UNLICENSED_SHAPE":
+        return dict(result, status=status, reason=exact.failure_code)
+    if status == "DEFER":
+        return dict(result, status=status, reason="RESOURCE_LIMIT", maximum_weight=MAX_WEIGHT)
     count = cardinality(machine, w)
     tail = cardinality(machine, remaining, q)
     rank = machine.rank(cells)
@@ -109,6 +117,6 @@ def execute(inputs):
             or tail != machine.count(remaining, q) or not tail or rank >= count
             or machine.unrank(w, rank) != cells):
         raise NabtError("GRADE_MISMATCH", "Exact replay failed", status="DEFER")
-    return dict(result, status="COUNTED", count=str(count), suffix_count=str(tail),
+    return dict(result, status=status, count=str(count), suffix_count=str(tail),
                 rank=str(rank), prefix_class=projection()[0][q],
                 suffix_fuel=3 * remaining + machine.pot(q))
