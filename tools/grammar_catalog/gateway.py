@@ -137,7 +137,17 @@ def snapshot():
             # Availability itself is bound, so restoration invalidates replay.
             value["files"][relative] = "UNAVAILABLE"
     # Bind optional style and usage source bytes, including their absence.
-    optional_sources = ("evidence/cognitive_curriculum_v1/learning_framework.json",
+    # A partial installation may lack the affix evidence or offline proof
+    # checkers. Bind absence explicitly. The role reader still checks its pin.
+    optional_sources = ("formal/Nabt/AffixFunctions.lean", "integrations/graded_count/verify.py",
+                        "integrations/graded_count/arabic_evidence.py",
+                        "integrations/graded_count/lexical_audit.py",
+                        "integrations/graded_count/check_ledger.py",
+                        "integrations/graded_count/crossjoin.py",
+                        "integrations/graded_count/partialmatch.py",
+                        "integrations/graded_count/lexical_sources.json",
+                        "integrations/graded_count/lexical_extra.json",
+                        "evidence/cognitive_curriculum_v1/learning_framework.json",
                         STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
         "evidence/linguistic_truth_v1/sources/"+name for name in (
             "shakhsiyya3_linguistic_truth_selected.txt", "shakhsiyya3_command_supplement.txt",
@@ -187,7 +197,9 @@ def catalog():
                 {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
                 {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
                 {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)},
-                {"id": gateway_routes.GRADED_OPERATION, "proof_families": list(gateway_routes.GRADED_FAMILIES)}],
+                {"id": gateway_routes.GRADED_OPERATION, "proof_families": list(gateway_routes.GRADED_FAMILIES)},
+                {"id": gateway_routes.GRADED_ARABIC_OPERATION,
+                 "proof_families": list(gateway_routes.GRADED_ARABIC_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}
 
 
