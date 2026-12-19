@@ -54,6 +54,7 @@ def compare(lines):
     if next(data, None) is not None:
         raise ValueError("Trailing export data")
     return {"checked_lines": checks, "dp_cells": 2 * 51 * 17 * 13,
+            "runtime_histograms": STATE_COUNT,
             "processing_decisions": 2 * STATE_COUNT * (MAX_CELLS + 1),
             "state_grades": 2 * STATE_COUNT * (MAX_WEIGHT + 1), "classes": len(rows),
             "scope": "finite execution comparison with theorem-backed Lean lookup"}
@@ -73,15 +74,18 @@ def verify(lake):
             if re.search(r"\b(sorry|admit|axiom|unsafe|native_decide)\b", src.read_text(encoding="utf-8")):
                 raise ValueError(f"Disallowed proof construct in {name}")
             print(f"Checking {name}", file=sys.stderr, flush=True)
-            out = subprocess.run([lean, "-j2", "-o", str(Path(work) / (name + ".olean")), src.name],
-                                 cwd=HERE, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
-            print(out.stdout, file=sys.stderr, flush=True)
-            if out.returncode and name in ("Certificate", "MeaningProof"):
-                failures.append(name)
-                continue
-            out.check_returncode()
-            if "sorryAx" in out.stdout or "uses `sorry`" in out.stdout:
-                raise ValueError("Unchecked proof dependency")
+            cmd = [lean, "-j2", "-o", str(Path(work) / (name + ".olean")), src.name]
+            with subprocess.Popen(cmd, cwd=HERE, env=env, text=True, stdout=subprocess.PIPE,
+                                  stderr=subprocess.STDOUT) as proc:
+                for line in proc.stdout:
+                    print(line, end="", file=sys.stderr, flush=True)
+                    if "sorryAx" in line or "uses `sorry`" in line:
+                        raise ValueError("Unchecked proof dependency")
+                if proc.wait():
+                    if name in ("Certificate", "MeaningProof"):
+                        failures.append(name)
+                        continue
+                    raise subprocess.CalledProcessError(proc.returncode, cmd)
         data = subprocess.run([lean, "--run", "Export.lean"], cwd=HERE, env=env,
                               stdout=subprocess.PIPE, text=True, check=True).stdout
         return compare(line for line in data.splitlines() if line.startswith("["))

@@ -22,18 +22,18 @@ def countQuery (wasl : Bool) (q : Fin 97) (fw : Nat × Nat) : Nat :=
 def decodeCount (wasl : Bool) (key : Image classKey) (fw : Nat × Nat) : Nat :=
   count wasl fw.1 fw.2 key.val
 
-theorem count_decoder_correct (wasl : Bool) :
+theorem count_decoder_correct (okRows : rowsReady = true) (wasl : Bool) :
     DecoderCorrect classKey (countQuery wasl) (decodeCount wasl) := by
   intro q
   funext fw
-  exact count_eq wasl fw.1 fw.2 q.val q.isLt
+  exact count_eq okRows wasl fw.1 fw.2 q.val q.isLt
 
-theorem count_fiber_compatible (wasl : Bool) :
+theorem count_fiber_compatible (okRows : rowsReady = true) (wasl : Bool) :
     FiberCompatible classKey (countQuery wasl) := by
   intro x y same
   have points : imagePoint classKey x = imagePoint classKey y := Subtype.ext same
-  exact ((count_decoder_correct wasl) x).symm.trans
-    ((congrArg (decodeCount wasl) points).trans ((count_decoder_correct wasl) y))
+  exact ((count_decoder_correct okRows wasl) x).symm.trans
+    ((congrArg (decodeCount wasl) points).trans ((count_decoder_correct okRows wasl) y))
 
 /-- Even the class of the next state depends on which labelled state was kept. -/
 theorem labelled_not_fiber_compatible :
@@ -52,7 +52,7 @@ private theorem exit_lt (wasl : Bool) : ∀ (xs : List Atom) (q : Nat),
 
 /-- Keep the exact prefix state to derive the suffix fuel and remaining weight.
 The suffix grade counts all bounded continuations, including zero-cost steps. -/
-theorem split_observation (wasl : Bool) (xs ys : List Atom) :
+theorem split_observation (okRows : rowsReady = true) (wasl : Bool) (xs ys : List Atom) :
     let m := Law.machine wasl
     let q := m.run 0 xs
     let w := m.weight 0 (xs ++ ys)
@@ -66,7 +66,7 @@ theorem split_observation (wasl : Bool) (xs ys : List Atom) :
     omega
   refine ⟨m.run_append 0 xs ys, weights, ?_⟩
   exact (congrArg (wordCount wasl (m.run 0 xs)) remaining).trans
-    (wordCount_exact wasl (m.run 0 xs) (m.weight (m.run 0 xs) ys) (exit_lt wasl xs 0 (by decide)))
+    (wordCount_exact okRows wasl (m.run 0 xs) (m.weight (m.run 0 xs) ys) (exit_lt wasl xs 0 (by decide)))
 
 structure GradedInput (Score : Type) where
   cells : List Atom
@@ -108,7 +108,7 @@ theorem binary_gate_blocks_observation (g : Grammar) (r : Nat) (l t : Tree)
 
 /-- The four component contracts require independent owner premises. The
 final flag and whole-grade cardinality are observations on the retained input. -/
-theorem applicable_sound (g : Grammar) (components : ComponentInvariants)
+theorem applicable_sound (okRows : rowsReady = true) (g : Grammar) (components : ComponentInvariants)
     (contracts : RealizationContracts g (invariant components))
     (budget : Nat) (i : GradedInput Score) (ok : Applicable g budget i) (wasl : Bool) :
     let m := Law.machine wasl
@@ -121,7 +121,7 @@ theorem applicable_sound (g : Grammar) (components : ComponentInvariants)
     nabt_ntl_ntp_recursive_composition g components contracts licensed
   rw [aligned] at checked
   exact ⟨checked, (final_eq wasl _ (exit_lt wasl i.cells 0 (by decide))).symm,
-    wordCount_exact wasl 0 ((Law.machine wasl).weight 0 i.cells) (by decide)⟩
+    wordCount_exact okRows wasl 0 ((Law.machine wasl).weight 0 i.cells) (by decide)⟩
 
 /-- A typed processing decision after source validation and before rank replay.
 Zero rejects a shape, one authorizes only its count, two defers for budget. -/

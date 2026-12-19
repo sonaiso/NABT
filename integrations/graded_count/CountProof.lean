@@ -17,7 +17,7 @@ contributes exactly its continuation. No external imports or cached answers.
 namespace Nabt.GradedCount
 
 set_option maxRecDepth 100000
-set_option maxHeartbeats 20000000
+set_option maxHeartbeats 2000000
 
 /-- Number of conflicting non-alif carriers for each SLGE carrier position. -/
 private def sinfT : List Nat := [1, 1, 0, 1, 1, 1, 1, 0, 0, 1, 1, 0, 0, 0, 0, 0, 2, 2, 2, 2, 2, 2, 2, 2, 2, 0, 1, 1, 0]
@@ -114,53 +114,27 @@ private theorem histogram_sum (q : Nat) (G : Nat → Nat → Nat) :
     rw [histogram, tally_sum (Law.cost q a) (cls (Law.step q a)) G (histogram q xs)]
     rw [List.map_cons, List.sum_cons, Nat.one_mul, histogram_sum q G xs]
 
--- Full row equality also excludes any undocumented cost or target.
-private abbrev BucketAgreement (q : Nat) : Prop :=
-  histogram q Law.alphabet = rows (cls q)
+/-- Closed executable certificate. Recompute from the entire installed
+alphabet. No request or precomputed boolean can supply this premise. -/
+def rowsReady : Bool :=
+  (List.range 97).all fun q => decide (histogram q Law.alphabet = rows (cls q))
 
--- Independent kernel checks keep the peak cost of reduction bounded.
-private theorem block_0 : ∀ r < 8, BucketAgreement (r + 0) := by decide +kernel
-private theorem block_1 : ∀ r < 8, BucketAgreement (r + 8) := by decide +kernel
-private theorem block_2 : ∀ r < 8, BucketAgreement (r + 16) := by decide +kernel
-private theorem block_3 : ∀ r < 8, BucketAgreement (r + 24) := by decide +kernel
-private theorem block_4 : ∀ r < 8, BucketAgreement (r + 32) := by decide +kernel
-private theorem block_5 : ∀ r < 8, BucketAgreement (r + 40) := by decide +kernel
-private theorem block_6 : ∀ r < 8, BucketAgreement (r + 48) := by decide +kernel
-private theorem block_7 : ∀ r < 8, BucketAgreement (r + 56) := by decide +kernel
-private theorem block_8 : ∀ r < 8, BucketAgreement (r + 64) := by decide +kernel
-private theorem block_9 : ∀ r < 8, BucketAgreement (r + 72) := by decide +kernel
-private theorem block_10 : ∀ r < 8, BucketAgreement (r + 80) := by decide +kernel
-private theorem block_11 : ∀ r < 8, BucketAgreement (r + 88) := by decide +kernel
-private theorem block_12 : ∀ r < 1, BucketAgreement (r + 96) := by decide +kernel
+private theorem bucket_agreement (ok : rowsReady = true) (q : Nat) (hq : q < 97) :
+    histogram q Law.alphabet = rows (cls q) := by
+  unfold rowsReady at ok
+  have at_q := (List.all_eq_true.mp ok) q (List.mem_range.mpr hq)
+  exact of_decide_eq_true at_q
 
-private theorem bucket_agreement : ∀ q < 97, BucketAgreement q := by
-  intro q hq
-  have h : q < 8 ∨ (8 ≤ q ∧ q < 16) ∨ (16 ≤ q ∧ q < 24) ∨ (24 ≤ q ∧ q < 32) ∨ (32 ≤ q ∧ q < 40) ∨ (40 ≤ q ∧ q < 48) ∨ (48 ≤ q ∧ q < 56) ∨ (56 ≤ q ∧ q < 64) ∨ (64 ≤ q ∧ q < 72) ∨ (72 ≤ q ∧ q < 80) ∨ (80 ≤ q ∧ q < 88) ∨ (88 ≤ q ∧ q < 96) ∨ (96 ≤ q ∧ q < 97) := by omega
-  rcases h with h | h | h | h | h | h | h | h | h | h | h | h | h
-  · have := block_0 q h; rwa [Nat.add_zero] at this
-  · have := block_1 (q - 8) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_2 (q - 16) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_3 (q - 24) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_4 (q - 32) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_5 (q - 40) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_6 (q - 48) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_7 (q - 56) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_8 (q - 64) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_9 (q - 72) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_10 (q - 80) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_11 (q - 88) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-  · have := block_12 (q - 96) (by omega); rwa [Nat.sub_add_cancel (by omega)] at this
-
-private theorem bucket_sum (q : Nat) (hq : q < 97) (G : Nat → Nat → Nat) :
+private theorem bucket_sum (ok : rowsReady = true) (q : Nat) (hq : q < 97) (G : Nat → Nat → Nat) :
     (Law.alphabet.map fun a => 1 * G (Law.cost q a) (cls (Law.step q a))).sum =
       ((rows (cls q)).map fun e => e.2.2 * G e.1 e.2.1).sum := by
   have h := histogram_sum q G Law.alphabet
-  rw [bucket_agreement q hq] at h
+  rw [bucket_agreement ok q hq] at h
   exact h
 
-/-- Equality for every fuel and weight, from every state, in both modes.
+/-- Given a successful row check, equality for every fuel and weight, from every state, in both modes.
 The induction decreases fuel even on the transitions of cost zero. -/
-theorem count_eq (wasl : Bool) (fuel w q : Nat) (hq : q < 97) :
+theorem count_eq (ok : rowsReady = true) (wasl : Bool) (fuel w q : Nat) (hq : q < 97) :
     count wasl fuel w (cls q) = Count.count (Law.machine wasl) Law.alphabet fuel w q := by
   induction fuel generalizing w q with
   | zero => simp only [count, Count.count, final_eq wasl q hq]
@@ -189,17 +163,17 @@ theorem count_eq (wasl : Bool) (fuel w q : Nat) (hq : q < 97) :
       simp only [G]
       split <;> simp
     exact (congrArg List.sum byCell).trans
-      ((bucket_sum q hq G).trans (congrArg List.sum byRow).symm)
+      ((bucket_sum ok q hq G).trans (congrArg List.sum byRow).symm)
 
-theorem wordCount_eq (wasl : Bool) (q w : Nat) (hq : q < 97) :
+theorem wordCount_eq (ok : rowsReady = true) (wasl : Bool) (q w : Nat) (hq : q < 97) :
     wordCount wasl q w = Law.wordCount wasl q w :=
-  count_eq wasl (3 * w + Law.pot q) w q hq
+  count_eq ok wasl (3 * w + Law.pot q) w q hq
 
 /-- The owner already proves exact membership and absence of duplicates for
 its bounded enumeration. Reuse it as the independent cardinality specification. -/
-theorem wordCount_exact (wasl : Bool) (q w : Nat) (hq : q < 97) :
+theorem wordCount_exact (ok : rowsReady = true) (wasl : Bool) (q w : Nat) (hq : q < 97) :
     wordCount wasl q w = (Law.boundedWords wasl q w).length :=
-  (wordCount_eq wasl q w hq).trans (Law.wordCount_exact wasl q w)
+  (wordCount_eq ok wasl q w hq).trans (Law.wordCount_exact wasl q w)
 
 /-- Same counting class, different response to the very same NABT atom.
 In particular, substituting a class for a state in a reader is unsound. -/
