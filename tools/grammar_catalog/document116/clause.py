@@ -8,6 +8,7 @@ attachment exemption or assertion about the world is assigned here.
 """
 
 from dataclasses import dataclass
+from functools import cache
 
 from nabt.corpus_evidence import VOWELS, lookup_clusters, lookup_key
 from tools.evidence_lifecycle_v1 import ResourceLimit
@@ -37,6 +38,7 @@ def _assume(owner, note):
 class _Token:
     raw: str
     start: int
+    references: bool = False
 
     @property
     def key(self):
@@ -50,7 +52,7 @@ class _Token:
         rows = lookup_clusters(self.raw)
         i = rows[a][2]
         j = rows[b][2] if b is not None and b < len(rows) else len(self.raw)
-        return _Token(self.raw[i:j], self.start + i)
+        return _Token(self.raw[i:j], self.start + i, self.references)
 
     def mark(self, n=-1):
         return next(iter(lookup_clusters(self.raw)[n][1] & VOWELS), "")
@@ -216,30 +218,88 @@ _MODES = {
 }
 
 
+@cache
+def _extended_verbs():
+    from .reference_syntax import verb_paradigms
+
+    return verb_paradigms(_VERBS)
+
+
 def _split_verb(w):
-    if w.key in _VERBS:
+    verbs = _extended_verbs() if w.references else _VERBS
+    if w.key in verbs and not (
+        w.references
+        and w.key.endswith("نا")
+        and w.key[:-2] in verbs
+        and not any(_match(w.raw, row.form) for row in verbs[w.key])
+    ):
         return w, None
-    for form in _SUFFIX:
+    for form in (_SUFFIX + ("نِي",) if w.references else _SUFFIX):
         tail = lookup_key(form)
-        if w.key.endswith(tail) and w.key[: -len(tail)] in _VERBS:
+        if w.key.endswith(tail) and w.key[: -len(tail)] in verbs:
             j = len(w.key) - len(tail)
             return w.part(0, j), w.part(j)
     return None, None
 
 
-def is_verb(word: str) -> bool:
+def is_verb(word: str, *, references=False) -> bool:
     """A candidate boundary only. Eligibility is rechecked within its frame."""
     if not lookup_key(word):
         return False
-    w = _Token(word, 0)
+    w = _Token(word, 0, references)
     root, _ = _split_verb(w)
     if root is not None:
-        return any(_match(root.raw, e.form) for e in _VERBS[root.key])
+        verbs = _extended_verbs() if references else _VERBS
+        return any(_match(root.raw, e.form) for e in verbs[root.key])
     return w.key[0] in "سأ" and len(w.key) > 1 and _split_verb(w.part(1))[0] is not None
+
+
+def _referential_noun(owner, w, role, slot):
+    from .reference_forms import readings
+    from .reference_syntax import free_family, possessive
+
+    family = free_family(w)
+    if family:
+        forms = [r for r in readings(w.raw, family) if r["slot"] in (None, slot)]
+        grammar = readings(w.key, family)[0]["grammar"]
+        if not forms:
+            _flag(owner, "REJECT", "ضبط الاسم الإحالي أو محلّه غير موافق")
+        elif len(forms) > 1:
+            _flag(owner, "DEFER", "تعدّد قراءة الضمير المنفصل")
+        else:
+            _putative(owner, w, forms[0]["form"])
+        sign = "في محل " + slot if grammar == "مبني" else "الألف" if slot == "رفع" else "الياء"
+        return _mention(
+            w, role, grammar, pronoun=True, slot=slot, sign=sign, pronoun_form=w.key,
+            reference_family=family, alternatives=[r["form"] for r in forms],
+        )
+    parts = possessive(w)
+    if parts is None:
+        return None
+    host, tail, restored, kinds = parts
+    if host.key.startswith("ال") or host.key.endswith("ة") or host.mark() in {"ً", "ٌ", "ٍ"}:
+        _flag(owner, "REJECT", "لا يجتمع ضمير الإضافة مع أل أو التنوين وتفتح تاء التأنيث")
+    if len(kinds) > 1:
+        _flag(owner, "DEFER", "تعدد قراءات المضاف")
+    ya = tail.key == "ي"
+    mark = "ِ" if ya else _SIGNS[slot][0]
+    if host.mark() and host.mark() != mark:
+        _flag(owner, "REJECT", "علامة المضاف لا توافق الموضع")
+    elif not host.mark():
+        _assume(owner, "تقدير حركة المضاف في «" + host.raw + "»")
+    sign = "مقدّرة قبل ياء المتكلم" if ya else host.mark() or "غير مكتوبة"
+    pronoun = _pronoun(owner, tail, "مضاف إليه", "جر", slot == "جر")
+    return _mention(
+        host, role, "معرب", kinds, slot=slot, sign=sign, restored=restored, possessor=pronoun,
+    )
 
 
 def _noun(owner, w, role, slot, contract=False):
     key = w.key
+    if w.references and not contract:
+        term = _referential_noun(owner, w, role, slot)
+        if term:
+            return term
     if key in _PRON or key == "أنت":
         form = _PRON.get(key, "أَنْتِ" if w.mark() == "ِ" else "أَنْتَ")
         _putative(owner, w, form)
@@ -252,7 +312,12 @@ def _noun(owner, w, role, slot, contract=False):
     if not kinds and len(key) > 3 and key.endswith(("ان", "ين")):
         tail = w.part(len(key) - 2)
         stem = w.part(0, len(key) - 2)
-        forms = lookup(("ا" if contract else "") + stem.raw)
+        stem_form = ("ا" if contract else "") + stem.raw
+        forms = lookup(stem_form)
+        if w.references and not forms and stem.key.endswith("ت"):
+            from .reference_syntax import restore_ta
+
+            forms = lookup(restore_ta(stem_form))
         if len(forms) == 1 and PROFILES[forms[0]]["group"] != "name":
             asc = key.endswith("ان")
             _putative(owner, tail, "انِ" if asc else "يْنِ")
@@ -307,8 +372,15 @@ def _noun(owner, w, role, slot, contract=False):
 
 
 def _pronoun(owner, w, role, slot, kasra=False):
-    forms = [f.replace("هُ", "هِ", 1) if kasra and f.startswith("هُ") else f for f in _SUFFIX]
-    possible = [s for s in forms if _match(w.raw, s)]
+    extra = {}
+    if w.references:
+        from .reference_syntax import suffix_forms
+
+        family, possible = suffix_forms(w, slot, kasra)
+        extra["reference_family"] = family
+    else:
+        forms = [f.replace("هُ", "هِ", 1) if kasra and f.startswith("هُ") else f for f in _SUFFIX]
+        possible = [s for s in forms if _match(w.raw, s)]
     if not possible:
         _flag(owner, "REJECT", "ضبط الضمير غير موافق")
     elif len(possible) > 1:
@@ -324,6 +396,7 @@ def _pronoun(owner, w, role, slot, kasra=False):
         sign="في محل " + slot,
         pronoun_form=w.key,
         alternatives=possible,
+        **extra,
     )
 
 
@@ -333,6 +406,22 @@ def _pp_start(words, i):
     key = w.key
     if key in {"ليس", "ليست", "ألم", "ألن", "ألا", "بل", "لكن", "لأن", "بينما"}:
         return None
+    if w.references:
+        from .reference_forms import readings
+        from .reference_syntax import free_family, possessive
+
+        if key in {"هنالك", "ثمة"} or (key == "ثم" and w.mark(0) == "َ"):
+            return "fixed", readings(key, "place")[0]["form"], None
+        if key in {"قبل", "بعد"} and w.mark() == "ُ":
+            return "fixed", readings(key, "time")[0]["form"], None
+        if free_family(w):
+            return None
+        if not lookup(w.raw) and not _split_verb(w)[0]:
+            for name, form in _ADVERB.items():
+                if key.startswith(name) and readings(key[len(name):], "genitive_suffix"):
+                    return "adverb_suffix", form, w.part(len(name))
+            if possessive(w):
+                return None
     if key in _FIXED and (key not in _ADVERB or w.mark() == "ً" or i + 1 == len(words)):
         return "fixed", _FIXED[key], None
     if key in _ADVERB:
@@ -356,6 +445,7 @@ def _pp_start(words, i):
         if (
             lookup(tail.raw)
             or lookup(tail.key)
+            or w.references and (free_family(tail) or possessive(tail))
             or tail.key.startswith("ال")
             or tail.key in _PRON
             or key.startswith("لل")
@@ -369,7 +459,7 @@ def _pp_start(words, i):
 def _phrase(text, offset, words, i, candidate):
     typ, key, tail = candidate
     w = words[i]
-    adverb = typ in {"adverb", "fixed"}
+    adverb = typ in {"adverb", "fixed", "adverb_suffix"}
     consumes_next = typ in {"free", "adverb"}
     nxt = words[i + 1] if i + 1 < len(words) else None
     if nxt and not nxt.key:
@@ -377,13 +467,16 @@ def _phrase(text, offset, words, i, candidate):
     if (
         consumes_next
         and nxt
-        and (is_verb(nxt.raw) and not lookup(nxt.raw) or nxt.key in _PREP or nxt.key in _MODES)
+        and (
+            is_verb(nxt.raw, references=w.references) and not lookup(nxt.raw)
+            or nxt.key in _PREP or nxt.key in _MODES
+        )
     ):
         nxt = None
     end = i + 1 + int(bool(consumes_next and nxt))
     a, b = w.start, words[end - 1].span[1]
     operator = key if adverb else _PREP[key][0]
-    cat = ("ظرف زمان" if w.key in _TIME else "ظرف مكان") if adverb else "جار ومجرور"
+    cat = ("ظرف زمان" if lookup_key(key) in _TIME else "ظرف مكان") if adverb else "جار ومجرور"
     if operator == "مَعَ":
         cat = "مصاحبة"
     pp = dict(
@@ -399,10 +492,13 @@ def _phrase(text, offset, words, i, candidate):
         category=cat,
         target=None,
     )
-    if typ == "adverb":
-        pp["head"] = _mention(w, "ظرف منصوب وهو مضاف", "معرب", slot="نصب", sign="الفتحة")
     opword = w.part(0, len(w.key) - len(tail.key)) if tail else w
+    if typ in {"adverb", "adverb_suffix"}:
+        pp["head"] = _mention(opword, "ظرف منصوب وهو مضاف", "معرب", slot="نصب", sign="الفتحة")
     expected = operator
+    if typ == "adverb_suffix" and tail.key == "ي":
+        expected = operator[:-1] + "ِ"
+        pp["head"]["sign"] = "فتحة مقدرة قبل ياء المتكلم"
     if typ == "free" and nxt and nxt.key.startswith("ال") and opword.mark() not in ("", "ْ"):
         expected = {"من": "مِنَ", "عن": "عَنِ"}.get(key, operator)
     if typ == "suffix" and tail.key != "ي":
@@ -413,14 +509,17 @@ def _phrase(text, offset, words, i, candidate):
         kind = lookup(w.raw) or lookup(operator)
         if not kind:
             kind = ["مكان" if cat == "ظرف مكان" else "وقت"]
-        grammar = "مبني" if w.key in {"الآن", "أمس", "هنا", "هناك"} else "معرب"
+        fixed = {"الآن", "أمس", "هنا", "هناك", "هنالك", "ثمة", "ثم", "قبل", "بعد"}
+        grammar = "مبني" if w.key in fixed else "معرب"
         pp["target"] = _mention(
             w, cat, grammar, kind, slot="نصب", sign="في محل نصب" if grammar == "مبني" else "الفتحة"
         )
+    elif typ == "adverb_suffix":
+        pp["target"] = _pronoun(pp, tail, "مضاف إليه", "جر")
     elif typ == "suffix":
         if key in {"من", "عن"} and tail.key == "نا":
             _flag(pp, "REJECT", "تحتاج النونان هنا إلى إدغام")
-        if tail.key == "ي":
+        if tail.key == "ي" and not w.references:
             _putative(pp, tail, "يْ")
             pp["target"] = _mention(
                 tail, "ياء المتكلم", "مبني", pronoun=True, pronoun_form="ي", slot="جر", sign="في محل جر"
@@ -439,6 +538,12 @@ def _phrase(text, offset, words, i, candidate):
         if contract:
             pp["rewrite"] = "حذف ألف التعريف بعد لام الجر"
         pp["target"] = _noun(pp, target, "مضاف إليه" if adverb else "اسم مجرور", "جر", contract)
+    if w.references and pp["target"] and end < len(words):
+        _specifier(pp, pp["target"], words[end:end+1])
+        if pp["target"].get("specifier"):
+            pp["span"][1] = words[end].span[1]
+            pp["surface"] = text[a - offset : pp["span"][1] - offset]
+            end += 1
     if adverb and pp["target"] and key in {"عِنْدَ", "بَيْنَ", "عَبْرَ", "مَعَ"}:
         kinds = pp["target"]["kinds"]
         if kinds and all(PROFILES[k]["group"] == "time" for k in kinds):
@@ -473,7 +578,7 @@ def _collect_phrases(out, text, offset, words):
             and previous == i
             and len(w.key) > 1
             and w.key.startswith("و")
-            and not is_verb(w.raw)
+            and not is_verb(w.raw, references=w.references)
             and not lookup(w.raw)
         ):
             # Keep the complete surface with the conjunction, but the connector's
@@ -503,6 +608,7 @@ def _mode(out, words):
     if not words:
         return mode
     w = words[0]
+    verbs = _extended_verbs() if w.references else _VERBS
     if w.key in {"ألم", "ألن", "ألا"}:
         q = w.part(0, 1)
         _putative(out, q, "أَ")
@@ -517,7 +623,7 @@ def _mode(out, words):
         and w.key[0] in "سأ"
         and (
             _split_verb(w)[0] is None
-            or (w.key[0] == "أ" and not any(_match(w.raw, e.form) for e in _VERBS.get(w.key, ())))
+            or (w.key[0] == "أ" and not any(_match(w.raw, e.form) for e in verbs.get(w.key, ())))
         )
         and _split_verb(w.part(1))[0] is not None
     ):
@@ -538,9 +644,9 @@ def _mode(out, words):
     return w.key
 
 
-def _choose(out, w, mode, residual, patient, front):
+def _choose(out, w, mode, residual, patient, front, *, relative_object=False):
     """Use case and valency to exclude inconsistent routes, preserving ties."""
-    pool = _VERBS[w.key]
+    pool = (_extended_verbs() if w.references else _VERBS)[w.key]
     req = {"لم": "جزم", "لن": "نصب", "إن": "جزم"}.get(mode, "رفع")
     if mode == "لا" and w.mark() == "ْ":
         out["mode"] = "prohibition"
@@ -551,6 +657,12 @@ def _choose(out, w, mode, residual, patient, front):
         req = "رفع"
     rows = []
     for e in pool:
+        if (
+            w.references and e.subject in {"هم", "أنتم"}
+            and w.key.endswith(("و", "وا")) and bool(patient) == w.key.endswith("وا")
+        ):
+            # The separating alif drops before a pronominal suffix.
+            continue
         if mode in {"لم", "لن", "لا", "س", "سوف"} and e.tense != "present":
             continue
         if (mode or out["question"]) and e.tense == "imperative":
@@ -558,7 +670,7 @@ def _choose(out, w, mode, residual, patient, front):
         if e.slot and e.slot != req:
             continue
         connected = (
-            req == "جزم"
+            (req == "جزم" or (w.references and e.tense == "past" and e.form.endswith("تْ")))
             and w.mark() == "ِ"
             and e.form.endswith("ْ")
             and residual
@@ -578,7 +690,7 @@ def _choose(out, w, mode, residual, patient, front):
     if len(rows) > 1 and any(r.voice == "passive" for r in rows) and len(residual) == 1:
         noun = residual[0]
         people = any(PROFILES[k]["group"] in {"person", "name"} for k in lookup(noun.raw))
-        if (people or noun.mark() in {"َ", "ً"}) and any(r.voice == "active" for r in rows):
+        if (people or noun.mark() in {"َ", "ً"} or relative_object) and any(r.voice == "active" for r in rows):
             rows = [r for r in rows if r.voice == "active"]
             _assume(out, "اختيار المعلوم في قالب الفاعل البشري أو المفعول المنصوب")
     if residual and not front and any(r.tense == "imperative" for r in rows):
@@ -592,7 +704,20 @@ def _choose(out, w, mode, residual, patient, front):
             if filtered and len(filtered) < len(rows):
                 rows = filtered
                 _assume(out, "تعيين الفاعل الظاهر في قراءة الخبر")
-    if len(rows) > 1 and residual and any(r.form == "كَتَبَتْ" for r in rows):
+    if relative_object and len(rows) > 1 and not patient:
+        # This particular template has an overt patient. Its subject must
+        # return to the relative head or open variable, not to the speaker.
+        possible = [r for r in rows if not r.subject and r.voice == "active"]
+        if len(possible) == 1 and possible[0].form.endswith("تْ"):
+            out["alternatives"].extend(
+                dict(form=r.form, subject=r.subject, requires="قراءة أخرى للعائد")
+                for r in rows if r.subject
+            )
+            rows = possible
+            _assume(out, "تاء التأنيث مع عائد مرفوع مستتر")
+    if len(rows) > 1 and residual and any(
+        r.form.endswith("تْ") if w.references else r.form == "كَتَبَتْ" for r in rows
+    ):
         if residual[0].key in {
             "سلمى",
             "مريم",
@@ -604,11 +729,21 @@ def _choose(out, w, mode, residual, patient, front):
             "الطالبة",
             "المعلمة",
         }:
-            rows = [r for r in rows if r.form == "كَتَبَتْ"]
-            _assume(out, "تاء التأنيث مع فاعل مؤنث ظاهر")
+            if not w.references or residual[0].mark() in {"ُ", "ٌ"} or patient or not rows[0].maximum:
+                rows = [r for r in rows if r.form.endswith("تْ")]
+                _assume(out, "تاء التأنيث مع فاعل مؤنث ظاهر")
+    if w.references and len(rows) == 1 and rows[0].subject == "نحن" and w.key.endswith("نا"):
+        host = w.part(0, len(w.key) - 2)
+        if not patient and any(e.maximum and _match(host.raw, e.form) for e in _VERBS.get(host.key, ())):
+            out["alternatives"] = [
+                dict(form=rows[0].form, role="فاعل"), dict(form=host.raw + "نَا", role="مفعول به")
+            ]
+            _flag(out, "DEFER", "لم يتعيّن محل «نا» بين الرفع والنصب")
+            return None, req
     if len(rows) != 1:
         out["alternatives"] = [
-            dict(form=r.form, voice=r.voice, action=r.action, tense=r.tense) for r in rows
+            dict(form=r.form, voice=r.voice, action=r.action, tense=r.tense,
+                 **({"subject": r.subject} if w.references else {})) for r in rows
         ]
         _flag(out, "DEFER", "تتعدد قراءة الفعل «" + w.raw + "»")
         return None, req
@@ -660,19 +795,61 @@ def _negative_locative(out, tokens, mode):
     )
 
 
-def _frame(out, tokens, mode):
+def _specifier(out, term, tokens):
+    """The explanatory noun after a demonstrative is not a second object."""
+    if (
+        term.get("reference_family") == "demonstrative" and tokens
+        and tokens[0].key.startswith("ال") and lookup(tokens[0].raw)
+    ):
+        from .agreement import agreement, features
+        from .reference_forms import readings
+
+        spec = term["specifier"] = _noun(out, tokens.pop(0), "عطف بيان", term["slot"])
+        if len(spec["kinds"]) == 1:
+            traits = features(spec["kinds"][0], spec)
+            if any(agreement(r, traits) == "conflict" for r in readings(term["surface"], "demonstrative")):
+                _flag(out, "REJECT", "اسم الإشارة لا يطابق الاسم المبيّن")
+
+
+def _frame(out, tokens, mode, *, relative_object=False):
     if not tokens:
         _flag(out, "DEFER", "لا إسناد مستقل")
         return
     if any(w.key in {"ليس", "ليست"} for w in tokens):
         _negative_locative(out, tokens, mode)
         return
+    enhanced = tokens[0].references
+    if enhanced:
+        from .reference_syntax import actor_part, free_family, possessive
+
+        if (
+            len(tokens) == 2 and mode in {None, "هل"}
+            and free_family(tokens[0]) and lookup(tokens[1].raw)
+        ):
+            out["subject"] = _noun(out, tokens.pop(0), "مبتدأ", "رفع")
+            if tokens[0].key.startswith("ال") and out["subject"]["reference_family"] == "demonstrative":
+                _specifier(out, out["subject"], tokens)
+                out.update(action="استقرار", voice="nominal")
+                if not out["phrases"]:
+                    _flag(out, "DEFER", "يحتاج اسم الإشارة المبيَّن إلى خبر")
+            else:
+                out["objects"].append(_noun(out, tokens.pop(0), "خبر", "رفع"))
+                out.update(action="تصنيف", voice="nominal")
+            return
+        if (
+            len(tokens) > 1 and tokens[0].key.startswith("إيا") and free_family(tokens[0])
+            and _split_verb(tokens[1])[0]
+        ):
+            out["objects"].append(_noun(out, tokens.pop(0), "مفعول به مقدّم", "نصب"))
     front = None
     if (
         len(tokens) > 1
         and _split_verb(tokens[0])[0] is None
         and _split_verb(tokens[1])[0] is not None
-        and (lookup(tokens[0].raw) or tokens[0].key in _PRON)
+        and (
+            lookup(tokens[0].raw) or tokens[0].key in _PRON
+            or enhanced and (free_family(tokens[0]) or possessive(tokens[0]))
+        )
     ):
         front = tokens.pop(0)
     w, attached = _split_verb(tokens[0])
@@ -684,7 +861,7 @@ def _frame(out, tokens, mode):
             _flag(out, "DEFER", "لا يقع المسند في القوالب المتاحة")
         return
     tokens.pop(0)
-    e, req = _choose(out, w, mode, tokens, attached, front)
+    e, req = _choose(out, w, mode, tokens, attached, front, relative_object=relative_object)
     if e is None:
         out["verb"] = _mention(w, "مسند", "غير معيّن")
         if front:
@@ -692,18 +869,28 @@ def _frame(out, tokens, mode):
         if attached:
             tokens.insert(0, attached)
         return
-    connected = req == "جزم" and w.mark() == "ِ" and e.form.endswith("ْ")
+    connected = (
+        (req == "جزم" or (enhanced and e.tense == "past" and e.form.endswith("تْ")))
+        and w.mark() == "ِ" and e.form.endswith("ْ")
+    )
     _putative(out, w, e.form[:-1] + "ِ" if connected else e.form)
     out.update(action=e.action, voice=e.voice, tense=e.tense)
+    if relative_object:
+        _assume(out, "تقدير نصب مفعول الصلة مع عائد مستتر")
+        out["alternatives"].append(dict(form=w.raw, role="فاعل ظاهر", requires="قراءة صلة أخرى"))
     if e.tense == "imperative":
         out["mode"] = "command"
-    built = e.tense != "present" or e.subject == "هن"
+    built = e.tense != "present" or e.subject in {"هن", "أنتن"}
     slot = req if e.tense == "present" else None
     sign = "السكون" if e.tense == "imperative" or e.subject else "الفتح"
+    if enhanced and e.tense == "past" and e.subject in {"هم", "هما"}:
+        sign = "الضم" if e.subject == "هم" else "الفتح"
     if e.action == "رؤية":
         sign = "الفتح المقدّر"
     if built:
         sign = "مبني على " + sign + (" في محل " + slot if slot else "")
+    elif enhanced and e.subject in {"هم", "أنتم", "هما", "أنتما", "أنتِ"}:
+        sign = req + "، وعلامته " + ("ثبوت النون" if req == "رفع" else "حذف النون")
     else:
         sign = req + "، وعلامته " + {"رفع": "الضمة", "نصب": "الفتحة", "جزم": "السكون"}[req]
     if connected:
@@ -719,10 +906,27 @@ def _frame(out, tokens, mode):
         voice=e.voice,
     )
     role = "نائب فاعل" if e.voice == "passive" else "فاعل"
-    if e.tense == "imperative" or (e.tense == "present" and e.subject in {"أنا", "نحن"}):
+    if enhanced and front and e.tense == "present" and e.subject in {"أنا", "نحن"} and front.key == e.subject:
+        actor = _noun(out, front, "مبتدأ", "رفع")
+        actor["predicate_role"] = role
+        front = None
+    elif e.tense == "imperative" or (e.tense == "present" and e.subject in {"أنا", "نحن"}):
         actor = _invisible(w, e.subject, role)
     elif e.subject:
-        suffix = w.part(len(w.key) - 1)
+        extra = {}
+        if enhanced:
+            from .reference_forms import readings
+
+            suffix, person = actor_part(w, e)
+            forms = [r["form"] for r in readings(suffix.raw, "subject_suffix") if r["person"] == person]
+            extra = dict(reference_family="subject_suffix", alternatives=forms, person=person)
+            if e.subject == "هما":
+                female = e.form.endswith("َتَا") if e.tense == "past" else w.key.startswith("ت")
+                extra["host_gender"] = "f" if female else "m"
+            if not forms:
+                _flag(out, "REJECT", "ضمير الرفع لا يوافق بنية الفعل")
+        else:
+            suffix = w.part(len(w.key) - 1)
         actor = _mention(
             suffix,
             role,
@@ -731,13 +935,30 @@ def _frame(out, tokens, mode):
             pronoun_form=e.subject,
             slot="رفع",
             sign="ضمير متصل في محل رفع",
+            **extra,
         )
+        if enhanced and front and free_family(front) == "independent" and front.key == lookup_key(e.subject):
+            resumed = actor
+            actor = _noun(out, front, "مبتدأ", "رفع")
+            actor.update(predicate_role=role, resumptive=resumed)
+            if front.key == "أنت" and front.mark() and front.mark() != ("ِ" if e.subject == "أنتِ" else "َ"):
+                _flag(out, "REJECT", "ضمير المخاطب لا يطابق ضمير الفعل")
+            front = None
     elif front:
         actor = _noun(out, front, "مبتدأ", "رفع")
         actor["predicate_role"] = role
         front = None
-    elif tokens and not (e.maximum and not attached and _take_object(tokens)):
+    elif tokens and not (
+        e.maximum and not attached and (
+            relative_object or _take_object(tokens)
+            or enhanced and tokens[0].key.startswith("إيا") and free_family(tokens[0])
+            or enhanced and len(tokens) == 2 and free_family(tokens[0]) == "demonstrative"
+            and tokens[1].key.startswith("ال") and tokens[1].mark() == "َ"
+        )
+    ):
         actor = _noun(out, tokens.pop(0), role, "رفع")
+        if enhanced:
+            _specifier(out, actor, tokens)
     else:
         implicit = "هي" if w.key.startswith("ت") and e.tense == "present" or e.form.endswith("تْ") else "هو"
         if w.key.startswith("ت") and e.tense == "present":
@@ -763,15 +984,32 @@ def _frame(out, tokens, mode):
             if female != feminine_form:
                 _flag(out, "DEFER", "يتطلب توافق التأنيث والتذكير قراءة أخرى")
     if actor["pronoun"] and not actor.get("implicit") and not e.subject:
-        if actor.get("pronoun_form") in {"أنا", "نحن", "أنت", "أنتم"}:
+        if enhanced:
+            from .reference_forms import readings
+
+            feminine = e.form.endswith("تْ") if e.tense == "past" else w.key.startswith("ت")
+            for row in readings(actor["surface"], actor["reference_family"]):
+                addressee = (
+                    actor.get("predicate_role") and e.tense == "present" and feminine
+                    and row["person"] == 2 and row["gender"] == "m" and row["number"] == "sg"
+                )
+                if not addressee and (
+                    row["person"] != 3 or row["number"] != "sg" or (row["gender"] == "f") != feminine
+                ):
+                    _flag(out, "DEFER", "يتطلب إسناد الفعل إلى الضمير قراءة أخرى")
+                    break
+        elif actor.get("pronoun_form") in {"أنا", "نحن", "أنت", "أنتم"}:
             _flag(out, "DEFER", "يتطلب توافق ضمير الفعل والاسم الظاهر قراءة أخرى")
     if front:
         tokens.insert(0, front)
         _flag(out, "DEFER", "يلزم تحليل مستقل للاسم المتقدّم")
     if attached:
-        out["objects"].append(_pronoun(out, attached, "مفعول به", "نصب"))
+        kasra = enhanced and (e.form.endswith("ِ") or w.key.endswith("ي"))
+        out["objects"].append(_pronoun(out, attached, "مفعول به", "نصب", kasra))
     if tokens and not front and not out["objects"]:
         out["objects"].append(_noun(out, tokens.pop(0), "مفعول به", "نصب"))
+        if enhanced:
+            _specifier(out, out["objects"][-1], tokens)
     if len(out["objects"]) > e.maximum:
         overt = any(t["kinds"] or t["pronoun"] for t in out["objects"])
         _flag(out, "REJECT" if overt else "DEFER", "تجاوز عدد المفاعيل تعدية الفعل في هذه القراءة")
@@ -779,10 +1017,17 @@ def _frame(out, tokens, mode):
         _flag(out, "DEFER", "يلزم مفعول في هذا القالب")
 
 
-def parse_clause(text: str, offset: int = 0) -> dict:
+def parse_clause(
+    text: str, offset: int = 0, *, references=False, relative_object=False, condition_jussive=False,
+) -> dict:
     """One clause. Each PP and the remaining frame have independent conditions."""
     if type(offset) is not int or offset < 0 or type(text) is not str:
         raise ValueError("invalid clause or source offset")
+    if (
+        not all(type(x) is bool for x in (references, relative_object, condition_jussive))
+        or (relative_object or condition_jussive) and not references
+    ):
+        raise ValueError("invalid reference mode")
     if len(text) > 65536:
         raise ResourceLimit("Clause source budget")
     terms = exact_terms(text)
@@ -806,6 +1051,10 @@ def parse_clause(text: str, offset: int = 0) -> dict:
         unassigned=[],
         question=text.strip().endswith(("؟", "?")),
     )
+    if references:
+        from .reference_syntax import LAW as REFERENCE_LAW
+
+        out["law"] = REFERENCE_LAW
     last = 0
     words = []
     for t in terms:
@@ -814,7 +1063,7 @@ def parse_clause(text: str, offset: int = 0) -> dict:
             _flag(out, "DEFER", "فاصل يحتاج إلى تجزئة مستقلة")
             out["unassigned"].append(dict(surface=text[last:a], span=[last + offset, a + offset]))
         last = b
-        token = _Token(t["surface"], a + offset)
+        token = _Token(t["surface"], a + offset, references)
         if not token.key:
             foreign = any(
                 ch.isnumeric() or ch.isascii() or (ch.isalpha() and not ("ء" <= ch <= "ي" or ch == "ٱ"))
@@ -830,7 +1079,7 @@ def parse_clause(text: str, offset: int = 0) -> dict:
     if text[last:].strip() not in {"", ".", "؟", "!", "?"}:
         _flag(out, "DEFER", "مادة خارج نطاق التحليل")
         out["unassigned"].append(dict(surface=text[last:], span=[last + offset, len(text) + offset]))
-    if words and words[0].key == "ثم":
+    if words and words[0].key == "ثم" and not (references and words[0].mark(0) == "َ"):
         w = words.pop(0)
         _putative(out, w, "ثُمَّ")
         out["markers"].append(dict(surface=w.raw, span=w.span, operator="ثُمَّ", cells=cells("ثُمَّ")))
@@ -847,7 +1096,10 @@ def parse_clause(text: str, offset: int = 0) -> dict:
             and not first.mark(1)
         ):
             _flag(out, "DEFER", "همزة الاستفهام وألف المضارعة تحتاجان إلى تعيين")
-    _frame(out, kept, mode)
+    if condition_jussive and mode is None:
+        mode = "إن"
+        _assume(out, "طلب الجزم من أداة الشرط في الإطار المحيط")
+    _frame(out, kept, mode, relative_object=relative_object)
     if out["question"]:
         out["mode"] = "question"
     if kept:

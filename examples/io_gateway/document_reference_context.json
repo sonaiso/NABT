@@ -1,0 +1,55 @@
+{
+  "schema": "nabt.io.request.v1",
+  "route": "ntp",
+  "payload": {
+    "operation": "document.compose",
+    "input": {
+      "text": "ذهبتْ مريم إلى المدرسة. جلستْ هناك أمس.",
+      "reference_mode": "licensed-v1",
+      "witnesses": [
+        {
+          "id": "mary",
+          "claim": "reference",
+          "positive": true,
+          "source_sha256": "0c1262585602510ec0d24ac27c8b5476815e506dc53d5c4fc526b7a1ec8370d6",
+          "span": [
+            29,
+            29
+          ],
+          "antecedent": [
+            6,
+            10
+          ],
+          "target": "noun"
+        },
+        {
+          "id": "school",
+          "claim": "reference",
+          "positive": true,
+          "source_sha256": "0c1262585602510ec0d24ac27c8b5476815e506dc53d5c4fc526b7a1ec8370d6",
+          "span": [
+            30,
+            34
+          ],
+          "antecedent": [
+            15,
+            22
+          ],
+          "target": "place"
+        },
+        {
+          "id": "ctx",
+          "claim": "anchor",
+          "positive": true,
+          "source_sha256": "0c1262585602510ec0d24ac27c8b5476815e506dc53d5c4fc526b7a1ec8370d6",
+          "span": [
+            35,
+            38
+          ],
+          "target": "time",
+          "entity": "a"
+        }
+      ]
+    }
+  }
+}

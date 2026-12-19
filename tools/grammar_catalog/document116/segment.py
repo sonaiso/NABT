@@ -54,10 +54,12 @@ def _marker_ok(raw, form):
     return bool(left) and len(left) == len(right) and all(a <= b for a, b in zip(left, right))
 
 
-def split(text):
-    from .clause import is_verb
+def split(text, *, references=False):
+    from .clause import is_verb as verb_candidate
+    from functools import partial
     from .lexicon import cells, lookup
 
+    is_verb = partial(verb_candidate, references=True) if references else verb_candidate
     tokens = exact_terms(text)
     if not tokens:
         raise ValueError("A document needs at least one source term")
@@ -86,6 +88,7 @@ def split(text):
         candidate = None
         if (
             w in _MARKERS
+            and not (references and w == "ثم" and "َ" in token["surface"][:2])
             and next_head
             and (
                 w not in {"و", "ف", "أو", "بل"}
@@ -107,6 +110,7 @@ def split(text):
                     and not lookup(w)
                     and (
                         lookup(w[1:])
+                        or references and w[1:] in {"هو", "هي", "هذا", "هذه", "ذلك", "تلك", "أنا", "نحن"}
                         or w[1:]
                         in {
                             "في",

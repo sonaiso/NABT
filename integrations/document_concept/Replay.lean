@@ -59,6 +59,7 @@ structure Between where
 structure Document where
   alphabet : String
   source_sha256 : String
+  references : Option (List Json) := none
   profiles : Json
   world_truth_established : Bool
   links : List Between
@@ -105,7 +106,7 @@ def byteSpan (text : String) (a b : Nat) : List Nat :=
   [(String.ofList (text.toList.take a)).utf8ByteSize,
    (String.ofList (text.toList.take b)).utf8ByteSize]
 
-def checkProfile (row : Json) : Except String Unit := do
+def checkProfile (row : Json) : Except String (List Nabt.Atom) := do
   let alphabet ← row.getObjValAs? String "alphabet"
   let number ← row.getObjValAs? String "number"
   let codes ← row.getObjValAs? (List Nat) "cells"
@@ -113,9 +114,94 @@ def checkProfile (row : Json) : Except String Unit := do
   let sequence : List Nabt.Atom ← codes.mapM fun n =>
     if h : n < 116 then pure ⟨n,h⟩ else throw "invalid profile digit"
   if toString (Nabt.Sequence.encode sequence) != number then throw "profile number mismatch"
+  return sequence
 
 def checkResult (rows : List Result) (key sv : String) : Except String Unit := do
   if tag (← find rows key).state != sv then throw s!"display status mismatch {key}"
+
+/-- Independent finite replay of a citation's projected cells and derivation
+edges. The fact that this citation matches an Arabic span is a separate premise. -/
+def checkForm (rows : List Result) (key : String) (form : Json) : Except String Nat := do
+  if (← form.getObjValAs? String "law") != "nabt.document116.reference-forms.v1" then
+    throw "wrong reference form law"
+  let cells ← checkProfile form
+  let stages ← form.getObjValAs? (List Json) "stages"
+  if stages.length != 2*cells.length - 1 then throw "bad reference tree size"
+  let mut seen := []
+  for s in stages do
+    let [a,b] ← s.getObjValAs? (List Nat) "cell_span" | throw "invalid reference span"
+    if a ≥ b || b > cells.length then throw "invalid reference span"
+    let width := b - a
+    let unit := if width ≤ 4 then s!"{width}c" else "blocks"
+    let id := s!"{key}.{a}-{b}"
+    if (← s.getObjValAs? String "node") != id || seen.contains id ||
+        (← s.getObjValAs? String "unit") != unit then throw "bad reference stage"
+    let number := Nabt.Sequence.encode ((cells.drop a).take width)
+    if (← s.getObjValAs? String "number") != toString number then throw "bad reference number"
+    let row := (← find rows id).row
+    if width == 1 then
+      if row.rule != "A116_ATOM" || !row.requires.isEmpty then throw "bad reference atom"
+    else
+      -- A local prefix extends by one. Longer shapes append a block at a 4c boundary.
+      let mid := if width ≤ 4 then b-1 else (b-1)/4*4
+      let children := [s!"{key}.{a}-{mid}", s!"{key}.{mid}-{b}"]
+      if a%4 != 0 || (width > 4 && a != 0) || row.rule != "A116_JOIN" ||
+          row.requires != children || !children.all seen.contains then throw "bad reference join"
+    seen := id :: seen
+  let lift := key ++ ".form"
+  let root := s!"{key}.0-{cells.length}"
+  let row := (← find rows lift).row
+  if (← form.getObjValAs? String "node") != lift || !seen.contains root ||
+      row.rule != "LIFT_REFERENCE_FORM" || row.requires != [root] then throw "bad reference lift"
+  return stages.length
+
+def checkReferences (d : Document) (rows : List Result) : Except String Nat := do
+  let mut n := 0
+  let mut ids := []
+  let mut count := 0
+  for ref in d.references.getD [] do
+    let key ← ref.getObjValAs? String "node"
+    if ids.contains key || (← ref.getObjValAs? String "id") != key then
+      throw "bad reference identity"
+    ids := key :: ids
+    let [a,b] ← ref.getObjValAs? (List Nat) "span" | throw "bad reference slice"
+    if a > b || b > d.text.length ||
+        (← ref.getObjValAs? String "surface") != String.ofList ((d.text.toList.drop a).take (b-a)) ||
+        (← ref.getObjValAs? (List Nat) "utf8_span") != byteSpan d.text a b then
+      throw "bad reference slice"
+    let state ← ref.getObjValAs? String "status"
+    checkResult rows key state
+    let selected ← ref.getObjVal? "selected"
+    if (selected != .null) != (state == "LICENSED") then throw "bad reference selection"
+    let readings ← ref.getObjValAs? (List Json) "readings"
+    if state == "LICENSED" then
+      let [slot, bound] := (← find rows key).row.requires | throw "bad reference binding"
+      if readings.length != 1 || slot != key ++ ".slot" ||
+          (← ref.getObjValAs? String "evidence_selection") != "RESOLVED" then
+        throw "bad reference binding"
+      edge rows slot [key ++ ".r0.form", (← ref.getObjValAs? String "host")]
+      let cs ← ref.getObjValAs? (List Json) "candidates"
+      let mut live := []
+      for candidate in cs, i in [0:cs.length] do
+        if let .ok name := candidate.getObjValAs? String "node" then
+          if name != s!"{key}.t{i}" then throw "bad reference candidate"
+          let proof := (← find rows (name ++ ".evidence")).row
+          if active d.withdraw proof.positive then live := candidate :: live
+      let [c] := live | throw "nonunique reference"
+      if (← c.getObjValAs? String "node") != bound then throw "bad reference candidate"
+      edge rows bound ([slot, bound ++ ".agreement", bound ++ ".evidence"] ++
+        (← c.getObjValAs? (List String) "requires")) true
+      if (← c.getObjValAs? String "agreement") != "confirmed" ||
+          (← c.getObjValAs? String "status") != state then throw "bad reference agreement"
+      let hidden := ["status","requires","scope","agreement","features","node"]
+      let view := (← c.getObj?).toList.filter (fun p => !hidden.contains p.1)
+      if selected != Json.mkObj view then throw "bad reference projection"
+    for reading in readings, i in [0:readings.length] do
+      n := n + (← checkForm rows s!"{key}.r{i}" (← reading.getObjVal? "derivation"))
+      count := count + 1
+  if (rows.filter (·.row.rule == "LIFT_REFERENCE_FORM")).length != count then
+    throw "missing reference form"
+  return n
 
 def checkPhrase (text : String) (p : Phrase) (low high : Nat) : Except String Nat := do
   let (startPos,endPos) ← segment text p.surface p.span low high
@@ -188,6 +274,7 @@ structure Count where
   clauses : Nat := 0
   phrases : Nat := 0
   profiles : Nat := 0
+  referenceStages : Nat := 0
   decisions : Nat := 0
   nativeSteps : Nat := 0
   licensed : Nat := 0
@@ -202,7 +289,7 @@ def check (d : Document) (total : Count) : Except String Count := do
   if d.alphabet != "nabt.a116.v1" then throw "wrong alphabet"
   if d.world_truth_established then throw "external truth overclaim"
   let profiles := (← d.profiles.getObj?).toList
-  for (_, profile) in profiles do checkProfile profile
+  for (_, profile) in profiles do discard (checkProfile profile)
   if !unique d.withdraw then throw "bad withdrawal list"
   let known := d.graph.flatMap (fun row => row.positive ++ row.negative)
   if !d.withdraw.all known.contains then throw "unbound withdrawal"
@@ -225,6 +312,7 @@ def check (d : Document) (total : Count) : Except String Count := do
   let final :: _ := rows | throw "missing compound"
   if final.row.id != "compound" then throw "compound must be last"
   checkStructure d rows
+  let stages ← checkReferences d rows
   let retained := positive.reverse
   let accepted := acceptsCompound d.text retained
   if accepted != (final.state == .licensed) then throw "native signed replay mismatch"
@@ -238,6 +326,7 @@ def check (d : Document) (total : Count) : Except String Count := do
     profiles := total.profiles + profiles.length
     clauses := total.clauses + d.clauses.length
     phrases := total.phrases + (d.clauses.map (·.phrases.length)).sum
+    referenceStages := total.referenceStages + stages
     decisions := total.decisions + d.graph.length
     nativeSteps := total.nativeSteps + retained.length
     licensed := total.licensed + (if accepted then 1 else 0)
@@ -271,15 +360,33 @@ def rejectEach (attacks : List Mutation) : Except String Json := do
     | .ok _ => throw s!"undetected tampering {attack.reason}"
   return Json.mkObj [("rejected", toJson attacks.length)]
 
+/-- Check the complete authored reference inventory separately from document use. -/
+def checkInventory (data : List Json) : Except String Nat := do
+  let mut n := 0
+  for r in data, i in [0:data.length] do
+    let graph ← r.getObjValAs? (List Node) "graph"
+    let mut rows := []
+    for node in graph do
+      let deps ← node.requires.mapM (find rows)
+      let state := resolve [] node.positive node.negative (deps.map (·.state))
+      if state != .licensed || tag state != node.status then throw "bad inventory stage"
+      rows := ⟨node,state⟩ :: rows
+    n := n + (← checkForm rows s!"r{i}" (← r.getObjVal? "trace"))
+  return n
+
 end DocumentConcept.Replay
 
 def main (args : List String) : IO Unit := do
-  let (negative, file) ← match args with
-    | [file] => pure (false, file)
-    | ["--mutations", file] => pure (true, file)
+  let (mode, file) ← match args with
+    | [file] => pure ("documents", file)
+    | ["--mutations", file] => pure ("mutations", file)
+    | ["--inventory", file] => pure ("inventory", file)
     | _ => throw (IO.userError "expected one JSON replay list")
   let raw ← IO.FS.readFile file
-  let result := if negative then
+  let result :=
+    if mode == "inventory" then
+      (Json.parse raw >>= fromJson? >>= DocumentConcept.Replay.checkInventory).map toJson
+    else if mode == "mutations" then
       Json.parse raw >>= fromJson? >>= DocumentConcept.Replay.rejectEach
     else (Json.parse raw >>= fromJson? >>= DocumentConcept.Replay.replayAll).map toJson
   match result with

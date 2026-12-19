@@ -12,6 +12,9 @@ DEFER = "DEFER"
 CONFLICT = "CONFLICT"
 REJECT = "REJECT"
 CLAIMS = {"reference", "attachment", "binding", "condition", "clearance"}
+REFERENCE_MODE = "licensed-v1"
+TEXT_TARGETS = {"noun", "genus", "property", "attribute", "capability", "event", "proposition", "time", "place"}
+ANCHORS = {"speaker", "addressee", "deictic", "time", "place"}
 ID = re.compile(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]{0,63}")
 BASE_FIELDS = {"id", "source_sha256", "span", "claim", "positive"}
 
@@ -29,7 +32,8 @@ def validate(payload):
     if (
         type(payload) is not dict
         or "text" not in payload
-        or set(payload) - {"text", "witnesses", "withdraw"}
+        or set(payload) - {"text", "witnesses", "withdraw", "reference_mode"}
+        or ("reference_mode" in payload and payload["reference_mode"] != REFERENCE_MODE)
     ):
         raise ValueError("Expected text, optional witnesses and withdraw")
     text = payload["text"]
@@ -46,12 +50,26 @@ def validate(payload):
         raise ValueError("Bad withdrawal")
     seen = set()
     source = sha256(text.encode()).hexdigest()
+    enhanced = "reference_mode" in payload
+    claims = CLAIMS | {"anchor"} if enhanced else CLAIMS
     individuals = {}
     for w in ws:
-        if type(w) is not dict or type(w.get("claim")) is not str or w["claim"] not in CLAIMS:
+        if type(w) is not dict or type(w.get("claim")) is not str or w["claim"] not in claims:
             raise ValueError("Unknown premise")
         claim = w["claim"]
         extra = {"antecedent"} if claim == "reference" else set() if claim == "attachment" else {"entity"}
+        if enhanced and claim == "reference" and "target" in w:
+            extra.add("target")
+            if type(w["target"]) is not str or w["target"] not in TEXT_TARGETS:
+                raise ValueError("Unknown reference target")
+        if claim == "anchor":
+            if type(w.get("target")) is not str or w["target"] not in ANCHORS:
+                raise ValueError("Unknown context role")
+            extra.add("target")
+            if w["target"] == "deictic":
+                extra.add("kind")
+                if type(w.get("kind")) is not str:
+                    raise ValueError("Expected a deictic profile")
         if (
             set(w) != BASE_FIELDS | extra
             or type(w["id"]) is not str
@@ -71,7 +89,7 @@ def validate(payload):
                 type(w["entity"]) is not str
                 or not w["entity"].strip()
                 or len(w["entity"]) > 80
-                or individuals.setdefault(key, w["entity"]) != w["entity"]
+                or (claim != "anchor" and individuals.setdefault(key, w["entity"]) != w["entity"])
             ):
                 raise ValueError("Do not mix individual witnesses at one occurrence")
     return deepcopy(payload)
@@ -80,6 +98,7 @@ def validate(payload):
 class Graph:
     def __init__(self, p):
         self.nodes = {}
+        self.bound_entities = {}
         self.withdrawn = set(p.get("withdraw", []))
         self.witnesses = defaultdict(list)
         self.known = set()
@@ -90,11 +109,15 @@ class Graph:
         return self.witnesses.pop((tuple(span), claim), [])
 
     def add(self, key, rule, requires=(), *, state="OK", witnesses=None, law=None):
+        if len(self.nodes) >= 4096:
+            raise ResourceLimit("Document proof budget")
         if key in self.nodes or len(set(requires)) != len(requires):
             raise ValueError("Broken graph identity")
         if witnesses is not None:
             pos = ["obs." + w["id"] for w in witnesses if w["positive"]]
             neg = ["obs." + w["id"] for w in witnesses if not w["positive"]]
+            if law is not None:
+                pos.append(law)
         else:
             pos = [law or "support." + key] if state in ("OK", LICENSED, CONFLICT) else []
             neg = ["veto." + key] if state in (REJECT, CONFLICT) else []
