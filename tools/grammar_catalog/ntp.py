@@ -24,6 +24,9 @@ def validate(payload):
         source(payload['input'])
     elif op == 'think':
         routes.validate('text.read', payload['input'])
+    elif op == routes.DOCUMENT_OPERATION:
+        from .document116 import validate as validate_document
+        validate_document(payload['input'])
     else:
         routes.validate(op, payload['input'])
     return deepcopy(payload)
@@ -339,6 +342,8 @@ def execute(route, payload, *, inside_worker=False):
     if route == 'ntp':
         p = validate(payload)
         operation, inputs = p['operation'], p['input']
+    elif route == routes.DOCUMENT_OPERATION:
+        raise ValueError('Document composition requires the NTP envelope')
     else:
         operation, inputs = route, payload
     if operation == 'forward':
@@ -361,6 +366,15 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.DOCUMENT_OPERATION:
+        # Same installed cards as relations.search. A source-relative
+        # composition supplies neither a bridge ledger nor an event witness.
+        from .relational import AUTHORITY
+        from .relational_bridge import LAW, contract_cards
+        result['relational_references'] = {
+            'law': LAW, 'authority': AUTHORITY, 'contracts': contract_cards(),
+            'proof_families': list(routes.DOCUMENT_FAMILIES),
+            'ontology_bridge_status': 'DEFER', 'application_certified': False}
     if type(inputs.get('text')) is str:
         framed = representation_source == 'EXACT_DECODED_A116_BIT_FRAME'
         _observe_sources(result, [{'text': inputs['text'],

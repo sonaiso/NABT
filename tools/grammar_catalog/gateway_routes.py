@@ -4,6 +4,13 @@ from copy import deepcopy
 from .relational import FAMILIES as RELATIONAL_FAMILIES
 
 
+# This operation has never had a legacy route. Only the NTP envelope can
+# request it. Its family references navigate the same proof and test map.
+DOCUMENT_OPERATION = "document.compose"
+DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
+                     "construction", "lexical-denotation") + RELATIONAL_FAMILIES
+
+
 # These are references into the existing reuse registry, not theorem lists.
 # Per-owner validation still runs; these fields only close the outer boundary.
 ROUTES = {
@@ -148,6 +155,9 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == DOCUMENT_OPERATION:
+        from .document116 import analyze
+        return analyze(payload)
     p = validate(route, payload)
     if route == "ayat.read":
         from .ayat_al_dayn import analyze
