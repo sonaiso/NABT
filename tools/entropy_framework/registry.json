@@ -2553,6 +2553,8 @@
         ],
         "runtime_paths": [
           "src/nabt/person_evidence.py",
+          "tools/grammar_catalog/document116/reference_forms.py",
+          "tools/grammar_catalog/document116/reference_syntax.py",
           "src/nabt/discourse_context.py",
           "src/nabt/context_name_witness.py",
           "tools/grammar_catalog/operation_runtime.py"
@@ -2569,6 +2571,8 @@
         ],
         "test_paths": [
           "tests/test_person_evidence.py",
+          "tests/test_reference_forms.py",
+          "tests/test_reference_syntax.py",
           "tests/test_arabic_query_context.py",
           "tests/test_operation_rag.py"
         ],
@@ -2604,7 +2608,11 @@
           "tools/grammar_catalog/document116/__init__.py",
           "tools/grammar_catalog/document116/segment.py",
           "tools/grammar_catalog/document116/meaning.py",
-          "tools/grammar_catalog/document116/compose.py"
+          "tools/grammar_catalog/document116/compose.py",
+          "tools/grammar_catalog/document116/agreement.py",
+          "tools/grammar_catalog/document116/reference.py",
+          "tools/grammar_catalog/document116/relative.py",
+          "tools/grammar_catalog/document116/variables.py"
         ],
         "native_targets": [
           "exportDiscourseEvidence",
@@ -2629,7 +2637,10 @@
           "tests/test_context_application.py",
           "tests/test_relational_rag.py",
           "tests/test_ntp_document.py",
-          "tests/test_document_composition.py"
+          "tests/test_document_composition.py",
+          "tests/test_document_reference.py",
+          "tests/test_document_relative.py",
+          "tests/test_reference_variables.py"
         ],
         "doc_paths": [
           "docs/DISCOURSE_READING.md",
@@ -2640,7 +2651,8 @@
           "docs/CONTEXT_APPLICATION_AR.md",
           "docs/RELATIONAL_RAG_V1_AR.md",
           "docs/RELATIONAL_RAG_ACCEPTANCE_V1.md",
-          "docs/DOCUMENT_COMPOSITION_V1_AR.md"
+          "docs/DOCUMENT_COMPOSITION_V1_AR.md",
+          "docs/DOCUMENT_REFERENCE_V1_AR.md"
         ],
         "scope": "Existing reading/query paths preserve complete scoped claims; claim_bindings select each predicate witness and predicate_interpretations carry acquired noun and derivation evidence.",
         "open_debts": [

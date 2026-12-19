@@ -68,10 +68,24 @@ def _summary(c):
     return "، ".join(parts)
 
 
-def _clause(g, index, part, text, byte, antecedents, used, source):
+def _clause(g, index, part, text, byte, antecedents, used, source, context=None, nested=None):
     k = "c" + str(index)
     a, b = part["span"]
-    c = parse_clause(part["text"], a)
+    relative = variable = None
+    if context and not nested:
+        from .relative import parse_relative
+        from .variables import parse_variable
+        relative = parse_relative(part["text"], a)
+        if not relative:
+            variable = parse_variable(part["text"], a, part["question"])
+    if nested:
+        c, return_span, return_to = nested
+    elif relative:
+        c, subordinate, link = relative
+    elif variable:
+        c = variable
+    else:
+        c = parse_clause(part["text"], a, references=context is not None)
     c.update(part, key=k, utf8_span=[byte[a], byte[b]])
     if part["question"]:
         c["inner_mode"], c["mode"] = c["mode"], "question"
@@ -87,12 +101,18 @@ def _clause(g, index, part, text, byte, antecedents, used, source):
     c["parse_status"] = c["status"]
     c["frame_status"] = g.status(frame)
     pending = []
+    refs = context.open(c) if context else None
 
-    def role(key, term):
-        kind, dep = describe(g, key, term, antecedents)
+    def role(key, term, pp=None, host=frame):
+        if refs:
+            binding = return_to if nested and term and term["span"] == return_span else None
+            kind, dep = refs.describe(key, term, host, pp, binding)
+            refs.register(key, term, kind, host)
+        else:
+            kind, dep = describe(g, key, term, antecedents)
         if kind:
             used.add(kind)
-            if not term["pronoun"]:
+            if not refs and not term["pronoun"]:
                 pending.append(dict(span=term["span"], kind=kind, dependency=k + ".concept"))
         return kind, dep
 
@@ -101,6 +121,23 @@ def _clause(g, index, part, text, byte, antecedents, used, source):
     valid = roles(c["action"], c["voice"], subject, [x for x, _ in patients])
     args = g.add(k + ".arguments", "FRAME_ARGUMENTS", [subcap, *[x for _, x in patients]], state=valid)
     attachments, semantics, ready = [], [], []
+    if relative:
+        from .reference import relative_target
+
+        # Head -> relative -> return -> subclause. No edge back from
+        # the subclause to its own parent concept.
+        head = c["subject"]
+        binding = relative_target(head, subject, subcap, link)
+        _, [marker] = refs.resolve(k+".relative", link, frame, structural=binding)
+        lo, hi = link["subordinate_span"]
+        inner = dict(text=text[lo:hi], span=[lo, hi], sentence=c["sentence"], boundary="",
+                     boundary_issues=[], question=False, cue=None)
+        bound = dict(binding, requires=[marker])
+        sub = _clause(g, str(index)+".sub", inner, text, byte, [], used, source, context,
+                      nested=(subordinate, link["return_span"], bound))
+        c["relative"] = dict(marker=link, clause=sub)
+        semantics.append(g.add(k+".restriction", "RESTRICT_BY_RELATIVE_CLAUSE",
+                               [marker, sub["key"]+".concept"], state=link["status"]))
     for j, pp in enumerate(c["phrases"]):
         ident = f"{k}.p{j}"
         _locate(pp, text, byte)
@@ -119,11 +156,11 @@ def _clause(g, index, part, text, byte, antecedents, used, source):
         attach = g.add(ident + ".attachment", "GOVERNOR", parents)
         attachments.append(attach)
         pp["attachment_status"] = g.status(attach)
-        kind, potential = role(ident, pp["target"])
+        kind, potential = role(ident, pp["target"], pp, unit)
         others = []
         for n, other in enumerate(pp.get("co_targets", [])):
             _locate(other, text, byte)
-            _, other_dep = role(ident + ".other" + str(n), other)
+            _, other_dep = role(ident + ".other" + str(n), other, pp, unit)
             others.append(other_dep)
         compatible, pp["reading"] = fit(c["action"], pp, kind)
         if bare(pp["operator"]) == "بين" and not others:
@@ -134,6 +171,11 @@ def _clause(g, index, part, text, byte, antecedents, used, source):
         pp["semantic_status"] = g.status(semantics[-1])
         ready.append(readiness(g, ident, pp, semantics[-1], potential))
 
+    if refs and not nested:
+        if variable:
+            semantics.append(context.variable(c))
+        semantics.extend(context.unbound(c))
+        context.remember(refs)
     prop = g.add(k + ".proposition", "SCOPED_PREDICATION", [frame, *attachments])
     concept = g.add(k + ".concept", "QUALIFIED_CONCEPT", [prop, args, *semantics])
     c["proposition_status"] = g.status(prop)
@@ -165,6 +207,10 @@ def _clause(g, index, part, text, byte, antecedents, used, source):
                 ],
             ]
         )
+        if refs:
+            # Retain the relative restriction and avoid collisions with v1.
+            restriction = [link, sub["concept_id"]] if relative else None
+            c["concept_id"] = digest([context.law, c["concept_id"], restriction])
     antecedents.extend(pending)
     return c
 
@@ -307,8 +353,13 @@ def compose(p):
     for ch in text:
         byte.append(byte[-1] + len(ch.encode()))
     antecedents, clauses, links, used = [], [], [], set()
-    for i, part in enumerate(split(text)):
-        c = _clause(g, i, part, text, byte, antecedents, used, source)
+    context = None
+    if "reference_mode" in p:
+        from .reference import References
+        context = References(g, text, byte)
+    law = context.law if context else LAW
+    for i, part in enumerate(split(text, references=context is not None)):
+        c = _clause(g, i, part, text, byte, antecedents, used, source, context)
         if i:
             links.append(_link(g, i, clauses, c, text, byte))
         clauses.append(c)
@@ -336,7 +387,7 @@ def compose(p):
         label=label,
         common_types=_common_features(clauses) if accepted else [],
         identity_of_individuals_inferred=False,
-        id=digest([LAW, source, expression, profiles]) if accepted else None,
+        id=digest([law, source, expression, profiles]) if accepted else None,
         external_cause=None,
         external_occurrence=None,
         adopted=False,
@@ -344,7 +395,7 @@ def compose(p):
     graph = g.close()
     return dict(
         schema="nabt.document-composition.v1",
-        law=LAW,
+        law=law,
         alphabet=ALPHABET_ID,
         status="SCOPED_SOURCE_LICENSE" if accepted else status,
         text=text,
@@ -365,4 +416,5 @@ def compose(p):
         world_truth_established=False,
         ontology_certified=False,
         all_arabic_complete=False,
+        **(dict(reference_mode=p["reference_mode"], references=context.results) if context else {}),
     )

@@ -7,7 +7,7 @@ from .relational import FAMILIES as RELATIONAL_FAMILIES
 # This operation has never had a legacy route. Only the NTP envelope can
 # request it. Its family references navigate the same proof and test map.
 DOCUMENT_OPERATION = "document.compose"
-DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
+DOCUMENT_FAMILIES = ("identity", "progressive-units", "person-reference", "arabic-governors",
                      "construction", "lexical-denotation") + RELATIONAL_FAMILIES
 
 

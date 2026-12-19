@@ -117,7 +117,55 @@ def run_owner(requests):
         if result["compound"]["status"] != expected:
             raise AssertionError("unexpected decision on signed attachments")
         cases.append(result)
+    pen = json.loads(
+        (ROOT / "examples/io_gateway/document_reference.json").read_text(encoding="utf-8")
+    )["payload"]["input"]
+    for gone, expected in (([], "LICENSED"), (["obs.pen"], "DEFER")):
+        result = analyze(dict(pen, reference_mode="licensed-v1", withdraw=gone))
+        if result["references"][0]["status"] != expected:
+            raise AssertionError("unexpected pen binding after reference replay")
+        cases.append(result)
+    for text in (
+        "الكتاب الذي قرأه زيد في البيت.",
+        "الطالبان اللذان خرجا في البيت.",
+        "أَنَا فِي الْبَيْتِ.",
+        "سافر زيد أمس.",
+        "أين القلم؟",
+    ):
+        cases.append(analyze({"text": text, "reference_mode": "licensed-v1"}))
+    for name in ("relative", "views", "context", "proposition"):
+        f = ROOT / f"examples/io_gateway/document_reference_{name}.json"
+        payload = json.loads(f.read_text(encoding="utf-8"))["payload"]["input"]
+        doc = analyze(payload)
+        if doc["compound"]["status"] != "LICENSED":
+            raise AssertionError("unlicensed reference example: " + name)
+        cases.append(doc)
+        for w in payload["witnesses"]:
+            loss = analyze(dict(payload, withdraw=["obs." + w["id"]]))
+            if loss["compound"]["status"] != "DEFER":
+                raise AssertionError("stale reference example: " + name)
+            cases.append(loss)
     return cases
+
+
+def inventory_replay(stage, check):
+    sys.path[:0] = [str(ROOT), str(ROOT / "src")]
+    from tools.grammar_catalog.document116.reference_forms import _inventory, derive
+    from tools.grammar_catalog.document116.proof import Graph
+
+    traces = []
+    for rows in _inventory().values():
+        for row in rows:
+            graph = Graph({})
+            trace = derive(graph, "r" + str(len(traces)), row)
+            traces.append(dict(trace=trace, graph=graph.close()))
+    if not traces:
+        raise AssertionError("empty reference inventory")
+    (stage / "inventory.json").write_text(json.dumps(traces, ensure_ascii=False), encoding="utf-8")
+    count = json.loads(check("--run", "Replay.lean", "--inventory", "inventory.json"))
+    if count != sum(len(t["trace"]["stages"]) for t in traces):
+        raise AssertionError("partial inventory replay")
+    return dict(readings=len(traces), forms=len({t["trace"]["citation"] for t in traces}), stages=count)
 
 
 def run_checks(data, executable: str) -> dict:
@@ -141,7 +189,7 @@ def run_checks(data, executable: str) -> dict:
     if "version " + toolchain.split(":v")[-1] + "," not in version:
         raise RuntimeError("wrong toolchain: " + version)
     subprocess.run(
-        ["lake", "build", "Nabt.Sequence", "Nabt.SemanticInference"],
+        ["lake", "build", "Nabt.Sequence", "Nabt.SemanticInference", "Nabt.DiscourseEvidence"],
         cwd=FORMAL,
         env=environment,
         timeout=240,
@@ -149,14 +197,22 @@ def run_checks(data, executable: str) -> dict:
         stdout=subprocess.PIPE,
     )
     model = HERE / "DocumentProof.lean"
+    reference = HERE / "Reference116.lean"
     reader = HERE / "Replay.lean"
-    names = re.findall(
-        r"^theorem (\w+)", model.read_text(encoding="utf-8"), re.MULTILINE
-    )
-    examples = re.findall(r"^example ", model.read_text(encoding="utf-8"), re.MULTILINE)
+    names, examples = [], []
+    for module, namespace in (
+        (model, "DocumentConcept"),
+        (reference, "DocumentConcept.Reference116"),
+    ):
+        source = module.read_text(encoding="utf-8")
+        declarations = re.findall(r"^theorem (\w+)", source, re.MULTILINE)
+        if not declarations:
+            raise AssertionError("empty theorem audit for " + module.name)
+        names.extend(f"{namespace}.{name}" for name in declarations)
+        examples.extend(re.findall(r"^example ", source, re.MULTILINE))
     with tempfile.TemporaryDirectory() as tmp:
         stage = Path(tmp)
-        for p in (model, reader, FORMAL / "lean-toolchain"):
+        for p in (model, reference, reader, FORMAL / "lean-toolchain"):
             shutil.copyfile(p, stage / p.name)
         env = {
             **environment,
@@ -185,14 +241,13 @@ def run_checks(data, executable: str) -> dict:
             return result.stdout.strip()
 
         lean("-o", "DocumentProof.olean", model.name)
-        audit = "import DocumentProof\n" + "".join(
-            f"#print axioms DocumentConcept.{name}\n" for name in names
+        lean("-o", "Reference116.olean", reference.name)
+        audit = "import Reference116\n" + "".join(
+            f"#print axioms {name}\n" for name in names
         )
         (stage / "AuditLocal.lean").write_text(audit, encoding="utf-8")
         dependencies = lean("AuditLocal.lean")
-        if not names or not all(
-            f"DocumentConcept.{name}'" in dependencies for name in names
-        ):
+        if not all(f"{name}'" in dependencies for name in names):
             raise AssertionError("incomplete local audit")
         data_bytes = json.dumps(
             data, ensure_ascii=False, separators=(",", ":"), sort_keys=True
@@ -204,6 +259,12 @@ def run_checks(data, executable: str) -> dict:
             "decisions": sum(len(d["graph"]) for d in data),
             "clauses": sum(len(d["clauses"]) for d in data),
             "phrases": sum(len(c["phrases"]) for d in data for c in d["clauses"]),
+            "referenceStages": sum(
+                len(r["derivation"]["stages"])
+                for d in data
+                for ref in d.get("references", [])
+                for r in ref["readings"]
+            ),
         }
         if (
             any(stats[k] != v for k, v in expected.items())
@@ -227,9 +288,10 @@ def run_checks(data, executable: str) -> dict:
             "document_payload_sha256": hashlib.sha256(data_bytes).hexdigest(),
             "proof_sources_sha256": {
                 p.name: hashlib.sha256(p.read_bytes()).hexdigest()
-                for p in (model, reader)
+                for p in (model, reference, reader)
             },
             "replay": stats,
+            "reference_inventory": inventory_replay(stage, lean),
             "tampering_rejected": [m["reason"] for m in mutations],
             "scope": "Developer tests of a supplied finite proof DAG. No registration of new formal "
             "declarations, gateway admission, parsing completeness, or external truth asserted.",
@@ -298,6 +360,25 @@ def tampering(data):
             bad = test(doc, "missing or unexpected edge " + f"c{i}.{node}")
             row = next(n for n in bad["graph"] if n["id"] == f"c{i}.{node}")
             row["requires"].remove(f"c{i}.p0.{dep}")
+    for doc in data:
+        selected = next(
+            (i for i, r in enumerate(doc.get("references", [])) if r["selected"] is not None),
+            None,
+        )
+        if selected is not None:
+            bad = test(doc, "bad reference projection")["references"][selected]
+            bad["selected"]["kind"] = "FORGED"
+            bad = test(doc, "bad reference slice")["references"][selected]
+            bad["utf8_span"][1] += 1
+            bad = test(doc, "bad reference number")["references"][selected]
+            bad["readings"][0]["derivation"]["stages"][0]["number"] = "0"
+            break
+    for doc in data:
+        join = next((r for r in doc["graph"] if r["rule"] == "A116_JOIN"), None)
+        if join:
+            bad = test(doc, "bad reference join")
+            next(r for r in bad["graph"] if r["id"] == join["id"])["requires"].reverse()
+            break
     return attacks
 
 

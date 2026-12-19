@@ -106,14 +106,16 @@ def _resolve(g, key, mention, antecedents):
     return selected["kind"], [witness]
 
 
-def describe(g, key, mention, antecedents):
+def describe(g, key, mention, antecedents, *, resolved=None, extra=()):
     """Assign the lexical chain to one mention; never spread an individual fact to its type."""
     if not mention:
         return None, g.add(key + ".sense", "MISSING_ROLE", state=DEFER)
     kinds = mention["kinds"]
     kind = kinds[0] if len(kinds) == 1 else None
-    deps = []
-    if mention["pronoun"]:
+    deps = list(extra)
+    if resolved is not None:
+        kind, deps = resolved
+    elif mention["pronoun"]:
         kind, deps = _resolve(g, key, mention, antecedents)
     profile = PROFILES.get(kind)
     matched = profile and kind in from_cells(profile["cells"])
@@ -140,6 +142,8 @@ def roles(action, voice, subject, patients):
         return DEFER
     p = PROFILES[subject]
     if voice == "nominal":
+        if action == "تصنيف" and patients != [subject]:
+            return DEFER
         return "OK"
     if voice == "passive":
         patients = [subject]
@@ -164,6 +168,11 @@ def fit(action, pp, kind):
     op, cap = bare(pp["operator"]), p["cap"]
     space = p["group"] == "place" or cap in {"contain", "support", "travel", "rest", "pass"}
     time = p["group"] == "time"
+    target = pp["target"].get("referent", {}).get("target")
+    if op in {"في", "عن"} and action == "بحث" and target in {
+        "genus", "property", "attribute", "capability", "event", "proposition"
+    }:
+        return "OK", "موضوع البحث"
     if op == "مع":
         return ("OK" if p["group"] in PERSON else DEFER), "مصاحبة"
     if op == "ب":
@@ -203,11 +212,30 @@ def readiness(g, key, pp, semantic, potential):
     term = pp["target"]
     deps = [semantic, potential]
     if term:
+        projection = term.get("referent", {}).get("target")
+        if projection in {"genus", "property", "attribute", "capability", "event", "proposition", "time", "place"}:
+            deps.append(g.add(key + ".type_only", "NO_INDIVIDUAL_TRANSFER", state=DEFER))
         for claim in ("binding", "condition", "clearance"):
             evidence = g.take(term["span"], claim)
             deps.append(g.add(key + "." + claim, claim.upper(), witnesses=evidence))
-            if claim == "binding" and g.status(deps[-1]) == LICENSED:
-                pp["bound_entity"] = evidence[0]["entity"]
+            if claim == "binding" and evidence:
+                entity = evidence[0]["entity"]
+                g.bound_entities[tuple(term["span"])] = (entity, deps[-1])
+                if g.status(deps[-1]) == LICENSED:
+                    pp["bound_entity"] = entity
+                if term.get("reference_id"):
+                    target = term.get("referent", {})
+                    prior = g.bound_entities.get(tuple(target.get("antecedent", ())))
+                    anchor = target.get("entity")
+                    # Context time is the origin of an offset, not the resulting day.
+                    if target.get("target") == "time" and "day_offset" in target:
+                        anchor = None
+                    match = (not prior or prior[0] == entity) and (
+                        not anchor or anchor == entity
+                    )
+                    deps.append(g.add(key+".identity", "SAME_REFERENCED_INDIVIDUAL",
+                                      [term["reference_id"], *([prior[1]] if prior else [])],
+                                      state="OK" if match else REJECT))
     ready = g.add(key + ".ready", "INSTANCE_READINESS", deps, state="OK" if term else DEFER)
     pp["readiness_status"] = g.status(ready)
     pp["functional_attribute"] = None
