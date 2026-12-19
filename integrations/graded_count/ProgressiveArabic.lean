@@ -78,6 +78,10 @@ def segments : Nat → List Atom → List Shape
 private abbrev Live (q : Nat) : Prop :=
   q < 96 ∧ (q ≤ 4 ∨ (6 ≤ q ∧ q ≤ 36) ∨ 67 ≤ q)
 
+private instance (q : Nat) : Decidable (Live q) := by
+  unfold Live
+  infer_instance
+
 /-- This finite check covers every successor from the invariant, including
 every still cell. Induction below removes all restrictions on word length. -/
 private theorem edge : ∀ q : Fin 96, ∀ a : Atom,
@@ -86,7 +90,8 @@ private theorem edge : ∀ q : Fin 96, ∀ a : Atom,
     (emit q.val a).flatten ++ pending (Law.step q.val a) =
       pending q.val ++ atomSlots q.val a ∧
     consonants (atomSlots q.val a) = Law.cost q.val a ∧
-    (∀ s ∈ emit q.val a, s ∈ families.take 4) := by decide +kernel
+    (emit q.val a).all (fun s => decide (s ∈ families.take 4)) = true := by
+  decide +kernel
 
 private theorem finish (wasl : Bool) : ∀ q : Fin 96,
     Live q.val → (Law.machine wasl).final q.val = true →
@@ -95,7 +100,9 @@ private theorem finish (wasl : Bool) : ∀ q : Fin 96,
 
 private theorem internal_allowed (wasl : Bool) :
     ∀ s ∈ families.take 4, s ∈ permitted wasl := by
-  cases wasl <;> decide +kernel
+  have valid : (families.take 4).all (fun s => decide (s ∈ permitted wasl)) = true := by
+    cases wasl <;> decide +kernel
+  exact fun s hs => of_decide_eq_true (List.all_eq_true.mp valid s hs)
 
 private theorem cover_aux (wasl : Bool) (xs : List Atom) (q : Nat)
     (live : Live q) (ok : (Law.machine wasl).Licensed q xs) :
@@ -120,7 +127,8 @@ private theorem cover_aux (wasl : Bool) (xs : List Atom) (q : Nat)
         List.append_assoc]
     · intro s hs
       rw [segments, List.mem_append] at hs
-      exact hs.elim (fun he => internal_allowed wasl s (inside s he)) (valid s)
+      exact hs.elim (fun he => internal_allowed wasl s
+        (of_decide_eq_true (List.all_eq_true.mp inside s he))) (valid s)
     · change consonants (slots q (a :: xs)) =
         Law.cost q a + (Law.machine wasl).weight (Law.step q a) xs
       rw [slots, consonants_append, cost, weight]
