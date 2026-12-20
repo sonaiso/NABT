@@ -1,4 +1,5 @@
 import Nabt.Sequence
+import Nabt.Law
 
 /-!
 Weighted A116 records keep the ordered observations and the exact integer
@@ -284,5 +285,139 @@ end Shared
 #print axioms sufficiency_iff
 #print axioms history_inverse
 #print axioms lift_to_family
+
+/-! Awzan v15. Ordered evidence and taxonomic equivalence are different
+relations. Each contact index is relative to the installed SLGE permutation. -/
+namespace Awzan
+set_option maxRecDepth 50000
+set_option maxHeartbeats 4000000
+
+def baseOf (g : Nat) : Nat :=
+  [0,3,5,7,8,9,12,13,14,15,16,19,22,25,26].getD g 29
+
+def contact (a : Atom) : Nat × Nat × Nat :=
+  let c := Law.toSlge a.val / 4
+  let g := Law.group c
+  (g, c - baseOf g, a.val % 4)
+
+def projectBack (p : Nat × Nat × Nat) : Nat :=
+  Law.fromSlge (4 * (baseOf p.1 + p.2.1) + p.2.2)
+
+theorem contact_roundtrip : ∀ a : Atom,
+    (contact a).1 < 15 ∧ (contact a).2.1 < 3 ∧
+    (contact a).2.2 < 4 ∧ projectBack (contact a) = a.val := by
+  decide +kernel
+
+theorem contact_injective {a b : Atom} (e : contact a = contact b) : a = b := by
+  apply Fin.ext
+  exact (contact_roundtrip a).2.2.2.symm.trans
+    ((congrArg projectBack e).trans (contact_roundtrip b).2.2.2)
+
+theorem rank_needed : ∃ a b : Atom, a ≠ b ∧
+    (contact a).1 = (contact b).1 ∧ (contact a).2.2 = (contact b).2.2 := by
+  exact ⟨4, 92, by decide +kernel⟩
+
+theorem width : 2 ^ 6 < 116 ∧ 116 ≤ 2 ^ 7 ∧ 2 ^ 7 - 116 = 12 := by decide
+
+/-- Each new question refines the previous profile. -/
+def refine {X G F : Type} (genus : X → G) (feature : X → F) (x : X) :=
+  (genus x, feature x)
+
+theorem refinement_iff {X G F : Type} (g : X → G) (f : X → F) (x y : X) :
+    refine g f x = refine g f y ↔ g x = g y ∧ f x = f y := by
+  constructor
+  · intro h
+    exact ⟨congrArg Prod.fst h, congrArg Prod.snd h⟩
+  · rintro ⟨a,b⟩
+    simp only [refine, a, b]
+
+/-- The tree retains ordered children and each local rule. -/
+inductive Chain (A : Type) where
+  | leaf (item : A)
+  | pair (rule : Nat) (left right : Chain A)
+
+def fold : Chain Witness → Chain Packed
+  | .leaf a => .leaf (pack a)
+  | .pair r x y => .pair r (fold x) (fold y)
+
+def expand : Chain Packed → Chain Witness
+  | .leaf a => .leaf (unpack a)
+  | .pair r x y => .pair r (expand x) (expand y)
+
+theorem expand_fold (t : Chain Witness) : expand (fold t) = t := by
+  induction t with
+  | leaf a => simp only [fold, expand, pack_inverse]
+  | pair r x y l h => simp only [fold, expand, l, h]
+
+theorem fold_expand (t : Chain Packed) : fold (expand t) = t := by
+  induction t with
+  | leaf a => simp only [fold, expand, unpack_inverse]
+  | pair r x y l h => simp only [fold, expand, l, h]
+
+def requiresAt (leafOK : Witness → Prop) (enabled : Nat → Prop) :
+    Chain Witness → Prop
+  | .leaf a => leafOK a
+  | .pair r x y => enabled r ∧ requiresAt leafOK enabled x ∧ requiresAt leafOK enabled y
+
+def observations : Chain Witness → List Witness
+  | .leaf a => [a]
+  | .pair _ x y => observations x ++ observations y
+
+def rules : Chain Witness → List Nat
+  | .leaf _ => []
+  | .pair r x y => r :: (rules x ++ rules y)
+
+theorem all_premises (leafOK : Witness → Prop) (enabled : Nat → Prop)
+    (t : Chain Witness) :
+    requiresAt leafOK enabled t ↔
+      (∀ a ∈ observations t, leafOK a) ∧ (∀ r ∈ rules t, enabled r) := by
+  induction t with
+  | leaf a => simp [requiresAt, observations, rules]
+  | pair r x y l h =>
+    simp only [requiresAt, l, h, observations, rules, List.mem_append, List.mem_cons]
+    constructor
+    · rintro ⟨hr, ⟨xl, xr⟩, ⟨yl, yr⟩⟩
+      refine ⟨?_, ?_⟩
+      · intro a ha
+        exact ha.elim (xl a) (yl a)
+      · intro b hb
+        rcases hb with e | bx | byy
+        · exact e.symm ▸ hr
+        · exact xr b bx
+        · exact yr b byy
+    · rintro ⟨ho, hg⟩
+      exact ⟨hg r (.inl rfl),
+        ⟨fun a ha => ho a (.inl ha), fun b hb => hg b (.inr (.inl hb))⟩,
+        ⟨fun a ha => ho a (.inr ha), fun b hb => hg b (.inr (.inr hb))⟩⟩
+
+/-- The role, root and exact spelling have to be about one occurrence. -/
+def boundAt {I : Type} (live spelling root role : I → Prop) : Prop :=
+  ∃ i, live i ∧ spelling i ∧ root i ∧ role i
+
+theorem lost_bridge {I : Type} (live spelling root role : I → Prop)
+    (split : ∀ i, spelling i → root i → role i → ¬ live i) :
+    ¬ boundAt live spelling root role := by
+  rintro ⟨i, h, s, r, a⟩
+  exact split i s r a h
+
+theorem separate_witnesses_insufficient :
+    (∃ i : Bool, i = true) ∧ (∃ i : Bool, i = false) ∧
+    ¬ boundAt (fun _ : Bool => True) (fun _ => True)
+          (fun i => i = true) (fun i => i = false) := by
+  refine ⟨⟨true, rfl⟩, ⟨false, rfl⟩, ?_⟩
+  rintro ⟨i, _, _, p, q⟩
+  exact Bool.noConfusion (p.symm.trans q)
+
+#print axioms contact_roundtrip
+#print axioms contact_injective
+#print axioms rank_needed
+#print axioms width
+#print axioms refinement_iff
+#print axioms expand_fold
+#print axioms fold_expand
+#print axioms all_premises
+#print axioms lost_bridge
+#print axioms separate_witnesses_insufficient
+end Awzan
 
 end Nabt.FiberTransfer

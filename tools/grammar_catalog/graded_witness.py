@@ -164,3 +164,66 @@ def project_readings(inventory, observations, live):
     return {"law": PROJECTION_LAW, "authority": "NONE", "status": state,
             "answer": next(iter(values)) if state == "COMMON" else None,
             "unresolved": unresolved, "observed": supported}
+
+
+# Internal observation of the same A116 owner. It cannot activate a stage.
+AWZAN_LAW = "nabt.awzan.lineage.v15"
+
+
+def contact_path(cell):
+    """An ordered refinement, not the concatenation of place bits and mark."""
+    from nabt.alphabet import cell_parts
+    from .graded_segments import PLACE, GROUPS
+    letter, state = cell_parts(cell)
+    place = PLACE[letter]
+    slot = GROUPS[place].index(letter)
+    return (place, slot, state)
+
+
+def from_contact(place, slot, state):
+    from nabt.alphabet import cell_id
+    from .graded_segments import GROUPS
+    if (_nat(place) >= len(GROUPS) or _nat(slot) >= len(GROUPS[place])
+            or _nat(state) >= 4):
+        raise ValueError("No point in that fiber")
+    return cell_id(GROUPS[place][slot], state)
+
+
+def lineage_chain(cells):
+    """Return all refinements and preserve every position, even when it repeats."""
+    from nabt.alphabet import validate_cells
+    from nabt.machine import Machine, DEAD_STATE
+    from .graded_segments import atom_role
+    data = validate_cells(cells)
+    machine = Machine()
+    start, n, rows = 0, 0, []
+    for i, a in enumerate(data):
+        g, k, h = contact_path(a)
+        if from_contact(g, k, h) != a:
+            raise ValueError("Contact mismatch")
+        q, delta = machine.transition(start, a)
+        role = None if q == DEAD_STATE else atom_role(a, delta)
+        rows.append((i, format(a, "07b"), g, k, h, start, role, q))
+        n = 116 * n + a + 1
+        start = q
+    if encode_cells(data) != n or decode_number(n) != data:
+        raise ValueError("Sequence mismatch")
+    return {"law": AWZAN_LAW, "observations": tuple(rows), "address": n,
+            "authority": "NONE"}
+
+
+def bound_sites(live, spelling, root, role):
+    """Exact site IDs include work, edition and position. No cross-site joins."""
+    def sites(rows):
+        if type(rows) is not tuple:
+            raise ValueError("Expected a tuple of coordinates")
+        for coord in rows:
+            if type(coord) is not tuple or len(coord) != 3:
+                raise ValueError("Expected a qualified coordinate")
+            for field in coord:
+                _nat(field)
+        if len(set(rows)) != len(rows):
+            raise ValueError("Repeated coordinate")
+        return set(rows)
+    groups = [sites(xs) for xs in (live, spelling, root, role)]
+    return tuple(sorted(set.intersection(*groups)))

@@ -118,3 +118,47 @@ class SharedAnswerTests(unittest.TestCase):
             self.assertEqual(p["answer"], "v" if complete and same else None)
             self.assertEqual(p["authority"], "NONE")
             self.assertEqual(p["status"] == "DIVERGENT", complete and not same)
+
+
+class LineageTests(unittest.TestCase):
+    def test_contacts_are_ranked_and_not_carrier_numbers(self):
+        # The owner's declared contact groups, with the versioned within-group rank.
+        groups = "ءها عح غخ ق ك جشي ض ل ن ر طدت زسص ظذث ف بمو".split()
+        observed = set()
+        for g, letters in enumerate(groups):
+            for k, c in enumerate(letters):
+                for h in range(4):
+                    atom = 4 * alphabet.CARRIERS.index(c) + h
+                    self.assertEqual(witness.contact_path(atom), (g, k, h))
+                    self.assertEqual(witness.from_contact(g, k, h), atom)
+                    observed.add(atom)
+        self.assertEqual(observed, set(range(116)))
+        for invalid in ((False, 0, 0), (15, 0, 0), (1, 2, 0), (0, 0, 4)):
+            with self.assertRaises(ValueError):
+                witness.from_contact(*invalid)
+        for v in range(116, 128):
+            with self.assertRaises(NabtError):
+                witness.contact_path(v)
+
+    def test_context_and_repetition_survive(self):
+        # Still waw after /u/ and /a/ has different contributions.
+        a, b, w = 5, 4, 107
+        self.assertEqual(witness.lineage_chain((a, w))["observations"][1][6], "V")
+        self.assertEqual(witness.lineage_chain((b, w))["observations"][1][6], "C")
+        self.assertIsNone(witness.lineage_chain((w,))["observations"][0][6])
+        r = witness.lineage_chain((b, b))
+        self.assertEqual(r["address"], 585)
+        self.assertEqual([x[0] for x in r["observations"]], [0, 1])
+        self.assertEqual(r["authority"], "NONE")
+
+    def test_lane_positions_cannot_be_spliced(self):
+        a, b, c = (1, 2, 3), (1, 2, 4), (1, 4, 3)
+        domain = (a, b, c)
+        from itertools import product
+        family = [tuple(x for i, x in enumerate(domain) if mask & (1 << i)) for mask in range(8)]
+        for groups in product(family, repeat=4):
+            expected = tuple(x for x in domain if all(x in g for g in groups))
+            self.assertEqual(witness.bound_sites(*groups), expected)
+        for bad in ((a, a), ((1, True, 3),), ((1, 2),)):
+            with self.assertRaises(ValueError):
+                witness.bound_sites((), (), (), bad)
