@@ -6,6 +6,8 @@ from .relational import FAMILIES as RELATIONAL_FAMILIES
 
 # This operation has never had a legacy route. Only the NTP envelope can
 # request it. Its family references navigate the same proof and test map.
+TAKMIL_OPERATION = "takmil.evaluate"
+TAKMIL_FAMILIES = ("identity", "progressive-units", "lexical-denotation", "linguistic-truth")
 DOCUMENT_OPERATION = "document.compose"
 DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
                      "construction", "lexical-denotation") + RELATIONAL_FAMILIES
@@ -155,6 +157,9 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == TAKMIL_OPERATION:
+        from .document116.takmil import evaluate
+        return evaluate(payload)
     if route == DOCUMENT_OPERATION:
         from .document116 import analyze
         return analyze(payload)

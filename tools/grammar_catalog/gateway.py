@@ -75,16 +75,16 @@ def snapshot():
             if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
                 raise ValueError("I/O contract reference escapes repository")
             value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
-    # Bind the independent document replay sources too. These are checker
-    # references only. Their presence does not certify the Python owner.
-    package = ROOT / "integrations/document_concept"
-    if package.is_symlink() or not package.resolve().is_relative_to(ROOT):
-        raise ValueError("Document checker escapes repository")
-    for path in sorted(package.rglob("*")):
-        if path.is_symlink() or not path.resolve().is_relative_to(package):
-            raise ValueError("Document checker source escapes package")
-        if path.is_file() and path.suffix in (".lean", ".py"):
-            value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    # Bind the independent replays. Presence is not verification.
+    for name in ("document_concept", "takmil"):
+        package = ROOT / "integrations" / name
+        if package.is_symlink() or not package.resolve().is_relative_to(ROOT):
+            raise ValueError("Checker escapes repository")
+        for path in sorted(package.rglob("*")):
+            if path.is_symlink() or not path.resolve().is_relative_to(package):
+                raise ValueError("Checker source escapes package")
+            if path.is_file() and path.suffix in (".lean", ".py", ".json"):
+                value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     morphology_package = ROOT / "integrations/verb_morphology"
     morphology_sources = [*morphology_package.glob("*.lean"), *morphology_package.glob("Archive/*.lean"),
                           *(ROOT / "vendor/alghanem-a116/A116").rglob("*.lean")]
@@ -175,6 +175,7 @@ def catalog():
             "ntp_only_operations": [
                 {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
                 {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
+                {"id": gateway_routes.TAKMIL_OPERATION, "proof_families": list(gateway_routes.TAKMIL_FAMILIES)},
                 {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}
 

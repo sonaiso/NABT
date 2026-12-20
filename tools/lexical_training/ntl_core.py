@@ -93,7 +93,41 @@ def passage(task):
     return outcome(status, quotes, trace)
 
 
+def _takmil_indication(request):
+    """Teach only the common, supported indication of a fully witnessed form."""
+    from tools.grammar_catalog.document116.takmil import evaluate
+
+    if type(request) is not dict or not {"text", "query"} <= request.keys() <= {
+            "text", "query", "mode", "left", "withdraw"}:
+        raise ValueError("Expected a Takmil form and question")
+    if type(request["query"]) is not list or not 1 <= len(request["query"]) <= 16:
+        raise ValueError("Expected 1..16 target components")
+    report = evaluate(request)
+    rows = report["readings"]
+    trace = {"scope": "TAKMIL_INDICATION_REVIEW_V1", "owner": report}
+    if not rows:
+        boundary = {"LEFT_CONTEXT_REQUIRED", "UNEXPECTED_CONTEXT"}
+        reason = "CONTEXT_REQUIRED" if boundary.intersection(report["gaps"]) else "UNMEASURED"
+    elif any(r["status"] != "LICENSED" or r["vector"] is None for r in rows):
+        reason = "WITNESS_WITHDRAWN" if request.get("withdraw") else "READING_DEFERRED"
+    elif any(r["vector"] != rows[0]["vector"] for r in rows):
+        reason = "SENSE_DEPENDENT"
+    elif not any(rows[0]["vector"]):
+        reason = "WITNESS_WITHDRAWN" if "MENTAL_RULE_WITHDRAWN" in report["gaps"] else "NO_LICENSE"
+    else:
+        v = report["common_vector"]
+        if (report["status"] == "LICENSED" and v == rows[0]["vector"] and len(v) == 3 and
+                all(type(bit) is bool for bit in v) and sum(v) == 1):
+            label = ("mutabaqa", "tadammun", "iltizam")[v.index(True)]
+            return outcome(label, [row["sense"] for row in rows], trace)
+        reason = "COMMON_INDICATION_DEFERRED"
+    return unavailable({**trace, "reason": reason})
+
+
 def indication(task):
+    if type(task) is dict and "takmil" in task:
+        wire._fields(task, ("takmil",), "Takmil indication")
+        return _takmil_indication(task["takmil"])
     wire._fields(task, ("root", "target"), "indication")
     wire._text(task["root"], "root", 32)
     if task["target"] is None:
@@ -486,6 +520,10 @@ def run(lesson):
     result = {"schema": RESULT, "status": "COURSE_SESSION", "execution_measured": True, "unit": unit,
               "objective": spec["objective"], "question": spec["question"], "answer_format": answer_format,
               "action": action, "cases": entries}
+    if unit == "indication" and "takmil" in lesson.get("task", {}):
+        result["question"] = "هل تُجيز جميع قراءات اللفظ المضبوط دلالة واحدة على المطلوب ضمن حدودها المسجّلة؟"
+        result["answer_format"] = ("mutabaqa أو tadammun أو iltizam مع معرّفات جميع القراءات. "
+                                   "يتوقف التقويم عند نقص الدليل أو اختلاف القراءة أو غياب الدلالة.")
     if unit == "measurement" and "task" in lesson and "source_ar" in lesson["task"]:
         result["question"] = lesson["task"]["source_ar"]
     if action == "assess":
