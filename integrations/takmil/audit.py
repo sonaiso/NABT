@@ -8,7 +8,9 @@ from math import comb
 from pathlib import Path
 from zipfile import ZipFile
 import argparse
+import gzip
 import json
+import sys
 
 BASE = '951ef5f00ce8aa79c63ecc339c90ec39ee57e5ab022c77998c91ecc2bc6fb0a6'
 OTHER = '5aa911e963f4bdd08a7fbcb8c6f9af3d890100686b695d57f0248f5ed692da76'
@@ -110,6 +112,48 @@ def takmil(z):
             conflict=sum(bool(x['conflict']) for x in decisions),missing=sum(bool(x['missing']) for x in decisions)))
 
 
+def lane_replay(z, details=None):
+    """Count the fixed Lane subset at its exact offsets, without context inference."""
+    root = Path(__file__).resolve().parents[2]
+    sys.path[:0] = [str(root), str(root / 'src')]
+    from tools.grammar_catalog.document116 import takmil as law
+    raw = gzip.decompress(z.read('takmil/lanes/projection.tsv.gz'))
+    rows = list(DictReader(StringIO(raw.decode('utf-8')), delimiter='\t'))
+    positions = {(r['source'], int(r['ordinal'])) for r in rows}
+    need(len(positions) == len(rows) and rows, 'overlapping or absent Lane occurrences')
+    outputs, counts, marks, errors = {}, Counter(), defaultdict(Counter), []
+    for row in rows:
+        token = row['token']
+        if token not in outputs:
+            result = law.evaluate(dict(text=token, mode='ibtida'))
+            need(law.restore(result['written']['digits']) == token, 'lost Lane spelling')
+            need(result['chosen'] is None and not result['world_truth_established'],
+                 'unwitnessed contextual judgment')
+            diagnostic = result['sound_diagnostic'] or {}
+            if result['carrier'] and result['status'] == 'LICENSED':
+                status = 'REGISTERED_CITATION'
+            elif diagnostic.get('shapes'):
+                status = diagnostic['projection']
+            else:
+                status = diagnostic.get('reason', 'DEFER')
+            outputs[token] = status, diagnostic.get('blocking_step')
+        status, blocked = outputs[token]
+        counts[status] += 1
+        marks[row['marks']][status] += 1
+        record = {k: row[k] for k in ('source','ordinal','type_id','start','end','marks')}
+        record.update(outcome=status, blocking_step=blocked)
+        if status in ('LAW_TRANSITION_REJECTED','CONFLICTING_MARKS'):
+            errors.append(record)
+        if details is not None:
+            details.append(record)
+    need(sum(counts.values()) == len(rows), 'Lane denominator')
+    return dict(scope='SELECTED_LANE_TOKENS_IN_ISOLATION', registry_sha256=law.PIN,
+                projection_sha256=sha256(raw).hexdigest(), files=len({r['source'] for r in rows}),
+                occurrences=len(rows), spellings=len(outputs), by_occurrence=counts,
+                by_spelling=Counter(s for s, _ in outputs.values()), by_marks=marks,
+                blocked_or_conflicting=errors, contextual_accuracy=None)
+
+
 def awzan(z):
     def item(key):
         return json.loads(z.read('Awzan21/awzan21/'+key+'/summary.json'))
@@ -129,12 +173,19 @@ def main():
     ap=argparse.ArgumentParser(description=__doc__)
     ap.add_argument('takmil', type=Path)
     ap.add_argument('--awzan21',type=Path)
+    ap.add_argument('--lane-sites', type=Path, help='Write new JSONL index without the raw words')
     a=ap.parse_args()
+    sites = [] if a.lane_sites else None
     with checked(a.takmil, BASE) as z:
         out=takmil(z)
+        out['lane_replay'] = lane_replay(z, sites)
     if a.awzan21:
         with checked(a.awzan21, OTHER) as z:
             out['separate_awzan21']=awzan(z)
+    if sites is not None:
+        with a.lane_sites.open('x', encoding='utf-8') as f:
+            for row in sites:
+                print(json.dumps(row, sort_keys=True), file=f)
     print(json.dumps(out,ensure_ascii=False,sort_keys=True,indent=2))
 
 
