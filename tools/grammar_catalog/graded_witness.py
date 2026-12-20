@@ -103,3 +103,64 @@ def assignment_census():
                      "empty_constraints": not relevant, "assignments": 5**len(relevant),
                      "report": "NEEDS_USE", "insha": "NEEDS_USE"})
     return rows
+
+
+# Internal replay of one question over an independently retained inventory.
+# This is an observation, never part of the external admission decision.
+PROJECTION_LAW = "nabt.witness-projection.v1"
+
+
+def project_readings(inventory, observations, live):
+    """Return only a shared observed answer. Missing support keeps a slot open.
+
+    inventory = tuple of reading IDs for one occurrence and question.
+    observations[reading] = (value, tuple of nonempty witness-ID tuples).
+    Each tuple is conjunctive. Separate tuples are alternatives. Caller must
+    keep identity, scope and the inventory fixed across withdrawal replays.
+    No selection, truth, or completeness of the supplied inventory follows.
+    """
+    def name(x):
+        if type(x) is not str or not x.strip():
+            raise ValueError("Nonempty identifiers and values required")
+        return x
+
+    def names(xs):
+        if type(xs) is not tuple or len({name(x) for x in xs}) != len(xs):
+            raise ValueError("Expected a tuple of distinct names")
+        return set(xs)
+
+    keys, active = names(inventory), names(live)
+    if type(observations) is not dict or not {name(k) for k in observations} <= keys:
+        raise ValueError("Observation outside reading inventory")
+    supported, unresolved = {}, []
+    for key in inventory:
+        if key not in observations:
+            unresolved.append(key)
+            continue
+        row = observations[key]
+        if type(row) is not tuple or len(row) != 2 or type(row[1]) is not tuple:
+            raise ValueError("Invalid reading observation")
+        value, paths = row
+        name(value)
+        usable = False
+        for path in paths:
+            if not path:
+                raise ValueError("Empty witness path")
+            if names(path) <= active:
+                usable = True
+        if usable:
+            supported[key] = value
+        else:
+            unresolved.append(key)
+    values = set(supported.values())
+    if not keys:
+        state = "EMPTY"
+    elif len(values) > 1:
+        state = "DIVERGENT"
+    elif unresolved:
+        state = "OPEN"
+    else:
+        state = "COMMON"
+    return {"law": PROJECTION_LAW, "authority": "NONE", "status": state,
+            "answer": next(iter(values)) if state == "COMMON" else None,
+            "unresolved": unresolved, "observed": supported}

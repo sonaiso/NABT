@@ -73,3 +73,48 @@ class WitnessTests(unittest.TestCase):
         self.assertEqual(learn.gold([("x", -1, "root", "VERB", {}),
                                      ("y", 0, "nsubj", "NOUN", {}),
                                      ("z", 0, "nsubj:pass", "NOUN", {})]), {(0, 1), (0, 2)})
+
+
+class SharedAnswerTests(unittest.TestCase):
+    def test_disagreement_cannot_be_withdrawn_into_unanimity(self):
+        project = witness.project_readings
+        inventory = ("a", "b")
+        observations = {"a": ("verb", (("table", "context"), ("other",))),
+                        "b": ("imperative-noun", (("commentary",),))}
+        full = ("table", "context", "commentary", "other")
+        self.assertEqual(project(inventory, observations, full)["status"], "DIVERGENT")
+        after = project(inventory, observations, ("other",))
+        self.assertEqual((after["status"], after["answer"], after["unresolved"]),
+                         ("OPEN", None, ["b"]))
+        common = {k: ("request", paths) for k, (_, paths) in observations.items()}
+        self.assertEqual(project(inventory, common, ("other", "commentary"))["answer"], "request")
+        self.assertIsNone(project(inventory + ("c",), common, full)["answer"])
+        self.assertIsNone(project(inventory, common, ("table", "commentary"))["answer"])
+        self.assertEqual(project((), {}, ())["status"], "EMPTY")
+
+    def test_projection_inputs_and_partial_support(self):
+        project = witness.project_readings
+        for row in [("v", ((),)), ("v", (("w", "w"),)), ("", (("w",),)),
+                    ("v", (("w",), (False,))), (True, (("w",),))]:
+            with self.assertRaises(ValueError):
+                project(("a",), {"a": row}, ("w",))
+        with self.assertRaises(ValueError):
+            project(("a", "a"), {}, ())
+        with self.assertRaises(ValueError):
+            project(("a",), {"b": ("x", ())}, ())
+        self.assertEqual(project(("a",), {"a": ("v", ())}, ())["status"], "OPEN")
+
+    def test_projection_exhaustive_two_readings(self):
+        from itertools import product
+        # Direct oracle over all masks and all pairs of alternative truth tables.
+        sources = ("x", "y")
+        family = [(), (("x",),), (("y",),), (("x", "y"),), (("x",), ("y",))]
+        tables = [{}, {1, 3}, {2, 3}, {3}, {1, 2, 3}]
+        for i, j, same, mask in product(range(5), range(5), (True, False), range(4)):
+            live = tuple(s for b, s in enumerate(sources) if mask & (1 << b))
+            seen = {"p": ("v", family[i]), "q": ("v" if same else "z", family[j])}
+            p = witness.project_readings(("p", "q"), seen, live)
+            complete = mask in tables[i] and mask in tables[j]
+            self.assertEqual(p["answer"], "v" if complete and same else None)
+            self.assertEqual(p["authority"], "NONE")
+            self.assertEqual(p["status"] == "DIVERGENT", complete and not same)
