@@ -227,3 +227,23 @@ def bound_sites(live, spelling, root, role):
         return set(rows)
     groups = [sites(xs) for xs in (live, spelling, root, role)]
     return tuple(sorted(set.intersection(*groups)))
+
+
+def cell_signature(cell):
+    """The finite, categorical traits of this installation, in A116 order."""
+    from nabt.alphabet import cell_parts
+    c, h = cell_parts(cell)
+    flow = ("ءقكجطتدب", "هغخحشصضزسظثذف", "ع", "ل", "نم", "ر", "وي", "ا")
+    group, = (i for i, letters in enumerate(flow) if c in letters)
+    return (contact_path(cell)[0], int(c in "هحخكشستصثف"), group, int(c in "صضطظ"), h)
+
+
+def matching_cells(profile):
+    """None leaves a question open. Empty means a conflict with this table."""
+    if type(profile) is not tuple or len(profile) != 5:
+        raise ValueError("Five coordinates required")
+    for v, n in zip(profile, (15, 2, 8, 2, 4)):
+        if v is not None and _nat(v) >= n:
+            raise ValueError("Trait outside the configured inventory")
+    return tuple(a for a in range(116)
+                 if all(v is None or v == z for v, z in zip(profile, cell_signature(a))))

@@ -420,4 +420,74 @@ theorem separate_witnesses_insufficient :
 #print axioms separate_witnesses_insufficient
 end Awzan
 
+namespace Awzan
+set_option maxRecDepth 50000
+set_option maxHeartbeats 4000000
+
+/- Categorical transcription of Sibawayhi, Kitab IV, pp. 434–435 and
+the preceding enumeration (source_evidence/sibawayhi.txt, 21222–21253).
+Order is Law.fromSlgeCarrier. The eight flow groups, in order, are
+ءقكجطتدب / هغخحشصضزسظثذف / ع / ل / نم / ر / وي / ا.
+This proves distinctions within this transcription. -/
+structure TraitProfile where
+  place : Nat
+  hams : Nat
+  flow : Nat
+  itbaq : Nat
+  deriving DecidableEq
+
+def traits (k : Nat) : TraitProfile :=
+  let c := Law.toSlgeCarrier.getD k 29
+  let h : List Nat := [0,1,0,0,1,0,1,0,1,0,1,0,0,0,0,0,0,0,1,0,1,1,0,0,1,1,0,0,0]
+  let f : List Nat := [0,1,7,2,1,1,1,0,0,0,1,6,1,3,4,5,0,0,0,1,1,1,1,1,1,1,0,4,6]
+  let t : List Nat := [0,0,0,0,0,0,0,0,0,0,0,0,1,0,0,0,1,0,0,0,0,1,1,0,0,0,0,0,0]
+  ⟨Law.group c, h.getD c 2, f.getD c 8, t.getD c 2⟩
+
+/-- Partial model inverse, specified only on the image of traits. -/
+def recoverCarrier (p : TraitProfile) : Nat :=
+  let slot := match p.place with
+    | 0 | 5 => if p.flow = 0 then 0 else if p.flow = 1 then 1 else 2
+    | 1 | 2 => p.hams
+    | 10 | 12 => if p.itbaq = 1 then 0 else 1 + p.hams
+    | 11 => p.hams + p.itbaq
+    | 14 => if p.flow = 0 then 0 else if p.flow = 4 then 1 else 2
+    | _ => 0
+  Law.fromSlgeCarrier.getD (baseOf p.place + slot) 29
+
+theorem recover_letters : ∀ k : Fin 29, recoverCarrier (traits k.val) = k.val := by
+  decide +kernel
+
+def signatureOf (a : Atom) : TraitProfile × Nat := (traits (a.val / 4), a.val % 4)
+
+def restoreCell (s : TraitProfile × Nat) : Nat := 4 * recoverCarrier s.1 + s.2
+
+theorem recover_cells : ∀ a : Atom, restoreCell (signatureOf a) = a.val := by
+  decide +kernel
+
+theorem signature_injective {a b : Atom} (e : signatureOf a = signatureOf b) : a = b := by
+  apply Fin.ext
+  exact (recover_cells a).symm.trans ((congrArg restoreCell e).trans (recover_cells b))
+
+/-- Remove a question from the fixed inventory by replacing its value with a constant. -/
+def omitTrait (i : Fin 5) (a : Atom) : TraitProfile × Nat :=
+  let s := signatureOf a
+  (⟨if i.val = 0 then 0 else s.1.place, if i.val = 1 then 0 else s.1.hams,
+    if i.val = 2 then 0 else s.1.flow, if i.val = 3 then 0 else s.1.itbaq⟩,
+   if i.val = 4 then 0 else s.2)
+
+/-- بَ جَ / تَ دَ / بَ مَ / طَ دَ / بَ بُ in NABT order. -/
+def lossPair (i : Fin 5) : Atom × Atom :=
+  ([(4,16),(8,28),(4,92),(60,28),(4,5)] : List (Atom × Atom)).getD i.val (0,0)
+
+theorem each_trait_needed : ∀ i : Fin 5,
+    (lossPair i).1 ≠ (lossPair i).2 ∧
+    omitTrait i (lossPair i).1 = omitTrait i (lossPair i).2 := by
+  decide +kernel
+
+#print axioms recover_letters
+#print axioms recover_cells
+#print axioms signature_injective
+#print axioms each_trait_needed
+end Awzan
+
 end Nabt.FiberTransfer

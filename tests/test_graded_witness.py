@@ -162,3 +162,15 @@ class LineageTests(unittest.TestCase):
         for bad in ((a, a), ((1, True, 3),), ((1, 2),)):
             with self.assertRaises(ValueError):
                 witness.bound_sites((), (), (), bad)
+
+    def test_five_answers_distinguish_and_each_omission_has_a_counterpair(self):
+        for a in range(116):
+            self.assertEqual(witness.matching_cells(witness.cell_signature(a)), (a,))
+        for i, (a, b) in enumerate(((4, 16), (8, 28), (4, 92), (60, 28), (4, 5))):
+            key = list(witness.cell_signature(a))
+            key[i] = None
+            self.assertIn(b, witness.matching_cells(tuple(key)))
+        self.assertEqual(witness.matching_cells((14, 1, None, None, 0)), ())
+        self.assertEqual(witness.matching_cells((14, None, None, None, 0)), (4, 92, 104))
+        with self.assertRaises(ValueError):
+            witness.matching_cells((0, False, 0, 0, 0))
