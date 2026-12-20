@@ -192,6 +192,92 @@ theorem minimal_profile {X K Q V : Type} (code : X → K) (ask : X → Q → V)
     exact funext ((sufficiency_iff code ask).mp ok x y h)
   · exact ⟨fun f q => some (f q), fun _ _ => rfl⟩
 
+/-! The ledger retains a fixed inventory of readings for each question.
+Removing an attestation never removes a rival from the inventory.
+An empty proof path is not a witness. -/
+section Shared
+variable {R V W : Type}
+
+def Supported (routes : R → List (List W)) (live : W → Prop) (r : R) : Prop :=
+  ∃ p ∈ routes r, p ≠ [] ∧ ∀ w ∈ p, live w
+
+def CommonAnswer (rs : List R) (ask : R → Option V)
+    (routes : R → List (List W)) (live : W → Prop) (v : V) : Prop :=
+  rs ≠ [] ∧ ∀ r ∈ rs, ask r = some v ∧ Supported routes live r
+
+theorem common_unique {rs : List R} {ask : R → Option V}
+    {routes : R → List (List W)} {live : W → Prop} {v z : V}
+    (a : CommonAnswer rs ask routes live v) (b : CommonAnswer rs ask routes live z) :
+    v = z := by
+  cases rs with
+  | nil => exact False.elim (a.1 rfl)
+  | cons r tail =>
+    have m : r ∈ r :: tail := by simp
+    exact Option.some.inj ((a.2 r m).1.symm.trans (b.2 r m).1)
+
+theorem extend_common_iff {rs : List R} (extra : List R) {ask : R → Option V}
+    {routes : R → List (List W)} {live : W → Prop} {v : V}
+    (old : CommonAnswer rs ask routes live v) :
+    CommonAnswer (rs ++ extra) ask routes live v ↔
+      ∀ r ∈ extra, ask r = some v ∧ Supported routes live r := by
+  constructor
+  · intro h r hr
+    exact h.2 r (List.mem_append.mpr (Or.inr hr))
+  · intro add
+    refine ⟨?_, ?_⟩
+    · intro empty
+      exact old.1 (List.append_eq_nil_iff.mp empty).1
+    · intro r hr
+      exact (List.mem_append.mp hr).elim (old.2 r) (add r)
+
+theorem support_mono {routes : R → List (List W)} {small large : W → Prop}
+    (incl : ∀ w, small w → large w) {r : R}
+    (ok : Supported routes small r) : Supported routes large r := by
+  obtain ⟨p,hp,ne,allLive⟩ := ok
+  exact ⟨p,hp,ne,fun w hw => incl w (allLive w hw)⟩
+
+theorem withdrawal_cannot_create_common {rs : List R} {ask : R → Option V}
+    {routes : R → List (List W)} {before after : W → Prop} {v : V}
+    (withdraw : ∀ w, after w → before w)
+    (remains : CommonAnswer rs ask routes after v) :
+    CommonAnswer rs ask routes before v := by
+  refine ⟨remains.1, ?_⟩
+  intro r hr
+  exact ⟨(remains.2 r hr).1, support_mono withdraw (remains.2 r hr).2⟩
+
+theorem preserve_common_iff {rs : List R} {ask : R → Option V}
+    {routes : R → List (List W)} {before : W → Prop} (after : W → Prop) {v : V}
+    (old : CommonAnswer rs ask routes before v) :
+    CommonAnswer rs ask routes after v ↔ ∀ r ∈ rs, Supported routes after r := by
+  constructor
+  · exact fun h r hr => (h.2 r hr).2
+  · exact fun h => ⟨old.1, fun r hr => ⟨(old.2 r hr).1,h r hr⟩⟩
+
+theorem unknown_prevents_common {rs : List R} {ask : R → Option V}
+    (routes : R → List (List W)) (live : W → Prop) (v : V)
+    {r : R} (mem : r ∈ rs) (missing : ask r = none) :
+    ¬ CommonAnswer rs ask routes live v := by
+  intro ok
+  have bad := (ok.2 r mem).1
+  rw [missing] at bad
+  cases bad
+
+theorem disagreement_prevents_common {rs : List R} {ask : R → Option V}
+    (routes : R → List (List W)) (live : W → Prop) (v : V)
+    {a b : R} (ha : a ∈ rs) (hb : b ∈ rs) (different : ask a ≠ ask b) :
+    ¬ CommonAnswer rs ask routes live v := by
+  intro ok
+  exact different ((ok.2 a ha).1.trans (ok.2 b hb).1.symm)
+
+end Shared
+
+#print axioms common_unique
+#print axioms extend_common_iff
+#print axioms withdrawal_cannot_create_common
+#print axioms preserve_common_iff
+#print axioms unknown_prevents_common
+#print axioms disagreement_prevents_common
+
 #print axioms repair_iff
 #print axioms minimal_profile
 #print axioms coverage_iff
