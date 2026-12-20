@@ -302,7 +302,10 @@ def _needs(g):
 def compose(p):
     text = p["text"]
     source = sha256(text.encode()).hexdigest()
-    g = Graph(p)
+    from .takmil import project_document
+
+    lexical = {x[7:] for x in p.get("withdraw", []) if x.startswith("takmil/")}
+    g = Graph(dict(p, withdraw=[x for x in p.get("withdraw", []) if not x.startswith("takmil/")]))
     byte = [0]
     for ch in text:
         byte.append(byte[-1] + len(ch.encode()))
@@ -342,6 +345,8 @@ def compose(p):
         adopted=False,
     )
     graph = g.close()
+    coverage = review(text)
+    lexical_report = project_document(coverage["terms"], lexical)
     return dict(
         schema="nabt.document-composition.v1",
         law=LAW,
@@ -355,9 +360,10 @@ def compose(p):
         profiles=profiles,
         supported_spans=_segments(clauses, links),
         pending=_needs(g),
-        coverage=review(text),
+        coverage=coverage,
+        takmil=lexical_report,
         graph=graph,
-        withdraw=sorted(g.withdrawn),
+        withdraw=sorted(p.get("withdraw", [])),
         witnesses=p.get("witnesses", []),
         compound=compound,
         scope="ORDERED_READING_WITH_EXPLICIT_ASSUMPTIONS",

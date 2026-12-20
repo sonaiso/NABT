@@ -24,6 +24,9 @@ def validate(payload):
         source(payload['input'])
     elif op == 'think':
         routes.validate('text.read', payload['input'])
+    elif op == routes.TAKMIL_OPERATION:
+        from .document116.takmil import validate as validate_takmil
+        validate_takmil(payload["input"])
     elif op == routes.DOCUMENT_OPERATION:
         from .document116 import validate as validate_document
         validate_document(payload['input'])
@@ -214,6 +217,8 @@ def _lesson_sources(lesson, owner):
         task = lesson.get('task', {})
         add(task.get('text'), '/task/text')
         add(task.get('query'), '/task/query', 'QUESTION')
+        if lesson.get('unit') == 'indication' and 'takmil' in task:
+            add(task['takmil']['text'], '/task/takmil/text')
         if lesson.get('unit') == 'measurement':
             add(task.get('source_ar'), '/task/source_ar')
     elif schema == context_transfer.SCHEMA:
@@ -342,6 +347,8 @@ def execute(route, payload, *, inside_worker=False):
     if route == 'ntp':
         p = validate(payload)
         operation, inputs = p['operation'], p['input']
+    elif route == routes.TAKMIL_OPERATION:
+        raise ValueError("Takmil requires the NTP envelope")
     elif route == routes.DOCUMENT_OPERATION:
         raise ValueError('Document composition requires the NTP envelope')
     else:
@@ -366,6 +373,14 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.TAKMIL_OPERATION:
+        # Score the actual folded carrier, never a Unicode diagnostic or a
+        # withdrawn proposal. Scoring has no vote on the lexical decision.
+        from nabt.codec import pack_cells
+        carrier = owner['carrier']
+        if carrier and carrier['status'] == 'LICENSED':
+            packed = pack_cells(carrier['cells']).hex()
+            result['takmil_observation'] = _recursive_observation({'packed_hex': packed})
     if operation == routes.DOCUMENT_OPERATION:
         # Same installed cards as relations.search. A source-relative
         # composition supplies neither a bridge ledger nor an event witness.
