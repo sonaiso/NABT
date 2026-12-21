@@ -142,3 +142,10 @@ check: learning-completion-check
 
 include integrations/takmil/check.mk
 check: check-takmil
+
+.PHONY: masdar-matrix
+masdar-matrix:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_masdar_matrix tests.test_masdar_frames -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/masdar_check.py --lean "$(LEAN)"
+
+check relational-bridge: masdar-matrix

@@ -105,3 +105,14 @@ input for external evaluation is credited to the CoNLL 2017 PUD and UD
 contributors, CC BY-SA 3.0. The transfer report gives evaluation counts
 and scores. Neither treebank text is bundled here. These materials are
 separate from the MIT license of NABT code.
+
+## Arabic verbal noun experiments
+
+The two offline probes under `integrations/fiber116/train_masdar*.py`
+use the existing [Lane subset](evidence/verb_morphology_v1/lane/LICENSE.md)
+from the Perseus Digital Library, Tufts University, with Alpheios
+corrections. Arabic spellings are grouped and converted to shape labels.
+Lane-derived data and experimental outputs are attributed under
+[CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
+No ALLaM checkpoint is included. Lexicographic references and paraphrased
+usage notes are listed per case in `masdar_inventory.json`.

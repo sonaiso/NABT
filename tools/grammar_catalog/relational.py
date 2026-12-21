@@ -143,7 +143,7 @@ def validate(request):
     allowed = {"text", "source_id", "query", "limit", "lexical_text", "context", "temporal",
                "inference", "bridge", "neural_continuity", "root_sense", "question",
                "question_chain", "genus_chains", "valency_context", "report_model", "named_matrix",
-               "licensed_speech", "morphology_matrix"}
+               "licensed_speech", "morphology_matrix", "masdar_matrix"}
     if type(request) is not dict or "text" not in request or set(request) - allowed:
         raise ValueError("Expected source text and existing owner inputs only")
     _encoded(request, 2*1048576)
@@ -152,6 +152,10 @@ def validate(request):
     if not _text(request.get("source_id", "input"), "source_id", maximum=128).strip():
         raise ValueError("Nonempty source identity required")
     _limit(request.get("limit", 5))
+    if "masdar_matrix" in request:
+        from .masdar_matrix import validate as validate_masdar
+        SourceBlob(request.get("source_id", "input"), request["text"].encode())
+        validate_masdar(request["masdar_matrix"])
     if "morphology_matrix" in request:
         from .morphology_matrix import validate as validate_morphology_matrix
         validate_morphology_matrix(request["morphology_matrix"])
@@ -233,6 +237,9 @@ def analyze(request):
         "retrieval_prunes_owner_candidates":False, "world_truth_established":False,
         "empirical_causality_established":False, "new_lean_proof":False}
     from . import derived_event_roles
+    if "masdar_matrix" in p:
+        from .masdar_matrix import analyze as masdar_analysis
+        result["masdar_matrix"] = masdar_analysis(text, source_id, p["masdar_matrix"])
     if "morphology_matrix" in p:
         from .morphology_matrix import analyze as matrix_analysis
         result["morphology_matrix"] = matrix_analysis(text, source_id, p["morphology_matrix"])
