@@ -4,8 +4,11 @@ from copy import deepcopy
 from .relational import FAMILIES as RELATIONAL_FAMILIES
 
 
-# This operation has never had a legacy route. Only the NTP envelope can
-# request it. Its family references navigate the same proof and test map.
+# These operations have no legacy routes. Only the NTP envelope can
+# request them. Their family references navigate the existing test map.
+FIBER_OPERATION = "fiber116"
+FIBER_FAMILIES = ("identity", "progressive-units", "discourse", "arabic-governors",
+                  "lexical-denotation", "mantuq-mafhum", "evidence-lifecycle")
 TAKMIL_OPERATION = "takmil.evaluate"
 TAKMIL_FAMILIES = ("identity", "progressive-units", "lexical-denotation", "linguistic-truth")
 DOCUMENT_OPERATION = "document.compose"
@@ -157,6 +160,9 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == FIBER_OPERATION:
+        from tools.grammar_catalog.fiber116 import evaluate
+        return evaluate(payload["text"], list(payload.get("withdraw", [])))
     if route == TAKMIL_OPERATION:
         from .document116.takmil import evaluate
         return evaluate(payload)

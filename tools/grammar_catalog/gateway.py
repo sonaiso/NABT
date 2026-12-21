@@ -76,7 +76,7 @@ def snapshot():
                 raise ValueError("I/O contract reference escapes repository")
             value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     # Bind the independent replays. Presence is not verification.
-    for name in ("document_concept", "takmil"):
+    for name in ("document_concept", "takmil", "fiber116"):
         package = ROOT / "integrations" / name
         if package.is_symlink() or not package.resolve().is_relative_to(ROOT):
             raise ValueError("Checker escapes repository")
@@ -175,6 +175,7 @@ def catalog():
             "ntp_only_operations": [
                 {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
                 {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
+                {"id": gateway_routes.FIBER_OPERATION, "proof_families": list(gateway_routes.FIBER_FAMILIES)},
                 {"id": gateway_routes.TAKMIL_OPERATION, "proof_families": list(gateway_routes.TAKMIL_FAMILIES)},
                 {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}

@@ -42,6 +42,32 @@ PYTHONPATH=src:. python3 -m tools.ntp verify --request "$request" --receipt "$re
 make -f integrations/document_concept/check.mk check-document-concept
 ```
 
+## ترخيص الحكم وسحب الشواهد
+
+تقبل [عملية `fiber116`](FIBER116_AR.md) عبر `ntp` النص في `input.text`
+وقائمة اختيارية بمعرّفات الشواهد المسحوبة في `input.withdraw`. يصرّح
+[مثال الإكرام](../examples/io_gateway/fiber116.json) بانفراد صاحب كل صفة
+وتمايز الأسماء ضمن المسألة. بهذا القيد يمكن استبعاد خالد من الغائبين.
+
+```sh
+request=examples/io_gateway/fiber116.json
+receipt=$(mktemp)
+PYTHONPATH=src:. python3 -m tools.ntp run --request "$request" --output "$receipt"
+PYTHONPATH=src:. python3 -m tools.ntp verify --request "$request" --receipt "$receipt"
+```
+
+بعد نجاح التحقق من الإيصال مقابل الطلب الأصلي، اقرأ
+`execution.owner_result.owner_result.status`. في المثال يُرخّص الحكم
+داخل فروض النص فقط. أضف `"withdraw": ["singleton"]` إلى `input` في
+نسخة مستقلة ثم أعد التشغيل والتحقق. يُرجأ الحكم إلى `DEFER` عند سحب
+شاهد الانفراد، ولا يصلح الإيصال السابق للطلب المعدل.
+
+يعرض الحقل `execution.owner_result.lexical_projection` نتائج تكملة
+للألفاظ العربية المفردة في مواضعها الأصلية. إذا تكررت «عَيْنٌ» فلكل وقوع
+حدوده وبدائل معانيه. يبقى «عين» بلا تشكيل مفتاح بحث. لا يختار هذا الإسقاط
+معنى في السياق، ولا يثبت تطبيقًا على فرد أو حكمًا للجملة. يتوقف الإسقاط
+عند سحب أي شاهد أو تجاوز 128 لفظًا أو 192 محرفًا في لفظ واحد.
+
 ## النقص الذي تعالجه الإضافة
 
 shared_encoder يملك مدخل A116، لكن رؤوس الإفادة المجمدة لا تعيد الخطأ

@@ -1,4 +1,19 @@
 .PHONY: io-gateway io-gateway-build io-gateway-native
+.PHONY: fiber116-check fiber116-proof
+LEAN ?= $(if $(findstring /,$(LAKE)),$(dir $(LAKE))lean,lean)
+fiber116-check:
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_gateway -v
+
+fiber116-proof:
+	$(PYTHON) -B integrations/fiber116/instantiate.py "$(LEAN)"
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Closure.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Minimum.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/AllRequired.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true --run ../integrations/fiber116/Roles.lean | $(PYTHON) -B ../integrations/fiber116/compare.py
+
+io-gateway io-gateway-native ntp-check: fiber116-check
+check: fiber116-proof
+
 .PHONY: relational-bridge
 relational-bridge:
 	LAKE="$(LAKE)" sh integrations/usul_ledger/check.sh
