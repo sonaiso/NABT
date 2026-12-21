@@ -143,7 +143,7 @@ def validate(request):
     allowed = {"text", "source_id", "query", "limit", "lexical_text", "context", "temporal",
                "inference", "bridge", "neural_continuity", "root_sense", "question",
                "question_chain", "genus_chains", "valency_context", "report_model", "named_matrix",
-               "licensed_speech", "morphology_matrix", "masdar_matrix"}
+               "licensed_speech", "morphology_matrix", "masdar_matrix", "causal_audit"}
     if type(request) is not dict or "text" not in request or set(request) - allowed:
         raise ValueError("Expected source text and existing owner inputs only")
     _encoded(request, 2*1048576)
@@ -152,6 +152,12 @@ def validate(request):
     if not _text(request.get("source_id", "input"), "source_id", maximum=128).strip():
         raise ValueError("Nonempty source identity required")
     _limit(request.get("limit", 5))
+    if "causal_audit" in request:
+        from .causal_audit import validate as validate_causal
+        SourceBlob(request.get("source_id", "input"), request["text"].encode())
+        if "masdar_matrix" in request:
+            raise ValueError("Use the audit's built-in matrix to keep one withdrawal ledger")
+        validate_causal(request["text"], request["causal_audit"])
     if "masdar_matrix" in request:
         from .masdar_matrix import validate as validate_masdar
         SourceBlob(request.get("source_id", "input"), request["text"].encode())
@@ -237,6 +243,9 @@ def analyze(request):
         "retrieval_prunes_owner_candidates":False, "world_truth_established":False,
         "empirical_causality_established":False, "new_lean_proof":False}
     from . import derived_event_roles
+    if "causal_audit" in p:
+        from .causal_audit import analyze as audit
+        result["causal_audit"] = audit(text, source_id, p["causal_audit"])
     if "masdar_matrix" in p:
         from .masdar_matrix import analyze as masdar_analysis
         result["masdar_matrix"] = masdar_analysis(text, source_id, p["masdar_matrix"])

@@ -149,3 +149,10 @@ masdar-matrix:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/masdar_check.py --lean "$(LEAN)"
 
 check relational-bridge: masdar-matrix
+
+.PHONY: causal-audit
+causal-audit:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_causal_audit tests.test_causal_models tests.test_morph_limits -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_causal.py --lean "$(LEAN)"
+
+check relational-bridge: causal-audit
