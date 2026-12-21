@@ -1,5 +1,5 @@
 """A controlled chain on one strike. D is a step index, not an evidence type."""
-from . import masdar_matrix
+from . import causal_revision, masdar_matrix
 from .causal_cases import norm, premise, rule
 from .causal_policy import evaluate
 from .operations import exact_terms
@@ -66,10 +66,28 @@ def inventory(profile):
     return facts
 
 
+def graph():
+    return [
+        rule('D0', 1, 'concept'),
+        rule('D1', 1, 'D0', 'T01.1', 'form'),
+        rule('D2', 2, 'D1', 'syntax', 'impact'),
+        rule('D3', 2, 'D2', 'report'),
+        rule('D4', 3, 'D3', 'direction'),
+        rule('D5', 3, 'D4', 'scope', 'duty'),
+        rule('D6', 5, 'D5', 'identity', 'path', 'new_damage', 'choice',
+             blockers=('direct_glass', 'exception')),
+        rule('D7', 6, 'D6', 'referral', law='training_rule'),
+        rule('property', 3, 'shape', 'member'),
+        rule('can_roll', 3, 'property', 'mobility', 'surface', blockers=('fixed',))
+    ]
+
+
 def validate(text, req):
-    if (text != SOURCE or type(req) is not dict or set(req) - {'transition', 'withdraw'}
+    if (text != SOURCE or type(req) is not dict or set(req) - {'transition', 'withdraw', 'revision'}
             or type(req.get('transition')) is not str or req['transition'] not in PROFILES):
         raise ValueError('Expected a fixed strike example with local withdrawals only')
+    if 'revision' in req:
+        causal_revision.validate_goal(req['revision'], graph())
     cuts = req.get('withdraw', [])
     known = {w.name for w in inventory(req['transition'])}
     if (type(cuts) is not list or len(cuts) > len(known)
@@ -91,26 +109,16 @@ def run(text, source_id, req):
     regular = bool(entry['matches_default'] and entry['frame_hypothesis'] and 'impact' not in cuts)
     forms = source_class(heard, regular)
     facts = inventory(profile)
-    graph = [
-        rule('D0', 1, 'concept'),
-        rule('D1', 1, 'D0', 'T01.1', 'form'),
-        rule('D2', 2, 'D1', 'syntax', 'impact'),
-        rule('D3', 2, 'D2', 'report'),
-        rule('D4', 3, 'D3', 'direction'),
-        rule('D5', 3, 'D4', 'scope', 'duty'),
-        rule('D6', 5, 'D5', 'identity', 'path', 'new_damage', 'choice',
-             blockers=('direct_glass', 'exception')),
-        rule('D7', 6, 'D6', 'referral', law='training_rule'),
-        rule('property', 3, 'shape', 'member'),
-        rule('can_roll', 3, 'property', 'mobility', 'surface', blockers=('fixed',))
-    ]
-    result = evaluate(facts, graph, cuts)
+    chain = graph()
+    result = evaluate(facts, chain, cuts)
+    if 'revision' in req:
+        result['revision'] = causal_revision.diagnose(facts, chain, cuts, req['revision'])
     goals = result['goals']
     passed = lambda key: goals[key]['status'] == 'PASS'
     trace = []
     for i, (key, label, gate) in enumerate(STEPS):
         if i and (not adjacent(i-1, i, 7)
-                  or any('D'+str(i-1) not in p.requires for p in graph[i].paths)):
+                  or any('D'+str(i-1) not in p.requires for p in chain[i].paths)):
             raise ValueError('Nonadjacent route')
         trace.append(dict(step=key, description=label, via=gate, status=goals[key]['status']))
     highest = next((t['step'] for t in reversed(trace) if passed(t['step'])), None)

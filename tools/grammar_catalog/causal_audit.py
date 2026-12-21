@@ -3,7 +3,7 @@ from dataclasses import asdict
 from hashlib import sha256
 
 from nabt.alphabet import ALPHABET_ID
-from . import causal_cases as cases, causal_models, genus_chains, masdar_matrix
+from . import causal_cases as cases, causal_models, causal_revision, genus_chains, masdar_matrix
 from .causal_policy import evaluate
 from .fiber116_open import encode
 from .operations import exact_terms
@@ -15,7 +15,7 @@ def validate(text, opt):
     if type(opt) is dict and 'transition' in opt:
         from .transition_gates import validate as validate_chain
         return validate_chain(text, opt)
-    if (type(opt) is not dict or set(opt) - {'dossier', 'withdraw', 'simulation'}
+    if (type(opt) is not dict or set(opt) - {'dossier', 'withdraw', 'simulation', 'revision'}
             or len(text.encode()) > 8192):
         raise ValueError('Expected bounded source and fixed audit options')
     if 'dossier' in opt:
@@ -31,9 +31,11 @@ def validate(text, opt):
             or any(type(x) is not str or not x or len(x) > 64 for x in cuts)
             or len(set(cuts)) != len(cuts)):
         raise ValueError('Expected local witness names')
-    if cuts:
-        base, _, _, _ = _linguistic(text, 'input', ())
-        extra, _ = cases.dossier(opt.get('dossier'))
+    if cuts or 'revision' in opt:
+        base, roots, _, _ = _linguistic(text, 'input', ())
+        extra, checks = cases.dossier(opt.get('dossier'))
+        if 'revision' in opt:
+            causal_revision.validate_goal(opt['revision'], roots + checks)
         if not set(cuts) <= {w.name for w in base + extra}:
             raise ValueError('Unknown witness for this text and dossier')
 
@@ -126,6 +128,8 @@ def analyze(text, source_id, opt):
     extra, checks = cases.dossier(name)
     inventory = base + extra
     result = evaluate(inventory, goals + checks, cuts)
+    if 'revision' in opt:
+        result['revision'] = causal_revision.diagnose(inventory, goals + checks, cuts, opt['revision'])
     for frame in frames:
         frame['status'] = result['goals'][frame['depends_on']]['status']
     # Within the two installed readings only. Losing an alternative does

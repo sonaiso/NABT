@@ -90,7 +90,8 @@ def evaluate(witnesses, goals, cuts=()):
         item['status'] = evidence_status(bool(item['positive']), bool(item['negative']))
     for goal in goals:
         if (goal.name in atoms or goal.name in results or not goal.paths
-                or goal.name.startswith('norm.') or goal.grade not in range(1, 7)):
+                or goal.name.startswith('norm.') or type(goal.grade) is not int
+                or goal.grade not in range(1, 7)):
             raise ValueError('Invalid or duplicate goal')
         paths = []
         for path in goal.paths:

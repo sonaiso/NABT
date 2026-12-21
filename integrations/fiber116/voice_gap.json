@@ -1,0 +1,637 @@
+{
+  "authority": "NONE",
+  "checkpoint": "e9b4b970115d66184125a212606c20220eaadb8ab278f92bb868b47d744ccbdf",
+  "independent_bootstrap_draws": 5000,
+  "labels": [
+    "other",
+    "obj",
+    "active_nsubj",
+    "nsubj:pass"
+  ],
+  "margin": 1.5,
+  "numpy": "2.3.5",
+  "padt": {
+    "aligned_same_form_and_gold_role_in_train": {
+      "active_nsubj": {
+        "hits": 876,
+        "recall": 0.823308,
+        "support": 1064
+      },
+      "nsubj:pass": {
+        "hits": 25,
+        "recall": 0.641026,
+        "support": 39
+      },
+      "obj": {
+        "hits": 304,
+        "recall": 0.638655,
+        "support": 476
+      }
+    },
+    "documents": 69,
+    "groups": {
+      "aligned": {
+        "f1": {
+          "active_nsubj": 0.756462,
+          "nsubj:pass": 0.368421,
+          "obj": 0.605296,
+          "positive_macro_f1": 0.576726
+        },
+        "matched_confusion": [
+          [
+            21205,
+            180,
+            224,
+            26
+          ],
+          [
+            326,
+            480,
+            51,
+            10
+          ],
+          [
+            297,
+            46,
+            1039,
+            27
+          ],
+          [
+            20,
+            13,
+            24,
+            35
+          ]
+        ],
+        "tokens": 24003
+      },
+      "seen": {
+        "f1": {
+          "active_nsubj": 0.779074,
+          "nsubj:pass": 0.372093,
+          "obj": 0.61602,
+          "positive_macro_f1": 0.589062
+        },
+        "matched_confusion": [
+          [
+            18899,
+            136,
+            190,
+            25
+          ],
+          [
+            228,
+            373,
+            46,
+            9
+          ],
+          [
+            229,
+            36,
+            968,
+            25
+          ],
+          [
+            16,
+            10,
+            23,
+            32
+          ]
+        ],
+        "tokens": 21245
+      },
+      "single_window": {
+        "f1": {
+          "active_nsubj": 0.757829,
+          "nsubj:pass": 0.379747,
+          "obj": 0.588235,
+          "positive_macro_f1": 0.57527
+        },
+        "matched_confusion": [
+          [
+            9203,
+            79,
+            82,
+            12
+          ],
+          [
+            115,
+            170,
+            22,
+            4
+          ],
+          [
+            91,
+            16,
+            363,
+            14
+          ],
+          [
+            10,
+            2,
+            7,
+            15
+          ]
+        ],
+        "tokens": 10205
+      },
+      "single_window_seen": {
+        "f1": {
+          "active_nsubj": 0.775648,
+          "nsubj:pass": 0.378378,
+          "obj": 0.605941,
+          "positive_macro_f1": 0.586656
+        },
+        "matched_confusion": [
+          [
+            8585,
+            65,
+            72,
+            12
+          ],
+          [
+            92,
+            153,
+            20,
+            4
+          ],
+          [
+            71,
+            16,
+            344,
+            14
+          ],
+          [
+            8,
+            2,
+            6,
+            14
+          ]
+        ],
+        "tokens": 9478
+      },
+      "unseen": {
+        "f1": {
+          "active_nsubj": 0.541985,
+          "nsubj:pass": 0.333333,
+          "obj": 0.570667,
+          "positive_macro_f1": 0.481995
+        },
+        "matched_confusion": [
+          [
+            2306,
+            44,
+            34,
+            1
+          ],
+          [
+            98,
+            107,
+            5,
+            1
+          ],
+          [
+            68,
+            10,
+            71,
+            2
+          ],
+          [
+            4,
+            3,
+            1,
+            3
+          ]
+        ],
+        "tokens": 2758
+      }
+    },
+    "sentences": 664
+  },
+  "padt_minus_pud": {
+    "ci95": {
+      "document": {
+        "aligned": {
+          "active_nsubj": [
+            0.112385,
+            0.202517
+          ],
+          "nsubj:pass": [
+            -0.050808,
+            0.252515
+          ],
+          "obj": [
+            0.205117,
+            0.310093
+          ],
+          "positive_macro_f1": [
+            0.113432,
+            0.231804
+          ]
+        },
+        "seen": {
+          "active_nsubj": [
+            0.104365,
+            0.193386
+          ],
+          "nsubj:pass": [
+            -0.026603,
+            0.272104
+          ],
+          "obj": [
+            0.215537,
+            0.334566
+          ],
+          "positive_macro_f1": [
+            0.123256,
+            0.240968
+          ]
+        },
+        "single_window": {
+          "active_nsubj": [
+            0.050839,
+            0.167152
+          ],
+          "nsubj:pass": [
+            -0.05684,
+            0.288164
+          ],
+          "obj": [
+            0.13572,
+            0.285241
+          ],
+          "positive_macro_f1": [
+            0.076174,
+            0.214177
+          ]
+        },
+        "single_window_seen": {
+          "active_nsubj": [
+            0.032606,
+            0.146533
+          ],
+          "nsubj:pass": [
+            -0.055173,
+            0.311322
+          ],
+          "obj": [
+            0.135003,
+            0.292629
+          ],
+          "positive_macro_f1": [
+            0.073083,
+            0.214891
+          ]
+        },
+        "unseen": {
+          "active_nsubj": [
+            -0.078819,
+            0.132536
+          ],
+          "nsubj:pass": [
+            -0.380952,
+            0.357071
+          ],
+          "obj": [
+            0.118585,
+            0.30435
+          ],
+          "positive_macro_f1": [
+            -0.06167,
+            0.22117
+          ]
+        }
+      },
+      "sentence": {
+        "aligned": {
+          "active_nsubj": [
+            0.122149,
+            0.194451
+          ],
+          "nsubj:pass": [
+            -0.017772,
+            0.233594
+          ],
+          "obj": [
+            0.208947,
+            0.307435
+          ],
+          "positive_macro_f1": [
+            0.126057,
+            0.223346
+          ]
+        },
+        "seen": {
+          "active_nsubj": [
+            0.110302,
+            0.188442
+          ],
+          "nsubj:pass": [
+            -0.010106,
+            0.26818
+          ],
+          "obj": [
+            0.218439,
+            0.330089
+          ],
+          "positive_macro_f1": [
+            0.131821,
+            0.23635
+          ]
+        },
+        "single_window": {
+          "active_nsubj": [
+            0.060836,
+            0.157633
+          ],
+          "nsubj:pass": [
+            -0.056332,
+            0.287398
+          ],
+          "obj": [
+            0.134617,
+            0.279254
+          ],
+          "positive_macro_f1": [
+            0.077677,
+            0.211889
+          ]
+        },
+        "single_window_seen": {
+          "active_nsubj": [
+            0.039256,
+            0.142277
+          ],
+          "nsubj:pass": [
+            -0.054439,
+            0.310937
+          ],
+          "obj": [
+            0.131054,
+            0.288872
+          ],
+          "positive_macro_f1": [
+            0.072991,
+            0.216022
+          ]
+        },
+        "unseen": {
+          "active_nsubj": [
+            -0.064518,
+            0.117564
+          ],
+          "nsubj:pass": [
+            -0.315813,
+            0.337838
+          ],
+          "obj": [
+            0.115401,
+            0.302696
+          ],
+          "positive_macro_f1": [
+            -0.038099,
+            0.208011
+          ]
+        }
+      }
+    },
+    "point": {
+      "aligned": {
+        "active_nsubj": 0.158082,
+        "nsubj:pass": 0.105921,
+        "obj": 0.257201,
+        "positive_macro_f1": 0.173734
+      },
+      "seen": {
+        "active_nsubj": 0.148674,
+        "nsubj:pass": 0.126479,
+        "obj": 0.273915,
+        "positive_macro_f1": 0.183022
+      },
+      "single_window": {
+        "active_nsubj": 0.108923,
+        "nsubj:pass": 0.118065,
+        "obj": 0.207473,
+        "positive_macro_f1": 0.14482
+      },
+      "single_window_seen": {
+        "active_nsubj": 0.089784,
+        "nsubj:pass": 0.128378,
+        "obj": 0.210337,
+        "positive_macro_f1": 0.142833
+      },
+      "unseen": {
+        "active_nsubj": 0.027341,
+        "nsubj:pass": 0.028985,
+        "obj": 0.208298,
+        "positive_macro_f1": 0.088208
+      }
+    }
+  },
+  "padt_sha256": {
+    "dev": "24098b7696c3934d42ea0344a11f92f50139083faa9d55437193c10fa1243cb0",
+    "test": "d038b211a99d7a7ec54f4b13d55f54fc466ccabe9f6a09264288daefae7d6402",
+    "train": "753c5a8f4fb43c7f990f790c53cfe07181a72bda1e0a81febff64384391805fb"
+  },
+  "pud": {
+    "aligned_same_form_and_gold_role_in_train": {
+      "active_nsubj": {
+        "hits": 301,
+        "recall": 0.687215,
+        "support": 438
+      },
+      "nsubj:pass": {
+        "hits": 7,
+        "recall": 0.333333,
+        "support": 21
+      },
+      "obj": {
+        "hits": 95,
+        "recall": 0.420354,
+        "support": 226
+      }
+    },
+    "documents": 397,
+    "groups": {
+      "aligned": {
+        "f1": {
+          "active_nsubj": 0.59838,
+          "nsubj:pass": 0.2625,
+          "obj": 0.348095,
+          "positive_macro_f1": 0.402992
+        },
+        "matched_confusion": [
+          [
+            13755,
+            167,
+            180,
+            10
+          ],
+          [
+            333,
+            169,
+            65,
+            3
+          ],
+          [
+            354,
+            48,
+            517,
+            9
+          ],
+          [
+            41,
+            17,
+            38,
+            21
+          ]
+        ],
+        "tokens": 15727
+      },
+      "seen": {
+        "f1": {
+          "active_nsubj": 0.6304,
+          "nsubj:pass": 0.245614,
+          "obj": 0.342105,
+          "positive_macro_f1": 0.40604
+        },
+        "matched_confusion": [
+          [
+            11303,
+            114,
+            130,
+            9
+          ],
+          [
+            228,
+            117,
+            57,
+            3
+          ],
+          [
+            200,
+            35,
+            394,
+            7
+          ],
+          [
+            21,
+            13,
+            33,
+            14
+          ]
+        ],
+        "tokens": 12678
+      },
+      "single_window": {
+        "f1": {
+          "active_nsubj": 0.648906,
+          "nsubj:pass": 0.261682,
+          "obj": 0.380762,
+          "positive_macro_f1": 0.43045
+        },
+        "matched_confusion": [
+          [
+            8176,
+            72,
+            97,
+            7
+          ],
+          [
+            179,
+            95,
+            17,
+            2
+          ],
+          [
+            196,
+            28,
+            341,
+            7
+          ],
+          [
+            28,
+            11,
+            24,
+            14
+          ]
+        ],
+        "tokens": 9294
+      },
+      "single_window_seen": {
+        "f1": {
+          "active_nsubj": 0.685864,
+          "nsubj:pass": 0.25,
+          "obj": 0.395604,
+          "positive_macro_f1": 0.443823
+        },
+        "matched_confusion": [
+          [
+            6809,
+            54,
+            66,
+            6
+          ],
+          [
+            121,
+            72,
+            14,
+            2
+          ],
+          [
+            112,
+            20,
+            262,
+            6
+          ],
+          [
+            15,
+            9,
+            22,
+            10
+          ]
+        ],
+        "tokens": 7600
+      },
+      "unseen": {
+        "f1": {
+          "active_nsubj": 0.514644,
+          "nsubj:pass": 0.304348,
+          "obj": 0.362369,
+          "positive_macro_f1": 0.393787
+        },
+        "matched_confusion": [
+          [
+            2452,
+            53,
+            50,
+            1
+          ],
+          [
+            105,
+            52,
+            8,
+            0
+          ],
+          [
+            154,
+            13,
+            123,
+            2
+          ],
+          [
+            20,
+            4,
+            5,
+            7
+          ]
+        ],
+        "tokens": 3049
+      }
+    },
+    "sentences": 1000
+  },
+  "pud_sha256": "befc6dd18b5b8803644ae8208e2e5f52c0957a36437627c05110914ec42281a3",
+  "schema": "nabt.fiber116.voice-gap.v1",
+  "seed": 116
+}

@@ -153,7 +153,8 @@ check relational-bridge: masdar-matrix
 .PHONY: causal-audit
 causal-audit:
 	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/TransitionGates.lean
-	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_causal_audit tests.test_transition_gates tests.test_causal_models tests.test_morph_limits -v
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Revision.lean
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_causal_audit tests.test_causal_revision tests.test_transition_gates tests.test_causal_models tests.test_morph_limits -v
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_causal.py --lean "$(LEAN)"
 
 check relational-bridge: causal-audit
