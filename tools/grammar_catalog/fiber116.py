@@ -1,7 +1,7 @@
 """Fiber116 owner. Only a verified NTP receipt may leave the gateway.
 
-Rules are conditional interpretations of authored frames. The neural column
-is an observation of the exact canonical prompt, never an evidence key.
+Rules are conditional interpretations of authored frames. A learned bit
+comparison on source occurrences supplies proposals, never evidence keys.
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -16,8 +16,40 @@ from .fiber116_styles import analyze
 
 LAW = 'nabt.fiber116.v1'
 DATA = Path(__file__).with_name('data') / 'fiber116_v1.json'
-PIN = 'ffc9f80736bba51c93ee7fe48f6b549736e8cdd22e66219561c220a9c609c40d'
+PIN = 'e93c97f6c5aef5484d904db84b18840283590dd136d2896fb6f2a4c824ee8086'
 SCOPE = 'لِكُلِّ صِفَةٍ شَخْصٌ وَاحِدٌ وَالْأَسْمَاءُ مُتَمَايِزَةٌ. '
+TREE = 'fiber116.tree.v2'
+_SIGNS = {'and': (False, False, False, True), 'eq': (True, False, False, True),
+          'not': (True, False)}
+
+
+def _signs(row, width):
+    if (type(row) is not list or len(row) != width or
+            any(type(m) is not int or m == 0 for m in row)):
+        raise ValueError('Expected nonzero integer margins')
+    return tuple(m > 0 for m in row)
+
+
+def _cell_bits(index, row):
+    bits = _signs(row, 7)
+    # Checking each image against its own ID also rules out permutations.
+    if sum(bit << (6 - j) for j, bit in enumerate(bits)) != index:
+        raise ValueError('Wrong seven-bit A116 image')
+    return bits
+
+
+def _validate_tree(model):
+    if (type(model) is not dict or set(model) != {'profile', 'weights_sha256', 'cells', 'gates'}
+            or model['profile'] != TREE or type(model['weights_sha256']) is not str
+            or not re.fullmatch('[a-f0-9]{64}', model['weights_sha256'])
+            or type(model['cells']) is not list or len(model['cells']) != 116
+            or type(model['gates']) is not dict or model['gates'].keys() != _SIGNS.keys()):
+        raise ValueError('Invalid compiled proposal tree')
+    for i, row in enumerate(model['cells']):
+        _cell_bits(i, row)
+    for name, expected in _SIGNS.items():
+        if _signs(model['gates'][name], len(expected)) != expected:
+            raise ValueError('Incorrect learned truth table')
 
 
 def _digits(projection):
@@ -62,12 +94,7 @@ def _book(raw):
             raise ValueError('Unlicensed A116 tape')
     model = book['model']
     if model is not None:
-        if (model['profile'] != 'fiber116.roles.v1' or not model['cache']
-                or not re.fullmatch('[a-f0-9]{64}', model['weights_sha256'])
-                or any(not re.fullmatch('[a-f0-9]{64}', k) or len(v) != 3 or
-                       any(type(score) is not int for score in v)
-                       for k, v in model['cache'].items())):
-            raise ValueError('Invalid pinned proposal table')
+        _validate_tree(model)
     return book
 
 
@@ -147,23 +174,77 @@ def _record(text, book):
                       scope_supplied=declared, canonical=canonical)
 
 
-def _observation(binding, book, withdraw):
-    if not binding or not binding['scope_supplied'] or withdraw or not book['model']:
+def _observation(binding, book, withdraw, text):
+    """Run the compiled circuit solely on source slots. No verdict is an input."""
+    if not binding or not binding['scope_supplied'] or withdraw or book['model'] is None:
         return None
     model = book['model']
-    key = sha256(binding['canonical'].encode()).hexdigest()
-    if key not in model['cache']:
-        return None
-    direct, match, block = model['cache'][key]
-    # The two premises are decoded separately. A tie carries no proposed sign.
-    def sign(score):
-        return score > 0 if score else None
-    composed = match > 0 and block < 0 if match and block else None
-    return dict(schema='nabt.fiber116.observation.v1', source='PINNED_FORWARD_REPLAY',
-                canonical_sha256=key, weights_sha256=model['weights_sha256'],
-                score_micro=dict(direct=direct, condition=match, exception=block),
-                proposed=dict(condition=sign(match), exception=sign(block),
-                              composed=composed, direct=sign(direct)),
+    gates = model['gates']
+    margins = []
+
+    def gate(name, left, right=None):
+        index = int(left) if right is None else 2 * int(left) + int(right)
+        score = gates[name][index]
+        if type(score) is not int or not score or (score > 0) != _SIGNS[name][index]:
+            raise ValueError('Inconsistent gate margin')
+        margins.append(abs(score))
+        return score > 0
+
+    slots, tapes = {}, {}
+    for key, index in zip('ABQ', binding['roles'], strict=True):
+        occ = binding['occurrences'][index]
+        cells = occ['cells']
+        if (not cells or text[slice(*occ['span'])] != occ['word'] or
+                cells != book['forms'][occ['word']] or pack_cells(cells).hex() != occ['packed_hex']
+                or str(encode_cells(cells)) != occ['address']):
+            raise ValueError('Inconsistent proposal occurrence')
+        tape = []
+        for cell in cells:
+            row = model['cells'][cell]
+            tape.extend(_cell_bits(cell, row))
+            margins.extend(map(abs, row))
+        tapes[key] = tape
+        slots[key] = dict(occurrence=index, span=list(occ['span']), address=occ['address'],
+                          cell_count=len(cells))
+
+    def compare(key):
+        left, right = tapes[key], tapes['Q']
+        same_length = len(left) == len(right)
+        matched, differing_bits = same_length, []
+        if same_length:
+            for i, (a, b) in enumerate(zip(left, right, strict=True)):
+                equal = gate('eq', a, b)
+                if not equal:
+                    differing_bits.append(i)
+                matched = gate('and', matched, equal)
+        # Independent consistency check only. A spelling collision is not
+        # permission to infer that two distinct names denote the same person.
+        words = binding['occurrences']
+        if matched != (words[slots[key]['occurrence']]['word'] == words[slots['Q']['occurrence']]['word']):
+            raise ValueError('Conflicting spelling and bit comparison')
+        return dict(slots=[key, 'Q'], same_length=same_length,
+                    tested_bits=len(left) if same_length else 0,
+                    differing_bits=differing_bits, matched=matched)
+
+    condition, exception = compare('A'), compare('B')
+    match, block = condition['matched'], exception['matched']
+    clear = gate('not', block)
+    composed = gate('and', match, clear)
+    # Candidate dependencies for these fixed rules, independent of the
+    # owner's exhaustive search for the minimum support of its actual verdict.
+    support = ['context', 'exception', 'identity', 'query', 'rule', 'text']
+    if composed:
+        support += ['condition', 'singleton']
+    tree = dict(slots=slots, condition=condition, exception=exception,
+                blocker=dict(input='exception', active=block),
+                grant=dict(inputs=['condition', 'not_exception'], not_exception=clear, active=composed))
+    return dict(schema='nabt.fiber116.observation.v2', source='COMPILED_BIT_TREE',
+                profile=model['profile'], weights_sha256=model['weights_sha256'],
+                source_sha256=sha256(text.encode()).hexdigest(),
+                canonical_sha256=sha256(binding['canonical'].encode()).hexdigest(),
+                proposed=dict(condition=match, exception=block, composed=composed), tree=tree,
+                min_abs_margin=min(margins),
+                minimum_support=sorted(support) if composed or block else None,
                 authority='NONE', chosen=None)
 
 
@@ -188,5 +269,5 @@ def evaluate(text, withdraw):
     return dict(result, status=compiled['status'], scope=plan['scope'], kind=plan['kind'],
                 readings=plan['readings'], readings_are_candidates=True, binding=binding,
                 facts=plan['facts'], rules=plan['rules'], goal=plan['goal'], proof=compiled,
-                advisory=_observation(binding,book,withdraw))
+                advisory=_observation(binding,book,withdraw,text))
 

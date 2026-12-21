@@ -1,10 +1,11 @@
 """Independent finite oracles for the public owner; raw answers stay internal."""
 from itertools import combinations, product
 from copy import deepcopy
+from hashlib import sha256
 from unittest.mock import patch
 import unittest
 
-from tools.grammar_catalog.fiber116 import SCOPE, evaluate, _digits, _ledger
+from tools.grammar_catalog.fiber116 import SCOPE, evaluate, _digits, _ledger, _validate_tree
 from tools.grammar_catalog.fiber116_algebra import compute
 from nabt.codec import unpack_cells
 
@@ -37,19 +38,85 @@ class TestFiber(unittest.TestCase):
         x = evaluate(record(a,b,a), [])
         self.assertEqual(x['status'], 'LICENSED')
         obs = x['advisory']
+        self.assertEqual(obs['schema'], 'nabt.fiber116.observation.v2')
+        self.assertEqual(obs['profile'], 'fiber116.tree.v2')
         self.assertEqual(obs['authority'], 'NONE')
-        self.assertEqual(obs, evaluate(record(a,b,a,True), [])['advisory'])
-        obs['score_micro']['direct'] = 0
+        self.assertIsNone(obs['chosen'])
+        self.assertNotIn('score_micro', obs)
+        self.assertEqual(obs['source_sha256'], sha256(record(a,b,a).encode()).hexdigest())
+        inverted = evaluate(record(a,b,a,True), [])['advisory']
+        self.assertEqual(obs['proposed'], inverted['proposed'])
+        self.assertEqual(obs['canonical_sha256'], inverted['canonical_sha256'])
+        self.assertNotEqual(obs['source_sha256'], inverted['source_sha256'])
+        self.assertEqual(obs['tree']['slots']['A']['occurrence'], 5)
+        self.assertEqual(inverted['tree']['slots']['A']['occurrence'], 7)
+        obs['tree']['slots']['A']['span'][0] = 0
         self.assertNotEqual(evaluate(record(a,b,a), [])['advisory'], obs)
         self.assertIsNone(evaluate(record(a,b,a), ['identity'])['advisory'])
         self.assertIsNone(evaluate(record(a,b,a)[len(SCOPE):], [])['advisory'])
         book = deepcopy(_ledger())
-        book['model']['cache'][obs['canonical_sha256']] = [-1, -1, 1]
+        book['model'] = None
         with patch('tools.grammar_catalog.fiber116._ledger', return_value=book):
             y = evaluate(record(a,b,a), [])
-            self.assertFalse(y['advisory']['proposed']['composed'])
+            self.assertIsNone(y['advisory'])
             self.assertEqual(y['proof'], x['proof'])
             self.assertEqual(y['status'], 'LICENSED')
+
+    def test_all_compiled_signs_and_rejection_of_corruption(self):
+        model = _ledger()['model']
+        self.assertEqual(len(model['cells']), 116)
+        for i, row in enumerate(model['cells']):
+            self.assertEqual(''.join('1' if n > 0 else '0' for n in row), f'{i:07b}')
+        for key, signs in [('and', '0001'), ('eq', '1001'), ('not', '10')]:
+            self.assertEqual(''.join('1' if n > 0 else '0' for n in model['gates'][key]), signs)
+            for i in range(len(signs)):
+                bad = deepcopy(model)
+                bad['gates'][key][i] *= -1
+                with self.subTest(gate=key, index=i), self.assertRaises(ValueError):
+                    _validate_tree(bad)
+        for i in range(116):
+            bad = deepcopy(model)
+            bad['cells'][i][i % 7] *= -1
+            with self.subTest(cell=i), self.assertRaises(ValueError):
+                _validate_tree(bad)
+        for corrupt in (0, True, -0.5, '1', None):
+            bad = deepcopy(model)
+            bad['cells'][1][-1] = corrupt
+            with self.subTest(margin=corrupt), self.assertRaises(ValueError):
+                _validate_tree(bad)
+        for bad in (dict(model, cache={}), dict(model, profile='fiber116.roles.v1'),
+                    dict(model, weights_sha256='oops'), dict(model, cells=model['cells'][:-1]),
+                    dict(model, gates=dict(model['gates'], extra=[1]))):
+            with self.assertRaises(ValueError):
+                _validate_tree(bad)
+        book = deepcopy(_ledger())
+        book['model']['gates']['eq'][0] = 0
+        with patch('tools.grammar_catalog.fiber116._ledger', return_value=book), self.assertRaises(ValueError):
+            evaluate(record('خَالِدٌ', 'سَالِمٌ', 'خَالِدٌ'), [])
+
+    def test_tree_from_actual_bits_and_length_guard(self):
+        for a, b, q in product(('خَالِدٌ', 'سَالِمٌ', 'زَيْدٌ'), repeat=3):
+            out = evaluate(record(a,b,q), [])
+            obs = out['advisory']
+            tree = obs['tree']
+            self.assertEqual(obs['proposed'], dict(condition=a == q, exception=b == q, composed=a == q != b))
+            self.assertEqual(tree['grant']['active'], a == q != b)
+            self.assertEqual(tree['blocker']['active'], b == q)
+            self.assertEqual(obs['minimum_support'], out['proof']['minimum_for_current_verdict']['example'])
+            self.assertGreater(obs['min_abs_margin'], 0)
+            tapes = {}
+            for name, word in zip('ABQ', (a, b, q)):
+                slot = tree['slots'][name]
+                occ = out['binding']['occurrences'][slot['occurrence']]
+                self.assertEqual((occ['word'], occ['span'], occ['address']), (word, slot['span'], slot['address']))
+                tapes[name] = ''.join(f'{cell:07b}' for cell in occ['cells'])
+            for name, operation in [('A', 'condition'), ('B', 'exception')]:
+                row = tree[operation]
+                same_length = len(tapes[name]) == len(tapes['Q'])
+                self.assertEqual(row['same_length'], same_length)
+                self.assertEqual(row['tested_bits'], len(tapes['Q']) if same_length else 0)
+                mismatch = [i for i, (x, y) in enumerate(zip(tapes[name], tapes['Q'])) if x != y]
+                self.assertEqual(row['differing_bits'], mismatch if same_length else [])
 
     def test_occurrence_cannot_change_pinned_forms(self):
         text = record('خَالِدٌ', 'سَالِمٌ', 'خَالِدٌ')

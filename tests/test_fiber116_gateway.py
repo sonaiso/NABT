@@ -47,7 +47,9 @@ class Fiber116GatewayTests(unittest.TestCase):
         for path in ('tools/grammar_catalog/fiber116.py', 'tools/grammar_catalog/fiber116_algebra.py', 'tools/grammar_catalog/fiber116_styles.py',
                      'tools/grammar_catalog/data/fiber116_v1.json', 'integrations/fiber116/Closure.lean',
                      'integrations/fiber116/Minimum.lean', 'integrations/fiber116/AllRequired.lean',
-                     'integrations/fiber116/Roles.lean', 'integrations/fiber116/compare.py'):
+                     'integrations/fiber116/CellTree.lean', 'integrations/fiber116/instantiate.py',
+                     'integrations/fiber116/rows.json', 'integrations/fiber116/Roles.lean',
+                     'integrations/fiber116/compare.py'):
             self.assertEqual(files[path], sha256((gateway.ROOT / path).read_bytes()).hexdigest())
 
     def test_owner_binds_the_scope_and_premises(self):
