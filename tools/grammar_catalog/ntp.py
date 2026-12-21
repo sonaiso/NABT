@@ -14,8 +14,10 @@ MAX_OBSERVATION_SOURCE_BYTES = 8192
 
 def _validate_fiber(inputs):
     # Callers may withdraw evidence, never install a new witness or model.
-    if type(inputs) is not dict or set(inputs) not in ({'text'}, {'text', 'withdraw'}):
-        raise ValueError('Fiber116 accepts text and optional withdrawals only')
+    if (type(inputs) is not dict or 'text' not in inputs
+            or set(inputs) - {'text', 'withdraw', 'padt_research'}
+            or type(inputs.get('padt_research', False)) is not bool):
+        raise ValueError('Expected text, optional withdrawals and a boolean PADT research switch')
     text = inputs['text']
     if type(text) is not str or not text.strip() or len(text.encode()) > 8192:
         raise ValueError('Fiber116 expects nonempty text up to 8192 UTF-8 bytes')
@@ -415,7 +417,9 @@ def execute(route, payload, *, inside_worker=False):
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
     if operation == routes.FIBER_OPERATION:
+        from .fiber116_open import observe
         result['lexical_projection'] = _fiber_citations(inputs)
+        result['open_surface'] = observe(inputs)
     if operation == routes.TAKMIL_OPERATION:
         # Score the actual folded carrier, never a Unicode diagnostic or a
         # withdrawn proposal. Scoring has no vote on the lexical decision.

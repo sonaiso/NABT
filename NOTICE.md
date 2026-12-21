@@ -88,3 +88,20 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+## Fiber116 research inputs and weights
+
+The eight modified ALLaM BF16 rows use the attribution and Apache 2.0
+license in integrations/fiber116/rows.json and LICENSE-ALLaM.txt.
+The separate contextual observer is for noncommercial research. The
+PADT-trained tools/grammar_catalog/data/fiber116_raw_v1.json, its
+raw_metrics.json and raw_selection.json are distributed under
+[CC BY-NC-SA 3.0](https://creativecommons.org/licenses/by-nc-sa/3.0/)
+with attribution to the [Prague Arabic Dependency Treebank and UD contributors](https://universaldependencies.org/treebanks/ar_padt/).
+Training, quantization, selection, provenance and changes are documented
+in [RAW_AR.md](integrations/fiber116/RAW_AR.md). The unmodified
+[UD Arabic PUD](https://universaldependencies.org/treebanks/ar_pud/)
+input for external evaluation is credited to the CoNLL 2017 PUD and UD
+contributors, CC BY-SA 3.0. The transfer report gives evaluation counts
+and scores. Neither treebank text is bundled here. These materials are
+separate from the MIT license of NABT code.

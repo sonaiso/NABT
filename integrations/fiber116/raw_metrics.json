@@ -1,0 +1,908 @@
+{
+  "schema": "nabt.fiber116.raw.metrics.v1",
+  "corpus": {
+    "train": "753c5a8f4fb43c7f990f790c53cfe07181a72bda1e0a81febff64384391805fb",
+    "dev": "24098b7696c3934d42ea0344a11f92f50139083faa9d55437193c10fa1243cb0",
+    "test": "d038b211a99d7a7ec54f4b13d55f54fc466ccabe9f6a09264288daefae7d6402"
+  },
+  "model_sha256": "c58dccb151eef4939fbbde9ae1f6b75b803331b6c1861021251499314d761638",
+  "coverage": {
+    "train": {
+      "sentences_skipped": 0,
+      "unmatched_mwt": 2,
+      "sentences": 6075,
+      "source_tokens": 192288,
+      "gold_surfaces": 191869,
+      "multiword_surfaces": 30459,
+      "matched": 190801,
+      "unmatched_source": 1487,
+      "unmatched_gold": 1068,
+      "missed_gold_positives": {
+        "verb": 0,
+        "subject": 13,
+        "predicate": 24,
+        "passive": 0
+      }
+    },
+    "dev": {
+      "sentences_skipped": 0,
+      "unmatched_mwt": 0,
+      "sentences": 909,
+      "source_tokens": 25975,
+      "gold_surfaces": 25986,
+      "multiword_surfaces": 4010,
+      "matched": 25795,
+      "unmatched_source": 180,
+      "unmatched_gold": 191,
+      "missed_gold_positives": {
+        "verb": 0,
+        "subject": 2,
+        "predicate": 4,
+        "passive": 0
+      }
+    },
+    "test": {
+      "sentences_skipped": 0,
+      "unmatched_mwt": 0,
+      "sentences": 680,
+      "source_tokens": 24273,
+      "gold_surfaces": 24201,
+      "multiword_surfaces": 3864,
+      "matched": 24071,
+      "unmatched_source": 202,
+      "unmatched_gold": 130,
+      "missed_gold_positives": {
+        "verb": 0,
+        "subject": 1,
+        "predicate": 3,
+        "passive": 0
+      }
+    }
+  },
+  "thresholds": {
+    "verb": 8000,
+    "subject": 8500,
+    "predicate": 8000,
+    "passive": 6500
+  },
+  "dev": {
+    "unseen_matched_tokens": 3185,
+    "predictions_sha256": "1c68a845e2ea19ca7f7d0d4a1494dd0b5598a6405cc519f493a6b43ccf83ea32",
+    "scores": {
+      "all_spans": {
+        "network": {
+          "verb": {
+            "tp": 2232,
+            "fp": 149,
+            "fn": 189,
+            "precision": 0.937421,
+            "recall": 0.921933,
+            "f1": 0.929613
+          },
+          "subject": {
+            "tp": 1509,
+            "fp": 376,
+            "fn": 455,
+            "precision": 0.800531,
+            "recall": 0.76833,
+            "f1": 0.7841
+          },
+          "predicate": {
+            "tp": 1597,
+            "fp": 498,
+            "fn": 367,
+            "precision": 0.762291,
+            "recall": 0.813136,
+            "f1": 0.786893
+          },
+          "passive": {
+            "tp": 43,
+            "fp": 173,
+            "fn": 131,
+            "precision": 0.199074,
+            "recall": 0.247126,
+            "f1": 0.220513
+          }
+        },
+        "surface_majority": {
+          "verb": {
+            "tp": 1846,
+            "fp": 60,
+            "fn": 575,
+            "precision": 0.96852,
+            "recall": 0.762495,
+            "f1": 0.853247
+          },
+          "subject": {
+            "tp": 531,
+            "fp": 228,
+            "fn": 1433,
+            "precision": 0.699605,
+            "recall": 0.270367,
+            "f1": 0.390011
+          },
+          "predicate": {
+            "tp": 1103,
+            "fp": 389,
+            "fn": 861,
+            "precision": 0.739276,
+            "recall": 0.561609,
+            "f1": 0.63831
+          },
+          "passive": {
+            "tp": 75,
+            "fp": 19,
+            "fn": 99,
+            "precision": 0.797872,
+            "recall": 0.431034,
+            "f1": 0.559701
+          }
+        },
+        "constant_negative": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2421,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1964,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1964,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 174,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_positive": {
+          "verb": {
+            "tp": 2421,
+            "fp": 23554,
+            "fn": 0,
+            "precision": 0.093205,
+            "recall": 1.0,
+            "f1": 0.170517
+          },
+          "subject": {
+            "tp": 1962,
+            "fp": 24013,
+            "fn": 2,
+            "precision": 0.075534,
+            "recall": 0.998982,
+            "f1": 0.140449
+          },
+          "predicate": {
+            "tp": 1960,
+            "fp": 24015,
+            "fn": 4,
+            "precision": 0.075457,
+            "recall": 0.997963,
+            "f1": 0.140306
+          },
+          "passive": {
+            "tp": 174,
+            "fp": 25801,
+            "fn": 0,
+            "precision": 0.006699,
+            "recall": 1.0,
+            "f1": 0.013308
+          }
+        }
+      },
+      "matched": {
+        "network": {
+          "verb": {
+            "tp": 2232,
+            "fp": 149,
+            "fn": 189,
+            "precision": 0.937421,
+            "recall": 0.921933,
+            "f1": 0.929613
+          },
+          "subject": {
+            "tp": 1509,
+            "fp": 376,
+            "fn": 453,
+            "precision": 0.800531,
+            "recall": 0.769113,
+            "f1": 0.784507
+          },
+          "predicate": {
+            "tp": 1597,
+            "fp": 496,
+            "fn": 363,
+            "precision": 0.76302,
+            "recall": 0.814796,
+            "f1": 0.788058
+          },
+          "passive": {
+            "tp": 43,
+            "fp": 173,
+            "fn": 131,
+            "precision": 0.199074,
+            "recall": 0.247126,
+            "f1": 0.220513
+          }
+        },
+        "surface_majority": {
+          "verb": {
+            "tp": 1846,
+            "fp": 60,
+            "fn": 575,
+            "precision": 0.96852,
+            "recall": 0.762495,
+            "f1": 0.853247
+          },
+          "subject": {
+            "tp": 531,
+            "fp": 228,
+            "fn": 1431,
+            "precision": 0.699605,
+            "recall": 0.270642,
+            "f1": 0.390298
+          },
+          "predicate": {
+            "tp": 1103,
+            "fp": 389,
+            "fn": 857,
+            "precision": 0.739276,
+            "recall": 0.562755,
+            "f1": 0.63905
+          },
+          "passive": {
+            "tp": 75,
+            "fp": 19,
+            "fn": 99,
+            "precision": 0.797872,
+            "recall": 0.431034,
+            "f1": 0.559701
+          }
+        },
+        "constant_negative": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2421,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1962,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1960,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 174,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_positive": {
+          "verb": {
+            "tp": 2421,
+            "fp": 23374,
+            "fn": 0,
+            "precision": 0.093855,
+            "recall": 1.0,
+            "f1": 0.171605
+          },
+          "subject": {
+            "tp": 1962,
+            "fp": 23833,
+            "fn": 0,
+            "precision": 0.076061,
+            "recall": 1.0,
+            "f1": 0.14137
+          },
+          "predicate": {
+            "tp": 1960,
+            "fp": 23835,
+            "fn": 0,
+            "precision": 0.075984,
+            "recall": 1.0,
+            "f1": 0.141236
+          },
+          "passive": {
+            "tp": 174,
+            "fp": 25621,
+            "fn": 0,
+            "precision": 0.006745,
+            "recall": 1.0,
+            "f1": 0.013401
+          }
+        }
+      },
+      "unseen_matched": {
+        "network": {
+          "verb": {
+            "tp": 364,
+            "fp": 79,
+            "fn": 122,
+            "precision": 0.82167,
+            "recall": 0.748971,
+            "f1": 0.783638
+          },
+          "subject": {
+            "tp": 146,
+            "fp": 59,
+            "fn": 118,
+            "precision": 0.712195,
+            "recall": 0.55303,
+            "f1": 0.622601
+          },
+          "predicate": {
+            "tp": 263,
+            "fp": 128,
+            "fn": 98,
+            "precision": 0.672634,
+            "recall": 0.728532,
+            "f1": 0.699468
+          },
+          "passive": {
+            "tp": 4,
+            "fp": 19,
+            "fn": 26,
+            "precision": 0.173913,
+            "recall": 0.133333,
+            "f1": 0.150943
+          }
+        },
+        "surface_majority": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 486,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 264,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 361,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 30,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_negative": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 486,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 264,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 361,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 30,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_positive": {
+          "verb": {
+            "tp": 486,
+            "fp": 2699,
+            "fn": 0,
+            "precision": 0.15259,
+            "recall": 1.0,
+            "f1": 0.264778
+          },
+          "subject": {
+            "tp": 264,
+            "fp": 2921,
+            "fn": 0,
+            "precision": 0.082889,
+            "recall": 1.0,
+            "f1": 0.153088
+          },
+          "predicate": {
+            "tp": 361,
+            "fp": 2824,
+            "fn": 0,
+            "precision": 0.113344,
+            "recall": 1.0,
+            "f1": 0.20361
+          },
+          "passive": {
+            "tp": 30,
+            "fp": 3155,
+            "fn": 0,
+            "precision": 0.009419,
+            "recall": 1.0,
+            "f1": 0.018663
+          }
+        }
+      }
+    }
+  },
+  "test": {
+    "unseen_matched_tokens": 2758,
+    "predictions_sha256": "b0bcf77c4bb099327732f597cc3ccd351135d957b2c6c5308d4e758fe7f8822d",
+    "scores": {
+      "all_spans": {
+        "network": {
+          "verb": {
+            "tp": 2109,
+            "fp": 125,
+            "fn": 181,
+            "precision": 0.944047,
+            "recall": 0.920961,
+            "f1": 0.932361
+          },
+          "subject": {
+            "tp": 1439,
+            "fp": 345,
+            "fn": 379,
+            "precision": 0.806614,
+            "recall": 0.791529,
+            "f1": 0.799001
+          },
+          "predicate": {
+            "tp": 1494,
+            "fp": 496,
+            "fn": 324,
+            "precision": 0.750754,
+            "recall": 0.821782,
+            "f1": 0.784664
+          },
+          "passive": {
+            "tp": 34,
+            "fp": 150,
+            "fn": 111,
+            "precision": 0.184783,
+            "recall": 0.234483,
+            "f1": 0.206687
+          }
+        },
+        "surface_majority": {
+          "verb": {
+            "tp": 1693,
+            "fp": 59,
+            "fn": 597,
+            "precision": 0.966324,
+            "recall": 0.739301,
+            "f1": 0.837704
+          },
+          "subject": {
+            "tp": 548,
+            "fp": 275,
+            "fn": 1270,
+            "precision": 0.665857,
+            "recall": 0.30143,
+            "f1": 0.414994
+          },
+          "predicate": {
+            "tp": 1022,
+            "fp": 396,
+            "fn": 796,
+            "precision": 0.720733,
+            "recall": 0.562156,
+            "f1": 0.631644
+          },
+          "passive": {
+            "tp": 61,
+            "fp": 21,
+            "fn": 84,
+            "precision": 0.743902,
+            "recall": 0.42069,
+            "f1": 0.537445
+          }
+        },
+        "constant_negative": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2290,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1818,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1818,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 145,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_positive": {
+          "verb": {
+            "tp": 2290,
+            "fp": 21983,
+            "fn": 0,
+            "precision": 0.094344,
+            "recall": 1.0,
+            "f1": 0.17242
+          },
+          "subject": {
+            "tp": 1817,
+            "fp": 22456,
+            "fn": 1,
+            "precision": 0.074857,
+            "recall": 0.99945,
+            "f1": 0.139282
+          },
+          "predicate": {
+            "tp": 1815,
+            "fp": 22458,
+            "fn": 3,
+            "precision": 0.074774,
+            "recall": 0.99835,
+            "f1": 0.139128
+          },
+          "passive": {
+            "tp": 145,
+            "fp": 24128,
+            "fn": 0,
+            "precision": 0.005974,
+            "recall": 1.0,
+            "f1": 0.011876
+          }
+        }
+      },
+      "matched": {
+        "network": {
+          "verb": {
+            "tp": 2109,
+            "fp": 125,
+            "fn": 181,
+            "precision": 0.944047,
+            "recall": 0.920961,
+            "f1": 0.932361
+          },
+          "subject": {
+            "tp": 1439,
+            "fp": 340,
+            "fn": 378,
+            "precision": 0.808881,
+            "recall": 0.791965,
+            "f1": 0.800334
+          },
+          "predicate": {
+            "tp": 1494,
+            "fp": 496,
+            "fn": 321,
+            "precision": 0.750754,
+            "recall": 0.82314,
+            "f1": 0.785283
+          },
+          "passive": {
+            "tp": 34,
+            "fp": 150,
+            "fn": 111,
+            "precision": 0.184783,
+            "recall": 0.234483,
+            "f1": 0.206687
+          }
+        },
+        "surface_majority": {
+          "verb": {
+            "tp": 1693,
+            "fp": 59,
+            "fn": 597,
+            "precision": 0.966324,
+            "recall": 0.739301,
+            "f1": 0.837704
+          },
+          "subject": {
+            "tp": 548,
+            "fp": 275,
+            "fn": 1269,
+            "precision": 0.665857,
+            "recall": 0.301596,
+            "f1": 0.415152
+          },
+          "predicate": {
+            "tp": 1022,
+            "fp": 396,
+            "fn": 793,
+            "precision": 0.720733,
+            "recall": 0.563085,
+            "f1": 0.63223
+          },
+          "passive": {
+            "tp": 61,
+            "fp": 21,
+            "fn": 84,
+            "precision": 0.743902,
+            "recall": 0.42069,
+            "f1": 0.537445
+          }
+        },
+        "constant_negative": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 2290,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1817,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 1815,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 145,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_positive": {
+          "verb": {
+            "tp": 2290,
+            "fp": 21781,
+            "fn": 0,
+            "precision": 0.095135,
+            "recall": 1.0,
+            "f1": 0.173742
+          },
+          "subject": {
+            "tp": 1817,
+            "fp": 22254,
+            "fn": 0,
+            "precision": 0.075485,
+            "recall": 1.0,
+            "f1": 0.140374
+          },
+          "predicate": {
+            "tp": 1815,
+            "fp": 22256,
+            "fn": 0,
+            "precision": 0.075402,
+            "recall": 1.0,
+            "f1": 0.14023
+          },
+          "passive": {
+            "tp": 145,
+            "fp": 23926,
+            "fn": 0,
+            "precision": 0.006024,
+            "recall": 1.0,
+            "f1": 0.011976
+          }
+        }
+      },
+      "unseen_matched": {
+        "network": {
+          "verb": {
+            "tp": 397,
+            "fp": 60,
+            "fn": 108,
+            "precision": 0.868709,
+            "recall": 0.786139,
+            "f1": 0.825364
+          },
+          "subject": {
+            "tp": 116,
+            "fp": 31,
+            "fn": 96,
+            "precision": 0.789116,
+            "recall": 0.54717,
+            "f1": 0.64624
+          },
+          "predicate": {
+            "tp": 272,
+            "fp": 123,
+            "fn": 98,
+            "precision": 0.688608,
+            "recall": 0.735135,
+            "f1": 0.711111
+          },
+          "passive": {
+            "tp": 1,
+            "fp": 13,
+            "fn": 37,
+            "precision": 0.071429,
+            "recall": 0.026316,
+            "f1": 0.038462
+          }
+        },
+        "surface_majority": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 505,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 212,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 370,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 38,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_negative": {
+          "verb": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 505,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "subject": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 212,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "predicate": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 370,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "passive": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 38,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          }
+        },
+        "constant_positive": {
+          "verb": {
+            "tp": 505,
+            "fp": 2253,
+            "fn": 0,
+            "precision": 0.183104,
+            "recall": 1.0,
+            "f1": 0.309531
+          },
+          "subject": {
+            "tp": 212,
+            "fp": 2546,
+            "fn": 0,
+            "precision": 0.076867,
+            "recall": 1.0,
+            "f1": 0.142761
+          },
+          "predicate": {
+            "tp": 370,
+            "fp": 2388,
+            "fn": 0,
+            "precision": 0.134155,
+            "recall": 1.0,
+            "f1": 0.236573
+          },
+          "passive": {
+            "tp": 38,
+            "fp": 2720,
+            "fn": 0,
+            "precision": 0.013778,
+            "recall": 1.0,
+            "f1": 0.027182
+          }
+        }
+      }
+    }
+  }
+}

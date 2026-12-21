@@ -16,7 +16,7 @@ from .fiber116_styles import analyze
 
 LAW = 'nabt.fiber116.v1'
 DATA = Path(__file__).with_name('data') / 'fiber116_v1.json'
-PIN = 'e93c97f6c5aef5484d904db84b18840283590dd136d2896fb6f2a4c824ee8086'
+PIN = 'b8e7f7f7248d4f0fe3bdb509c10e1c29aef6edb8deb616dd1e33ff36fd0d9837'
 SCOPE = 'لِكُلِّ صِفَةٍ شَخْصٌ وَاحِدٌ وَالْأَسْمَاءُ مُتَمَايِزَةٌ. '
 TREE = 'fiber116.tree.v2'
 _SIGNS = {'and': (False, False, False, True), 'eq': (True, False, False, True),
