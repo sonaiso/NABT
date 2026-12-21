@@ -2,7 +2,7 @@
 .PHONY: fiber116-check fiber116-proof
 LEAN ?= $(if $(findstring /,$(LAKE)),$(dir $(LAKE))lean,lean)
 fiber116-check:
-	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_gateway -v
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_open tests.test_fiber116_raw tests.test_fiber116_gateway -v
 
 fiber116-proof:
 	$(PYTHON) -B integrations/fiber116/instantiate.py "$(LEAN)"
