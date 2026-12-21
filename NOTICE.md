@@ -122,3 +122,9 @@ identified in integrations/fiber116/needs_run/metrics.json. Its eight cue
 categories, synthetic sentences, predictions and evaluation protocol are
 described in docs/THOUGHT116_AR.md. The learned readout and last-block
 RMSNorm deltas are experimental, and are not distributed in this repository.
+
+The full-step study records aggregate training and evaluation outputs.
+No model shards or parameter deltas are included. See docs/FULLSTEP_AR.md.
+For the natural-corpus audit the two independently attributed, text-free
+sets of locations and provisional codes retain their respective source
+terms as documented in integrations/fiber116/MOTIVES_UD_AR.md.

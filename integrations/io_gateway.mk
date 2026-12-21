@@ -166,3 +166,10 @@ thought116:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_thought.py --lean "$(LEAN)"
 
 check relational-bridge: thought116
+
+.PHONY: fullstep-audit
+fullstep-audit:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_fullstep -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_fullstep.py --lean "$(LEAN)"
+
+check relational-bridge: fullstep-audit
