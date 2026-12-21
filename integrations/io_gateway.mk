@@ -158,3 +158,11 @@ causal-audit:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_causal.py --lean "$(LEAN)"
 
 check relational-bridge: causal-audit
+
+.PHONY: thought116
+thought116:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_thought116 -v
+	$(PYTHON) -B integrations/fiber116/verify_need_spans.py integrations/fiber116/needs116.json integrations/fiber116/needs_run
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_thought.py --lean "$(LEAN)"
+
+check relational-bridge: thought116

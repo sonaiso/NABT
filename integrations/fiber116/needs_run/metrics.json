@@ -1,0 +1,1090 @@
+{
+  "schema": "nabt.fiber116.needs.fit.v1",
+  "model_files": {
+    "config.json": "77494ef4de9d6450f94d566f5ccc63aedbcf6944b57ceedc6677f94cc315086d",
+    "tokenizer.model": "feff3deb3537c4a47b77585053ad2aa00484da7907b188e0111cbed1f4592e67",
+    "model.safetensors.index.json": "5c0fc5b9516a30cb7be7b43a77342d5b4b9bf48591b9e9485c9795a78955f361",
+    "model-00001-of-00003.safetensors": "8b665e3f2e218378d4932477709c17e52587b9c6223c84e4895a724012b4eae9",
+    "model-00002-of-00003.safetensors": "960bfd93156cafd55879e933eac752054505c2e192ab46b1df9ae273e7e9709f",
+    "model-00003-of-00003.safetensors": "70e110dbf804dd6835c7765702f1373c9f5f9dd605831d0822c98aec852b52fd"
+  },
+  "corpus_sha256": "5167310eb02580b47aaefaba6eee520c3fc0573eb8b42ed2b4897ae120e143f7",
+  "labels": [
+    "outside",
+    "organic",
+    "survival",
+    "kin",
+    "reverence",
+    "sensory",
+    "abstract",
+    "clarification",
+    "negation"
+  ],
+  "alphabet": "nabt.a116.v1",
+  "task": "typed contiguous source spans, half-open UTF-8 bytes",
+  "features": "SentencePiece word-final states after 16, 24 and 32 blocks (last with final RMSNorm), open A116 bag of possibilities",
+  "head": {
+    "inputs": 12404,
+    "outputs": 9,
+    "steps": 12,
+    "optimizer": "full batch Adam",
+    "lr": 0.02,
+    "cue_weight": 4,
+    "selection": "frozen dev exact micro F1, shared outside margin",
+    "margin": 3.75,
+    "majority": "outside"
+  },
+  "update": {
+    "block_zero_based": 31,
+    "steps": 1,
+    "scales": {
+      "input_layernorm.weight": {
+        "edited": 636,
+        "l2": 0.2632664740085602,
+        "max_abs": 0.0625,
+        "gradient_l2": 15.341558456420898
+      },
+      "post_attention_layernorm.weight": {
+        "edited": 406,
+        "l2": 0.22850728034973145,
+        "max_abs": 0.0625,
+        "gradient_l2": 47.14039611816406
+      }
+    },
+    "edited_values": 1042,
+    "checkpoint_parameters": 7000559616,
+    "head_changed_between_arms": false
+  },
+  "seed": 116,
+  "torch": "2.8.0+cpu",
+  "sentencepiece": "0.2.1",
+  "threads": 3,
+  "batch_sizes": [
+    312,
+    320,
+    154,
+    264,
+    319,
+    77
+  ],
+  "pretraining_overlap": "unknown",
+  "human_reviewed": false,
+  "authority": "NONE",
+  "deployed": false,
+  "reloaded_equal": true,
+  "adapter_sha256": "901c7b422720c124a8d126f6cb26ea62a36dea316978018b4809064cfbb44498",
+  "predictions_sha256": "cdcaa544bc79074168d4b2ee2931c4bfe445dd1b35afd6fc90c9376bf2bcd8a0",
+  "splits": {
+    "train": {
+      "methods": {
+        "majority": {
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 117,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "per_label": {
+            "organic": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 13,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "survival": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "kin": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 19,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "reverence": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 13,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "sensory": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 14,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "abstract": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 13,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "clarification": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 13,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "negation": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 18,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "macro_f1": 0.0,
+          "exact_sentences": 0,
+          "sentences": 88,
+          "unseen_gold": 0,
+          "unseen_correct": 0
+        },
+        "lookup": {
+          "micro": {
+            "tp": 117,
+            "fp": 1,
+            "fn": 0,
+            "precision": 0.991525,
+            "recall": 1.0,
+            "f1": 0.995745
+          },
+          "per_label": {
+            "organic": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "survival": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "reverence": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "sensory": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "abstract": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "clarification": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "negation": {
+              "tp": 18,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.947368,
+              "recall": 1.0,
+              "f1": 0.972973
+            }
+          },
+          "macro_f1": 0.996622,
+          "exact_sentences": 87,
+          "sentences": 88,
+          "unseen_gold": 0,
+          "unseen_correct": 0
+        },
+        "frozen": {
+          "micro": {
+            "tp": 107,
+            "fp": 5,
+            "fn": 10,
+            "precision": 0.955357,
+            "recall": 0.91453,
+            "f1": 0.934498
+          },
+          "per_label": {
+            "organic": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.928571,
+              "recall": 1.0,
+              "f1": 0.962963
+            },
+            "survival": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "reverence": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "sensory": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.928571,
+              "recall": 0.928571,
+              "f1": 0.928571
+            },
+            "abstract": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "clarification": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1.0,
+              "recall": 0.769231,
+              "f1": 0.869565
+            },
+            "negation": {
+              "tp": 12,
+              "fp": 3,
+              "fn": 6,
+              "precision": 0.8,
+              "recall": 0.666667,
+              "f1": 0.727273
+            }
+          },
+          "macro_f1": 0.936047,
+          "exact_sentences": 74,
+          "sentences": 88,
+          "unseen_gold": 0,
+          "unseen_correct": 0,
+          "token_cross_entropy": 0.596501886844635,
+          "weighted_loss_per_token": 0.6201619466145833
+        },
+        "tuned": {
+          "micro": {
+            "tp": 107,
+            "fp": 3,
+            "fn": 10,
+            "precision": 0.972727,
+            "recall": 0.91453,
+            "f1": 0.942731
+          },
+          "per_label": {
+            "organic": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.928571,
+              "recall": 1.0,
+              "f1": 0.962963
+            },
+            "survival": {
+              "tp": 14,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 19,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "reverence": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "sensory": {
+              "tp": 13,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.928571,
+              "recall": 0.928571,
+              "f1": 0.928571
+            },
+            "abstract": {
+              "tp": 13,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "clarification": {
+              "tp": 10,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1.0,
+              "recall": 0.769231,
+              "f1": 0.869565
+            },
+            "negation": {
+              "tp": 12,
+              "fp": 1,
+              "fn": 6,
+              "precision": 0.923077,
+              "recall": 0.666667,
+              "f1": 0.774194
+            }
+          },
+          "macro_f1": 0.941912,
+          "exact_sentences": 76,
+          "sentences": 88,
+          "unseen_gold": 0,
+          "unseen_correct": 0,
+          "token_cross_entropy": 0.5881979465484619,
+          "weighted_loss_per_token": 0.6123011435231854
+        }
+      },
+      "documents": 88,
+      "families": 44,
+      "source_words": 465,
+      "pieces_with_bos": 669,
+      "changed_sentences": 2
+    },
+    "dev": {
+      "methods": {
+        "majority": {
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 28,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "per_label": {
+            "organic": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "survival": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "kin": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "reverence": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "sensory": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "abstract": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "clarification": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 3,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "negation": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 4,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "macro_f1": 0.0,
+          "exact_sentences": 0,
+          "sentences": 24,
+          "unseen_gold": 7,
+          "unseen_correct": 0
+        },
+        "lookup": {
+          "micro": {
+            "tp": 21,
+            "fp": 0,
+            "fn": 7,
+            "precision": 1.0,
+            "recall": 0.75,
+            "f1": 0.857143
+          },
+          "per_label": {
+            "organic": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "survival": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.666667,
+              "f1": 0.8
+            },
+            "kin": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.666667
+            },
+            "reverence": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.666667
+            },
+            "sensory": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.666667,
+              "f1": 0.8
+            },
+            "abstract": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.857143
+            },
+            "clarification": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "negation": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            }
+          },
+          "macro_f1": 0.84881,
+          "exact_sentences": 17,
+          "sentences": 24,
+          "unseen_gold": 7,
+          "unseen_correct": 0
+        },
+        "frozen": {
+          "micro": {
+            "tp": 25,
+            "fp": 3,
+            "fn": 3,
+            "precision": 0.892857,
+            "recall": 0.892857,
+            "f1": 0.892857
+          },
+          "per_label": {
+            "organic": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "survival": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75
+            },
+            "reverence": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "sensory": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "abstract": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.857143
+            },
+            "clarification": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "negation": {
+              "tp": 3,
+              "fp": 2,
+              "fn": 1,
+              "precision": 0.6,
+              "recall": 0.75,
+              "f1": 0.666667
+            }
+          },
+          "macro_f1": 0.909226,
+          "exact_sentences": 19,
+          "sentences": 24,
+          "unseen_gold": 7,
+          "unseen_correct": 7,
+          "token_cross_entropy": 0.9835275411605835,
+          "weighted_loss_per_token": 1.126101832236013
+        },
+        "tuned": {
+          "micro": {
+            "tp": 25,
+            "fp": 2,
+            "fn": 3,
+            "precision": 0.925926,
+            "recall": 0.892857,
+            "f1": 0.909091
+          },
+          "per_label": {
+            "organic": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "survival": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75
+            },
+            "reverence": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "sensory": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "abstract": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 1,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.857143
+            },
+            "clarification": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "negation": {
+              "tp": 3,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.75,
+              "recall": 0.75,
+              "f1": 0.75
+            }
+          },
+          "macro_f1": 0.919643,
+          "exact_sentences": 20,
+          "sentences": 24,
+          "unseen_gold": 7,
+          "unseen_correct": 7,
+          "token_cross_entropy": 0.9639908075332642,
+          "weighted_loss_per_token": 1.0981471153997606
+        }
+      },
+      "documents": 24,
+      "families": 12,
+      "source_words": 124,
+      "pieces_with_bos": 183,
+      "changed_sentences": 1
+    },
+    "test": {
+      "methods": {
+        "majority": {
+          "micro": {
+            "tp": 0,
+            "fp": 0,
+            "fn": 55,
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0
+          },
+          "per_label": {
+            "organic": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "survival": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "kin": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 9,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "reverence": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "sensory": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 6,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "abstract": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 7,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "clarification": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 8,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            },
+            "negation": {
+              "tp": 0,
+              "fp": 0,
+              "fn": 7,
+              "precision": 0.0,
+              "recall": 0.0,
+              "f1": 0.0
+            }
+          },
+          "macro_f1": 0.0,
+          "exact_sentences": 0,
+          "sentences": 40,
+          "unseen_gold": 21,
+          "unseen_correct": 0
+        },
+        "lookup": {
+          "micro": {
+            "tp": 34,
+            "fp": 1,
+            "fn": 21,
+            "precision": 0.971429,
+            "recall": 0.618182,
+            "f1": 0.755556
+          },
+          "per_label": {
+            "organic": {
+              "tp": 3,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1.0,
+              "recall": 0.5,
+              "f1": 0.666667
+            },
+            "survival": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.666667,
+              "f1": 0.8
+            },
+            "kin": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 5,
+              "precision": 1.0,
+              "recall": 0.444444,
+              "f1": 0.615385
+            },
+            "reverence": {
+              "tp": 2,
+              "fp": 0,
+              "fn": 4,
+              "precision": 1.0,
+              "recall": 0.333333,
+              "f1": 0.5
+            },
+            "sensory": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.666667,
+              "f1": 0.8
+            },
+            "abstract": {
+              "tp": 4,
+              "fp": 0,
+              "fn": 3,
+              "precision": 1.0,
+              "recall": 0.571429,
+              "f1": 0.727273
+            },
+            "clarification": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.857143
+            },
+            "negation": {
+              "tp": 7,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.875,
+              "recall": 1.0,
+              "f1": 0.933333
+            }
+          },
+          "macro_f1": 0.737475,
+          "exact_sentences": 20,
+          "sentences": 40,
+          "unseen_gold": 21,
+          "unseen_correct": 0
+        },
+        "frozen": {
+          "micro": {
+            "tp": 48,
+            "fp": 5,
+            "fn": 7,
+            "precision": 0.90566,
+            "recall": 0.872727,
+            "f1": 0.888889
+          },
+          "per_label": {
+            "organic": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.857143,
+              "recall": 1.0,
+              "f1": 0.923077
+            },
+            "survival": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.777778,
+              "f1": 0.875
+            },
+            "reverence": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.857143,
+              "recall": 1.0,
+              "f1": 0.923077
+            },
+            "sensory": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "abstract": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.714286,
+              "recall": 0.714286,
+              "f1": 0.714286
+            },
+            "clarification": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.857143
+            },
+            "negation": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.857143,
+              "recall": 0.857143,
+              "f1": 0.857143
+            }
+          },
+          "macro_f1": 0.893716,
+          "exact_sentences": 30,
+          "sentences": 40,
+          "unseen_gold": 21,
+          "unseen_correct": 18,
+          "token_cross_entropy": 1.0035101175308228,
+          "weighted_loss_per_token": 1.1312234861041428
+        },
+        "tuned": {
+          "micro": {
+            "tp": 48,
+            "fp": 5,
+            "fn": 7,
+            "precision": 0.90566,
+            "recall": 0.872727,
+            "f1": 0.888889
+          },
+          "per_label": {
+            "organic": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.857143,
+              "recall": 1.0,
+              "f1": 0.923077
+            },
+            "survival": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "kin": {
+              "tp": 7,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.777778,
+              "f1": 0.875
+            },
+            "reverence": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 0,
+              "precision": 0.857143,
+              "recall": 1.0,
+              "f1": 0.923077
+            },
+            "sensory": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 0,
+              "precision": 1.0,
+              "recall": 1.0,
+              "f1": 1.0
+            },
+            "abstract": {
+              "tp": 5,
+              "fp": 2,
+              "fn": 2,
+              "precision": 0.714286,
+              "recall": 0.714286,
+              "f1": 0.714286
+            },
+            "clarification": {
+              "tp": 6,
+              "fp": 0,
+              "fn": 2,
+              "precision": 1.0,
+              "recall": 0.75,
+              "f1": 0.857143
+            },
+            "negation": {
+              "tp": 6,
+              "fp": 1,
+              "fn": 1,
+              "precision": 0.857143,
+              "recall": 0.857143,
+              "f1": 0.857143
+            }
+          },
+          "macro_f1": 0.893716,
+          "exact_sentences": 30,
+          "sentences": 40,
+          "unseen_gold": 21,
+          "unseen_correct": 18,
+          "token_cross_entropy": 0.9962056875228882,
+          "weighted_loss_per_token": 1.1239002472763762
+        }
+      },
+      "documents": 40,
+      "families": 20,
+      "source_words": 218,
+      "pieces_with_bos": 318,
+      "changed_sentences": 0
+    }
+  }
+}

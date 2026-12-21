@@ -116,3 +116,9 @@ Lane-derived data and experimental outputs are attributed under
 [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
 No ALLaM checkpoint is included. Lexicographic references and paraphrased
 usage notes are listed per case in `masdar_inventory.json`.
+
+The Thought116 experiment uses the HUMAIN ALLaM Fiber116-v2 checkpoint
+identified in integrations/fiber116/needs_run/metrics.json. Its eight cue
+categories, synthetic sentences, predictions and evaluation protocol are
+described in docs/THOUGHT116_AR.md. The learned readout and last-block
+RMSNorm deltas are experimental, and are not distributed in this repository.

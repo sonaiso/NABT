@@ -143,7 +143,7 @@ def validate(request):
     allowed = {"text", "source_id", "query", "limit", "lexical_text", "context", "temporal",
                "inference", "bridge", "neural_continuity", "root_sense", "question",
                "question_chain", "genus_chains", "valency_context", "report_model", "named_matrix",
-               "licensed_speech", "morphology_matrix", "masdar_matrix", "causal_audit"}
+               "licensed_speech", "morphology_matrix", "masdar_matrix", "causal_audit", "thought116"}
     if type(request) is not dict or "text" not in request or set(request) - allowed:
         raise ValueError("Expected source text and existing owner inputs only")
     _encoded(request, 2*1048576)
@@ -152,6 +152,11 @@ def validate(request):
     if not _text(request.get("source_id", "input"), "source_id", maximum=128).strip():
         raise ValueError("Nonempty source identity required")
     _limit(request.get("limit", 5))
+    if "thought116" in request:
+        from .thought116 import validate as validate_thought
+        if set(request) - {"text", "source_id", "thought116"}:
+            raise ValueError("Thought116 has one local evidence scope")
+        validate_thought(request["text"], request["thought116"])
     if "causal_audit" in request:
         from .causal_audit import validate as validate_causal
         SourceBlob(request.get("source_id", "input"), request["text"].encode())
@@ -243,6 +248,9 @@ def analyze(request):
         "retrieval_prunes_owner_candidates":False, "world_truth_established":False,
         "empirical_causality_established":False, "new_lean_proof":False}
     from . import derived_event_roles
+    if "thought116" in p:
+        from .thought116 import analyze as analyze_thought
+        result["thought116"] = analyze_thought(text, source_id, p["thought116"])
     if "causal_audit" in p:
         from .causal_audit import analyze as audit
         result["causal_audit"] = audit(text, source_id, p["causal_audit"])
