@@ -83,7 +83,8 @@ def fold(nodes, cuts=()):
 
 
 def validate(text, options):
-    if (type(options) is not dict or set(options) - {'withdraw'}
+    if (type(options) is not dict or set(options) - {'withdraw','allam'}
+            or ('allam' in options and options['allam'] is not True)
             or not isinstance(text, str) or not text.strip() or len(text.encode()) > 2048
             or len(exact_terms(text)) > MAX_TERMS):
         raise ValueError('Expected a bounded utterance with local withdrawals only')

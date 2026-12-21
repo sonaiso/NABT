@@ -109,11 +109,11 @@ def capsule(path):
     return fields
 
 
-def local_patch(patch,summary):
+def local_patch(patch,summary,*,expected_step=STEP):
     """Audit every address and compute the effective eight-row image."""
     check(sys.byteorder=='little','little-endian patch reader required')
     raw=(patch/'fullstep.json').read_bytes()
-    check(digest(raw)==STEP,'wrong patch manifest')
+    check(digest(raw)==expected_step,'wrong patch manifest')
     meta=json.loads(raw)
     book=fiber116._ledger()
     projection=book['projection']

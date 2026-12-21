@@ -128,3 +128,8 @@ No model shards or parameter deltas are included. See docs/FULLSTEP_AR.md.
 For the natural-corpus audit the two independently attributed, text-free
 sets of locations and provisional codes retain their respective source
 terms as documented in integrations/fiber116/MOTIVES_UD_AR.md.
+
+The full ALLaM serving adapter uses the same pinned HUMAIN checkpoint.
+The new comparison, test cases and integer margin reports are in the
+repository. No model shards, trained probe or private update are included.
+See docs/ALLAM_RUNTIME_AR.md for the deployment boundary.

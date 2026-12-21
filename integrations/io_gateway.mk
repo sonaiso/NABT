@@ -173,3 +173,11 @@ fullstep-audit:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_fullstep.py --lean "$(LEAN)"
 
 check relational-bridge: fullstep-audit
+
+.PHONY: serving116-audit
+serving116-audit:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_serving116 -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_serving_lean.py --lean "$(LEAN)"
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/compare_serving.py --lean "$(LEAN)"
+
+check relational-bridge: serving116-audit

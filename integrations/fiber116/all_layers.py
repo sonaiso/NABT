@@ -14,6 +14,7 @@ from train_masdar_norms import Reader, block, norm, require, check_finite
 
 HERE = Path(tn.__file__).parent
 TRAIN = (1,6,16,18,22,28,44,46,50,55,58,61,69,72,86,88)
+SERVING = (2,3,5,9,13,14,17,20,25,27,30,32,35,36,38,47,49,51,52,57,59,63,67,71,73,74,76,78,80,81,84,85)
 GEN = 'lm_head.weight'
 NORM = 'model.norm.weight'
 EMB = 'model.embed_tokens.weight'
@@ -47,11 +48,11 @@ def inventory(model):
             'wrong tensor inventory')
     return groups
 
-def training(path):
+def training(path, selection=TRAIN):
     require(digest(path)=='5167310eb02580b47aaefaba6eee520c3fc0573eb8b42ed2b4897ae120e143f7',
             'unrecognized training corpus')
-    rows = [v for v in read(path) if v['split']=='train' and int(v['id'][-3:]) in TRAIN]
-    require(len(rows)==len(TRAIN),'wrong minibatch')
+    rows = [v for v in read(path) if v['split']=='train' and int(v['id'][-3:]) in selection]
+    require(len(rows)==len(selection),'wrong minibatch')
     return rows
 
 def batch(rows, tok):
@@ -78,15 +79,15 @@ def capture(model, g, folder):
         save_file({'x':x.contiguous()}, folder/f'x{i}.safetensors')
         say('capture',i)
 
-def prepare(model_path, work):
+def prepare(model_path, work, selection=TRAIN):
     model = Reader(model_path)
     say('verified',len(inventory(model)),TOTAL)
     tok = sp.SentencePieceProcessor(model_file=str(model_path/'tokenizer.model'))
-    rows = training(HERE/'needs116.json')
+    rows = training(HERE/'needs116.json', selection)
     g = batch(rows,tok)
     say('batch',g['ids'].shape, int(g['valid'].sum()))
     capture(model, g, work)
-    (work/'metadata.json').write_text(json.dumps({'pins':model.pins,'train':TRAIN,
+    (work/'metadata.json').write_text(json.dumps({'pins':model.pins,'train':selection,
         'ids':g['ids'].tolist(),'torch':str(torch.__version__)}))
 
 def rows8():
@@ -133,7 +134,8 @@ def tokens_loss(hidden, targets, get_head):
 
 class Step:
     """Blockwise normalized SGD on dense gradients. Store only changed BF16 values."""
-    def __init__(self, folder, shapes):
+    def __init__(self, folder, shapes, serving=False):
+        self.serving = serving
         self.folder, self.shapes = folder,shapes
         self.stats = {}
         self.folder.mkdir(exist_ok=False)
@@ -153,6 +155,8 @@ class Step:
         # Fixed rules, no development or test results used to select step sizes.
         rms = (total/gf.numel())**.5
         target = (0.002 if w.ndim == 1 else (0.00001 if name==EMB else 0.00000015))
+        if self.serving:
+            target = 0.00095 if w.ndim == 1 else (0.000004 if name==EMB else 0.00000005)
         index, old, new = [],[],[]
         for offset in range(0,wf.numel(),stride):
             v,h = wf[offset:offset+stride], gf[offset:offset+stride].float()
@@ -222,10 +226,10 @@ def backward(model, i, x, expected, chain, step):
         step.tensor(f'model.layers.{i}.'+key,weight.detach(),grad)
     return gx
 
-def backprop(model, g, folder, output, params):
+def backprop(model, g, folder, output, params, selection=TRAIN):
     def saved(i):
         return load_file(folder/f'x{i}.safetensors')['x']
-    step = Step(output,inventory(model))
+    step = Step(output,inventory(model),selection==SERVING)
     current = {i:saved(i).requires_grad_(True) for i in (16,24,32)}
     before,branches = start_grad(model,g,current,params,step)
     say('start losses',before,step.stats[GEN]['changed'])
@@ -243,7 +247,7 @@ def backprop(model, g, folder, output, params):
     step.tensor(EMB, model.read(EMB)[rows],grad,rows=rows)
     total = step.close()
     report = dict(schema='nabt.thought116.fullstep.v1',model=model.pins,
-                  vocabulary_rows=PROD,readout=ADAPTER,batch=TRAIN,
+                  vocabulary_rows=PROD,readout=ADAPTER,batch=selection,
                   corpus=digest(HERE/'needs116.json'),torch=str(torch.__version__),
                   objective='weighted witness CE per word + 0.1 * causal next-token CE',
                   valid_token_targets=int(g['valid'][:,1:].sum()),cue_tokens=len(g['tags']),
@@ -252,15 +256,15 @@ def backprop(model, g, folder, output, params):
                   stats=step.stats)
     write(output/'fullstep.json',report)
 
-def fit(model_path, work, output, readout):
+def fit(model_path, work, output, readout, selection=TRAIN):
     model = Reader(model_path)
     tok = sp.SentencePieceProcessor(model_file=str(model_path/'tokenizer.model'))
-    rows = training(HERE/'needs116.json')
+    rows = training(HERE/'needs116.json', selection)
     g = batch(rows,tok)
-    require(read(work/'metadata.json') == {'pins':model.pins,'train':list(TRAIN),
+    require(read(work/'metadata.json') == {'pins':model.pins,'train':list(selection),
                 'ids':g['ids'].tolist(),'torch':str(torch.__version__)},'different forward')
     params = tn.reload_params(readout,ADAPTER)
-    backprop(model,g,work,output,params)
+    backprop(model,g,work,output,params,selection)
 
 class Patch:
     """Check every saved entry against the base. Do not trust a changed shard."""
@@ -457,12 +461,16 @@ def main():
     parser.add_argument('patch',type=Path)
     parser.add_argument('work',type=Path, help='new directory for captures or evaluation')
     parser.add_argument('--fresh',type=Path,default=HERE/'fullstep_fresh.json')
+    parser.add_argument('--serving',action='store_true',help='second, lower-step training recipe')
     args = parser.parse_args()
+    if args.serving and args.mode!='train':
+        parser.error('use the paired serving evaluation for this recipe')
     setup()
     if args.mode=='train':
         require(not args.patch.exists() and not args.work.exists(),'refusing overwrite')
-        prepare(args.model,args.work)
-        fit(args.model,args.work,args.patch,args.readout)
+        selection = SERVING if args.serving else TRAIN
+        prepare(args.model,args.work,selection)
+        fit(args.model,args.work,args.patch,args.readout,selection)
     else:
         evaluate(args.model,args.patch,args.readout,args.fresh,args.work)
 
