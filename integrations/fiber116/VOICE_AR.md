@@ -55,3 +55,21 @@
 OPENBLAS_NUM_THREADS=1 python integrations/fiber116/train_voice.py /path/to/corpus /tmp/voice-replay
 cmp integrations/fiber116/voice_metrics.json /tmp/voice-replay/voice_metrics.json
 ```
+
+## إعادة قياس النقل بحدود متساوية
+
+ثُبّتت نقطة التحقق نفسها قبل قياس [Arabic PUD](https://universaldependencies.org/treebanks/ar_pud/index.html). تحقّق البرنامج من بصمة الأوزان وأعاد تقييم اختبار PADT جملة فجملة حتى تطابقت مصفوفة الالتباس وبصمة التنبؤ مع التقييم بالدفعات. استبعد من PUD ما طابق أي قسم من PADT وفق التطبيع المحدد أعلاه. بقيت الجمل الألف. لم نغيّر أي وزن أو حد قرار. سبق استعمال هذه الشجرة في تجارب أخرى في المشروع.
+
+| مقام القياس | متوسط F1 على PADT | متوسط F1 على PUD | الفرق بالنقاط المئوية |
+|---|---:|---:|---:|
+| جميع المواضع مع تكلفة اختلاف الحدود | 57.39 | 33.53 | 23.86 |
+| الاقتصار على تطابق حدود UTF-8 في المجموعتين | 57.67 | 40.30 | 17.37 |
+
+في PUD تطابقت 15727 قطعة من 18226 مع 20747 رسمًا مرجعيًا. بقي 5020 رسمًا بلا قطعة مطابقة و2499 قطعة بلا رسم مطابق. عند الاقتصار على المطابقات كان F1 للفاعل المقيد 59.84% وللمفعول 34.81% ولنائب الفاعل 26.25%. يظهر الفرق حتى بعد تقييد المجموعتين بالطريقة نفسها. لا يعزل فرق المتوسطين أثر التقطيع سببيًا، لأن التقييد ينتقي عينتين مختلفتين. نحتاج إلى فصل اختلاف أسلوب الوسم، وتوزيع النصوص، وحضور اللواصق، وندرة المبني للمجهول بتجربة مستقلة. لا يوجد مرجع لثبوت السببية في هذه الوسوم.
+
+[سجل القياس](voice_external.json) يتضمن الأعداد والبصمات. مصدر مجموعة النقل [UD Arabic PUD من مساهمي CoNLL 2017 وUD](https://github.com/UniversalDependencies/UD_Arabic-PUD/tree/c606299bc9eb8baa6c61c8dd3efc9a0fbf73aa87) تحت [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/). اقتصر التحويل على محاذاة الوسوم وتجميع المقاييس. لم تدخل هذه المادة في تحديث الأوزان. الأمر التالي يفترض تطابق بصمة نقطة التحقق المعاد إنتاجها.
+
+```sh
+OPENBLAS_NUM_THREADS=1 python integrations/fiber116/voice_external.py /tmp/voice-replay/voice.npz /path/to/corpus /path/to/ar_pud-ud-test.conllu > /tmp/voice-transfer.json
+cmp integrations/fiber116/voice_external.json /tmp/voice-transfer.json
+```

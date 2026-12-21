@@ -12,6 +12,9 @@ LAW = 'nabt.causal-audit.v1'
 
 
 def validate(text, opt):
+    if type(opt) is dict and 'transition' in opt:
+        from .transition_gates import validate as validate_chain
+        return validate_chain(text, opt)
     if (type(opt) is not dict or set(opt) - {'dossier', 'withdraw', 'simulation'}
             or len(text.encode()) > 8192):
         raise ValueError('Expected bounded source and fixed audit options')
@@ -111,6 +114,13 @@ def analyze(text, source_id, opt):
     from .morph_limits import diagnose
     validate(text, opt)
     cuts = sorted(opt.get('withdraw', []))
+    if 'transition' in opt:
+        from .transition_gates import run
+        return dict(schema=LAW, source_id=source_id, source_sha256=sha256(text.encode()).hexdigest(),
+                    alphabet=ALPHABET_ID, tape=encode(text), withdrawn=cuts, status='DEFER',
+                    transition_trace=run(text, source_id, opt), authority='NONE', responsibility=None,
+                    action=None, world_truth=None, empirical_cause=None, human_review=False,
+                    chosen=None, exhaustive=False)
     name = opt.get('dossier')
     base, goals, frames, lookup = _linguistic(text, source_id, cuts)
     extra, checks = cases.dossier(name)
