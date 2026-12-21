@@ -94,7 +94,7 @@ def _uncertain_marks(text):
 
 
 REVIEW = Path(__file__).resolve().parents[2] / 'integrations/fiber116/lexical_review.json'
-REVIEW_PIN = '620b7258770fe12d3748fa718143ff7cb86cfbc62852d3f286f1ea559528c3fd'
+REVIEW_PIN = '59025dd0161552b99725ea0c8ecf8cd04715c04462e6244ba8b774c29f96b6a3'
 
 
 @lru_cache(maxsize=1)
