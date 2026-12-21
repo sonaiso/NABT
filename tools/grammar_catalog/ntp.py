@@ -12,6 +12,43 @@ MAX_OBSERVATION_TERMS = 128
 MAX_OBSERVATION_SOURCE_BYTES = 8192
 
 
+def _validate_fiber(inputs):
+    # Callers may withdraw evidence, never install a new witness or model.
+    if type(inputs) is not dict or set(inputs) not in ({'text'}, {'text', 'withdraw'}):
+        raise ValueError('Fiber116 accepts text and optional withdrawals only')
+    text = inputs['text']
+    if type(text) is not str or not text.strip() or len(text.encode()) > 8192:
+        raise ValueError('Fiber116 expects nonempty text up to 8192 UTF-8 bytes')
+    cut = inputs.get('withdraw', [])
+    if (type(cut) is not list or len(cut) > 32
+            or any(type(k) is not str or not k.strip() or len(k.encode()) > 128 for k in cut)
+            or len(set(cut)) != len(cut)):
+        raise ValueError('Fiber116 expects at most 32 unique bounded witness IDs')
+
+
+def _fiber_citations(inputs):
+    """Project isolated exact Arabic tokens without changing the sentence owner."""
+    from .document116 import lexicon, takmil
+    from .operations import exact_terms
+    text = inputs['text']
+    base = dict(scope='ISOLATED_CITATIONS_ONLY', source_sha256=sha256(text.encode()).hexdigest(),
+                occurrences=[], applications=[], chosen=None, sentence_authority=False,
+                max_terms=MAX_OBSERVATION_TERMS, max_term_codepoints=lexicon._MAX_INPUT)
+    # Fiber and Takmil have different witness namespaces. Never re-run an
+    # unconditional lexical grant against a withdrawn Fiber snapshot.
+    if inputs.get('withdraw'):
+        return dict(base, status='DEFER', reason='WITHDRAWAL')
+    terms = exact_terms(text)
+    if len(terms) > MAX_OBSERVATION_TERMS or any(len(t['surface']) > lexicon._MAX_INPUT for t in terms):
+        return dict(base, status='DEFER', reason='RESOURCE_LIMIT')
+    # Test spelling eligibility only. The projected strings and both spans
+    # come from the unmodified source, including repetitions and all marks.
+    rows = [t for t in terms if lexicon._read(t['surface'])]
+    summary = takmil.project_document(rows, [])
+    return dict(base, status='PROJECTED', occurrences=rows, summary=summary,
+                skipped_terms=len(terms) - len(rows))
+
+
 def validate(payload):
     from . import gateway_routes as routes
     if type(payload) is not dict or set(payload) != {'operation', 'input'}:
@@ -24,6 +61,8 @@ def validate(payload):
         source(payload['input'])
     elif op == 'think':
         routes.validate('text.read', payload['input'])
+    elif op == routes.FIBER_OPERATION:
+        _validate_fiber(payload['input'])
     elif op == routes.TAKMIL_OPERATION:
         from .document116.takmil import validate as validate_takmil
         validate_takmil(payload["input"])
@@ -347,6 +386,8 @@ def execute(route, payload, *, inside_worker=False):
     if route == 'ntp':
         p = validate(payload)
         operation, inputs = p['operation'], p['input']
+    elif route == routes.FIBER_OPERATION:
+        raise ValueError('Fiber116 requires the NTP envelope')
     elif route == routes.TAKMIL_OPERATION:
         raise ValueError("Takmil requires the NTP envelope")
     elif route == routes.DOCUMENT_OPERATION:
@@ -373,6 +414,8 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.FIBER_OPERATION:
+        result['lexical_projection'] = _fiber_citations(inputs)
     if operation == routes.TAKMIL_OPERATION:
         # Score the actual folded carrier, never a Unicode diagnostic or a
         # withdrawn proposal. Scoring has no vote on the lexical decision.
