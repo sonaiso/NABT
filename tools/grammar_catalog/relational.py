@@ -154,6 +154,7 @@ def validate(request):
     _limit(request.get("limit", 5))
     if "masdar_matrix" in request:
         from .masdar_matrix import validate as validate_masdar
+        SourceBlob(request.get("source_id", "input"), request["text"].encode())
         validate_masdar(request["masdar_matrix"])
     if "morphology_matrix" in request:
         from .morphology_matrix import validate as validate_morphology_matrix

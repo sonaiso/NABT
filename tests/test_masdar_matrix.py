@@ -1,6 +1,7 @@
 """Spelling, sense and authority are distinct at the relations boundary."""
 from collections import Counter
 from itertools import product
+import json
 from unittest import TestCase
 from tools.grammar_catalog import masdar_matrix as m, ntp, relational
 
@@ -94,6 +95,17 @@ class MasdarMatrixTests(TestCase):
                           if x['status']=='ATTESTED'], ['صِيَام'])
         self.assertEqual(read('سَهُلَ', **opts, withdraw=['T06.1'])[0]['status'],'DEFER')
         self.assertEqual(len(read('سَهُلَ', **opts)),1)
+
+    def test_published_request_is_accepted_by_inherited_readers(self):
+        sample = json.loads((m.ROOT/'examples/io_gateway/masdar_matrix.json').read_bytes())
+        body = sample['payload']['input']
+        self.assertEqual(sample, ntp.request('relations.analyze',body))
+        data = relational.analyze(body)
+        self.assertEqual(data['owner_failures'], {})
+        self.assertEqual([r['noun'] for r in data['masdar_matrix']['reference_candidates']],
+                         ['جَلْسَة', 'جِلْسَة'])
+        with self.assertRaises(ValueError):
+            ntp.request('relations.analyze',dict(body,source_id='bad-source'))
 
     def test_gateway_and_tamper(self):
         body = {'text':'جَلَسَ جِلْسَةً','masdar_matrix':{'verb':1,'noun':2}}
