@@ -43,7 +43,7 @@ class OpenSurfaceTests(TestCase):
     def test_dictionary_is_a_blinded_reference_not_a_disambiguator(self):
         data = json.loads(opened.REVIEW.read_bytes())
         self.assertFalse(data['human_review'])
-        self.assertEqual([x['id'] for x in data['cases']], list(range(1, 17)))
+        self.assertEqual([x['id'] for x in data['cases']], list(range(1, 21)))
         for t in data['cases']:
             self.assertIn(t['target'], t['text'])
             for read in (t['left'], t['right']):
@@ -51,13 +51,25 @@ class OpenSurfaceTests(TestCase):
                 self.assertTrue(read['source'].startswith('https://'))
                 self.assertEqual(read['ambiguous'], t['alignment'] is None)
             self.assertEqual(t['left']['pos'], t['right']['pos'])
-        self.assertEqual([x['id'] for x in data['cases'] if not x['alignment']], [11, 12])
+        self.assertEqual([x['id'] for x in data['cases'] if not x['alignment']], [11, 12, 20])
         r = opened.observe({'text': 'هذا البيت، وهذا البيت. الخاتم.'})['lexical']
         self.assertIsNone(r['chosen'])
         self.assertEqual([len(x['candidates']) for x in r['occurrences']], [2, 2, 1])
         self.assertNotEqual(r['occurrences'][0]['utf8_span'], r['occurrences'][1]['utf8_span'])
         with self.assertRaises(ValueError):
             opened._index(opened.REVIEW.read_bytes() + b' ')
+
+    def test_review_repair_keeps_prior_alternatives_and_does_not_resolve_a_use(self):
+        expected = {'العقد': {'contract', 'necklace', 'decade'},
+                    'علم': {'flag', 'know', 'discipline', 'knowledge'}}
+        for word, senses in expected.items():
+            report = opened.observe({'text': word})['lexical']
+            self.assertIsNone(report['chosen'])
+            self.assertFalse(report['exhaustive'])
+            refs = report['occurrences'][0]['candidates']
+            self.assertEqual({r['sense'] for r in refs}, senses)
+            self.assertNotIn(20, [r['case_id'] for r in refs])
+        self.assertEqual(opened.observe({'text': 'علمنا'})['lexical']['occurrences'], [])
 
     def test_inference_uses_exact_raw_input_and_never_supplies_evidence(self):
         s = 'سافرت ليلى إلى القاهرة.'
