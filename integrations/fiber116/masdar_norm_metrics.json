@@ -1,0 +1,80 @@
+{
+  "schema": "nabt.masdar.norms.v1",
+  "model_files": {
+    "config.json": "77494ef4de9d6450f94d566f5ccc63aedbcf6944b57ceedc6677f94cc315086d",
+    "tokenizer.model": "feff3deb3537c4a47b77585053ad2aa00484da7907b188e0111cbed1f4592e67",
+    "model.safetensors.index.json": "5c0fc5b9516a30cb7be7b43a77342d5b4b9bf48591b9e9485c9795a78955f361",
+    "model-00001-of-00003.safetensors": "8b665e3f2e218378d4932477709c17e52587b9c6223c84e4895a724012b4eae9",
+    "model-00002-of-00003.safetensors": "960bfd93156cafd55879e933eac752054505c2e192ab46b1df9ae273e7e9709f",
+    "model-00003-of-00003.safetensors": "70e110dbf804dd6835c7765702f1373c9f5f9dd605831d0822c98aec852b52fd"
+  },
+  "lane_sha256": "6a82de0e56251c699aefa4e2851e5f7abe5fa4841c0edcc6249c2a98180c6989",
+  "data": {
+    "eligible_per_label": [
+      333,
+      102
+    ],
+    "train_roots": 16,
+    "held_out_roots": 16,
+    "tokens": 86,
+    "padded_tokens": 96,
+    "split_sha256": "74aab13be0b91c2c81499f04c577737f017cc445e1553e3d1537e5066126d266"
+  },
+  "labels": [
+    "فَعْل",
+    "فُعُول"
+  ],
+  "readout_token_ids": [
+    [
+      289,
+      4584,
+      6881
+    ],
+    [
+      289,
+      25045,
+      14470
+    ]
+  ],
+  "baseline_majority_hits": 8,
+  "task": "binary Lane recording of one of two masdar shapes given raw past spelling",
+  "split": "balanced disjoint roots in this run, unknown pretraining overlap",
+  "trainable": "64 selected coordinates per RMSNorm vector in each of 32 blocks",
+  "step_count": 1,
+  "updated_layers": 32,
+  "edited_values": 4096,
+  "base_count": 7000559616,
+  "authority": "NONE",
+  "deployed": false,
+  "human_reviewed": false,
+  "patch_sha256": "250cce5fe6f8a73ff9dbca11c9d7d4605d6e5dfe9de0e2c369c2e756f68946a2",
+  "torch": "2.8.0+cpu",
+  "before": {
+    "train": {
+      "n": 16,
+      "hits": 8,
+      "class1_predictions": 6,
+      "bce": 0.6795747876167297
+    },
+    "test": {
+      "n": 16,
+      "hits": 8,
+      "class1_predictions": 4,
+      "bce": 0.771019458770752
+    }
+  },
+  "after": {
+    "train": {
+      "n": 16,
+      "hits": 9,
+      "class1_predictions": 5,
+      "bce": 0.6253230571746826
+    },
+    "test": {
+      "n": 16,
+      "hits": 9,
+      "class1_predictions": 3,
+      "bce": 0.7740249037742615
+    }
+  }
+}
