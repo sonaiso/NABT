@@ -136,6 +136,8 @@ def neural_features(np, h, focus, terms):
 DATA = Path(__file__).resolve().parent / "data" / "sanad116"
 CHECKPOINT = Path(__file__).resolve().parents[2] / "artifacts/local/sanad116"
 PINS = {
+    "joint3.npz": "83d2b87f54b7ed6d02183670342719fd1a25e65936b49ec2c87711869f0ae2b7",
+    "step3.json": "d682f8d8f16807dfe580dbfb09c8d536ca393acaea1908d62f9884603fec1c94",
     "adapted.npz": "7c6d15c48d4e1fde24324a24573d9b67ad914aff82fb5e5f7af3ee8b66b02f32",
     "contrast.json": "d58d4db76447af01c5263603c8e7d944fc31f1c4caa634bdc21e6dbe1be85d7a",
     "genera.tsv": "0e52266adad4a28f867a47c93d8cb2edea510d778aee48b7e4ccb6e4f6895c4b",
@@ -223,6 +225,10 @@ def review(text, terms):
     neural["adapter_sha256"] = PINS["adapted.npz"]
     neural["contrast_sha256"] = PINS["projection.npz"]
     base["allam"] = neural
+    step = CHECKPOINT / "step3"
+    active = step.is_symlink() or step.exists()
+    if active and (neural.get("backbone") != "STEP3" or not neural.get("paired4")):
+        return dict(base, status="DEFER", reason="STEP3_UNAVAILABLE")
     total = cpu
     if deep is not None:
         total = [
@@ -230,6 +236,15 @@ def review(text, terms):
             for s, t in zip(cpu, deep, strict=True)
         ]
     prediction = state(total)
+    if active:
+        proposal = neural["paired4"]
+        base["legacy_head_state"] = prediction
+        base["joint_sha256"] = PINS["joint3.npz"]
+        prediction = proposal["predicted_state"]
+        neural["topic_for_review"] = proposal["topic"]
+        if prediction not in LABELS3:
+            return dict(base, status="DEFER", reason="SEMANTIC_REVIEW_REQUIRED")
+
     return dict(
         base,
         status="REVIEW_ONLY" if prediction != "DEFER_TIE" else "DEFER",

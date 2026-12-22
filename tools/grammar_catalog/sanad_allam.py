@@ -1,7 +1,7 @@
 """Pinned ALLaM inference for the optional installed checkpoint, never an NTP route.
 
-Keep the original Sanad116 rank-8 residual, head and source features.
-Additional readout uses its residual states after the final RMS normalization.
+Keep the original Sanad116 rank-8 residual, head and source features. An
+installed full step also feeds the joint readout from the pre-adapter states.
 """
 
 import ctypes as ct
@@ -31,6 +31,8 @@ from .slge15 import spelling
 UNIT = 1000000
 LABELS = [f"{i:02}" for i in range(1, 16)]
 WHY = ["OK", "NONE", "NEGATED", "MENTION", "INCOMPLETE"]
+# Training order: five boundary tags, followed by the three clause states.
+HEAD_ROWS = [3303, 5046, 2418, 4263, 4254, 11879, 21668, 23738]
 pins = json.loads(policy.read_asset("pins.json"))
 
 
@@ -84,7 +86,13 @@ def linear(x, w):
         and x.dtype == w.dtype == np.uint16
     )
     if gemm is None:
-        return fp(x) @ fp(w).T
+        # Bound temporary FP32 storage on installations without oneDNN.
+        xf = fp(x)
+        y = np.empty((m, n), np.float32)
+        for start in range(0, n, 1024):
+            rows = slice(start, start + 1024)
+            y[:, rows] = xf @ fp(w[rows]).T
+        return y
     y = np.empty((m, n), np.float32)
     err = gemm(
         b"N",
@@ -128,6 +136,71 @@ def attention(q, k, v, bounds):
     return result.reshape(len(q), -1)
 
 
+class _Step3:
+    """Read the pinned signed step one tensor at a time, without merging shards."""
+
+    def __init__(self, folder, weights):
+        if not folder.is_dir() or folder.is_symlink() or folder.resolve() != folder:
+            raise ValueError("Invalid step directory")
+        self.folder = folder
+        manifest = json.loads(policy.read_asset("step3.json"))
+        self.tensors = manifest["tensors"]
+        if manifest["base_pins"] != pins or set(self.tensors) != set(weights):
+            raise ValueError("Step does not match the installed checkpoint")
+        # Catch missing files before running any layers. Each digest is checked
+        # on the actual bytes used, including the vocabulary projection.
+        for key, spec in self.tensors.items():
+            self._path(key + ".bits", spec["size"] // 8)
+            if spec["zeros"]:
+                self._path(key + ".zero", 4 * spec["zeros"])
+
+    def _path(self, name, size):
+        path = self.folder / name
+        if (
+            path.is_symlink()
+            or not path.is_file()
+            or path.resolve().parent != self.folder
+            or path.stat().st_size != size
+        ):
+            raise ValueError("Invalid step file " + name)
+        return path
+
+    def _read(self, name, size, digest):
+        blob = self._path(name, size).read_bytes()
+        if sha256(blob).hexdigest() != digest:
+            raise ValueError("Step digest mismatch " + name)
+        return blob
+
+    def signs(self, key, shape, rows=None):
+        spec = self.tensors[key]
+        if tuple(spec["shape"]) != shape:
+            raise ValueError("Step shape mismatch " + key)
+        size = spec["size"] // 8
+        raw = self._read(key + ".bits", size, spec["sha256"])
+        packed = np.frombuffer(raw, dtype="u1")
+        if rows is not None:
+            # Select before expanding. Embedding and output tables each have
+            # 64,000 rows, often only a handful of which are requested.
+            rows = np.asarray(rows)
+            packed = packed.reshape(shape[0], -1)[rows]
+            shape = (len(rows), shape[1])
+        # Bit 1 stores a negative gradient and hence an additive +1 in BF16.
+        bits = np.unpackbits(packed, bitorder="little").astype(np.uint16)
+        bits <<= 15
+        bits ^= np.uint16(0xBF80)
+        signs = bits.reshape(shape)
+        if spec["zeros"]:
+            mask = self._read(key + ".zero", 4 * spec["zeros"], spec["zero_sha256"])
+            indices = np.frombuffer(mask, dtype="<u4")
+            if rows is None:
+                bits[indices] = 0
+            else:
+                for index in indices:
+                    row, col = divmod(int(index), shape[1])
+                    signs[rows == row, col] = 0
+        return signs, np.float32(spec["step"])
+
+
 class Checkpoint:
     def __init__(self, folder):
         self.folder = Path(folder)
@@ -146,6 +219,10 @@ class Checkpoint:
         self.weights = json.loads(
             (self.folder / "model.safetensors.index.json").read_bytes()
         )["weight_map"]
+        step = self.folder / "step3"
+        self.step = (
+            _Step3(step, self.weights) if step.exists() or step.is_symlink() else None
+        )
         self.sp = sp.SentencePieceProcessor(
             model_file=str(self.folder / "tokenizer.model")
         )
@@ -201,31 +278,50 @@ class Checkpoint:
             words.append(len(keep))
         return np.array(flat), np.array(bounds), np.array(keep), np.array(words)
 
+    def values(self, key, rows=None):
+        w = self.get(key)
+        result = fp(w if rows is None else w[rows])
+        if self.step is not None:
+            signs, rate = self.step.signs(key, w.shape, rows)
+            result += rate * fp(signs)
+        return result
+
+    def project(self, x, key, rows=None):
+        w = self.get(key)
+        result = linear(x, w if rows is None else w[rows])
+        if self.step is not None:
+            # Accumulate the correction in FP32. Folding such a small update
+            # into the BF16 base weight first would round many updates away.
+            signs, rate = self.step.signs(key, w.shape, rows)
+            result += rate * linear(x, signs)
+        return result
+
     def forward(self, texts):
         ids, bounds, keep, words = self.tokenize(texts)
-        x = fp(self.get("model.embed_tokens.weight")[ids])
+        x = self.values("model.embed_tokens.weight", ids)
         pos = np.concatenate([np.arange(n, dtype=np.float32) for n in np.diff(bounds)])
         t = pos[:, None, None] * ((1e6) ** (-np.arange(64, dtype=np.float32) / 64))
         c, s = np.cos(t), np.sin(t)
         for layer in range(32):
 
             def w(n, layer=layer):
-                return self.get(f"model.layers.{layer}.{n}.weight")
+                return f"model.layers.{layer}.{n}.weight"
 
-            r = bf(rms_norm(x, fp(w("input_layernorm"))))
+            r = bf(rms_norm(x, self.values(w("input_layernorm"))))
 
             def proj(n, r=r, w=w):
-                return linear(r, w("self_attn." + n + "_proj")).reshape(len(r), 32, 128)
+                key = w("self_attn." + n + "_proj")
+                return self.project(r, key).reshape(len(r), 32, 128)
 
             q = rotate(proj("q"), c, s)
             k = rotate(proj("k"), c, s)
             o = attention(q, k, proj("v"), bounds)
             del q, k, r
-            x += linear(bf(o), w("self_attn.o_proj"))
+            x += self.project(bf(o), w("self_attn.o_proj"))
             del o
             if layer == 31:
                 x = x[keep].copy()
-            r = bf(rms_norm(x, fp(w("post_attention_layernorm"))))
+            r = bf(rms_norm(x, self.values(w("post_attention_layernorm"))))
             # Bound workspace even for the whole training batch.
             if layer == 31:
                 z = np.empty((len(x), 11008), np.uint16)
@@ -234,24 +330,33 @@ class Checkpoint:
             gate = w("mlp.gate_proj")
             for a in range(0, len(r), 2048):
                 sl = slice(a, a + 2048)
-                g = linear(r[sl], gate)
-                g /= 1 + np.exp(np.clip(-g, -80, 80))
-                g *= linear(r[sl], up)
+                g = self.project(r[sl], gate)
+                denom = 1 + np.exp(np.clip(-g, -80, 80))
+                if self.step is None:
+                    g /= denom
+                else:
+                    # Preserve the full-step training graph's rounding order.
+                    g *= 1 / denom
+                g *= self.project(r[sl], up)
                 tmp = bf(g)
                 if layer == 31:
                     z[sl] = tmp
-                x[sl] += linear(tmp, down)
-                del g, tmp
+                x[sl] += self.project(tmp, down)
+                del g, tmp, denom
             del r, up, gate, down
             if not np.isfinite(x).all():
                 raise ValueError(layer)
-        return {
+        result = {
             "x": x,
             "z": z,
-            "norm": fp(self.get("model.norm.weight")).copy(),
+            "norm": self.values("model.norm.weight"),
             "words": words,
             "keys": np.array([sha256(t.encode()).hexdigest() for t in texts]),
         }
+        if self.step is not None:
+            h = bf(rms_norm(x, result["norm"]))
+            result["logits"] = self.project(h, "lm_head.weight", HEAD_ROWS)
+        return result
 
 
 def clean(x):
@@ -571,7 +676,10 @@ def array_asset(name):
 
 def infer(text, terms, focus, folder):
     packet = json.loads(gzip.decompress(policy.read_asset("prior.json.gz")))
-    raw = Checkpoint(folder).forward([text])
+    net = Checkpoint(folder)
+    raw = net.forward([text])
+    if raw["words"].tolist() != [0, len(terms) + 1] or terms != chars(text):
+        raise ValueError("Word alignment mismatch")
     u, ctx = forward(raw["x"], fp(raw["z"]), raw["norm"], array_asset("adapted.npz"))
     options, design_matrix = design(text)
     joint, reason = scores(u, design_matrix)
@@ -600,6 +708,7 @@ def infer(text, terms, focus, folder):
     info = {
         "status": "RAN",
         "source": "ALLaM-7B-Instruct-preview",
+        "backbone": "STEP3" if net.step is not None else "BASE",
         "layers": 32,
         "rank": 8,
         "reason": WHY[why],
@@ -618,4 +727,50 @@ def infer(text, terms, focus, folder):
         extra = vector @ projection["W"] + projection["B"]
         if not np.isfinite(extra).all():
             raise ValueError("Nonfinite contrast score")
+    if net.step is not None:
+        from .paired4 import propose as paired_propose, route
+
+        info["step3_sha256"] = policy.PINS["step3.json"]
+        current = paired_propose(
+            text,
+            raw["x"],
+            raw["z"],
+            raw["norm"],
+            terms=terms,
+            focus=focus,
+            options=options,
+            old_scores=combined,
+            logits=raw["logits"],
+            extra=extra,
+            np=np,
+        )
+        old_topic, old_state = None, None
+        if current["meaning"]["relation"] not in ("QUANTITY", "ORDER", "ANALOGY"):
+            # Old projections alone do not reproduce the old span if the
+            # backbone changed. Evaluate the immutable base for that path.
+            net.step = None
+            frozen = net.forward([text])
+            u0, ctx0 = forward(
+                frozen["x"], fp(frozen["z"]), frozen["norm"], array_asset("adapted.npz")
+            )
+            scores0, _ = scores(u0, design_matrix)
+            rank0 = scores0[:, :15] + 0.5 * prior
+            if not anchors:
+                raise ValueError("Missing original span")
+            h0, k0 = divmod(int(rank0[anchors].argmax()), 15)
+            old_topic = candidate(anchors[h0], k0)
+            v0 = policy.neural_features(np, ctx0[-1], focus, terms)
+            dense = v0 @ projection["W"] + projection["B"]
+            if not np.isfinite(dense).all():
+                raise ValueError("Invalid base score")
+            params = json.loads(policy.read_asset("contrast.json"))
+            surface = policy.logits(policy.sparse(text, terms, encode), params)
+            old_state = policy.state(
+                [
+                    a + params["neural_multiplier"] * round(float(b) * params["unit"])
+                    for a, b in zip(surface, dense, strict=True)
+                ]
+            )
+        info["paired4"] = route(text, current, old_topic, old_state)
+        info["base_replayed"] = old_state is not None
     return info, extra
