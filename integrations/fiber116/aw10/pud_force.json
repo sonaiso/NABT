@@ -1,0 +1,141 @@
+{
+  "authority": "NONE",
+  "limitation_ar": "العينة قليلة الاستفهام. لا تدل علامة الوقف وحدها على قصد المتكلم، ولا يمثل غيابها خبرا بالضرورة. قد يكون الاستفهام منقولا أو إنكاريا. هذه ملاحظة نقل من عبارات مصنوعة إلى جمل أطول، دون تحكيم بشري للأسلوب.",
+  "opener_terms": [
+    "ألم",
+    "ألن",
+    "أليس",
+    "أليست",
+    "أي",
+    "أيمكن",
+    "أين",
+    "كم",
+    "كيف",
+    "لماذا",
+    "ما",
+    "ماذا",
+    "متى",
+    "من",
+    "هل"
+  ],
+  "reports": {
+    "padt": {
+      "always_non_question": {
+        "fn": 5,
+        "fp": 0,
+        "macro_f1": 0.4981549815498155,
+        "negative_f1": 0.996309963099631,
+        "positive_f1": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "specificity": 1.0,
+        "tn": 675,
+        "tp": 0
+      },
+      "distinct_after_strip": 674,
+      "empty_after_strip": 0,
+      "exact_training_overlap_after_strip": 0,
+      "internal_question_mark": 1,
+      "model": {
+        "fn": 4,
+        "fp": 90,
+        "macro_f1": 0.47323312236286924,
+        "negative_f1": 0.9256329113924051,
+        "positive_f1": 0.020833333333333332,
+        "precision": 0.01098901098901099,
+        "recall": 0.2,
+        "specificity": 0.8666666666666667,
+        "tn": 585,
+        "tp": 1
+      },
+      "n": 680,
+      "opener": {
+        "fn": 4,
+        "fp": 3,
+        "macro_f1": 0.6085204375359816,
+        "negative_f1": 0.9948186528497409,
+        "positive_f1": 0.2222222222222222,
+        "precision": 0.25,
+        "recall": 0.2,
+        "specificity": 0.9955555555555555,
+        "tn": 672,
+        "tp": 1
+      },
+      "outside_diagnostic_scope": 541,
+      "predicted_styles": {
+        "amr": 53,
+        "istifham": 91,
+        "khabar": 519,
+        "nahy": 1,
+        "nida": 1,
+        "other_insha": 14,
+        "tamanni": 1
+      },
+      "questions": 5,
+      "source_sha256": "aeb58c1597411fa746c946d6d16b30b7a6bce442a5b73f4f27c11d26589ceaf4"
+    },
+    "pud": {
+      "always_non_question": {
+        "fn": 12,
+        "fp": 0,
+        "macro_f1": 0.4969818913480885,
+        "negative_f1": 0.993963782696177,
+        "positive_f1": 0.0,
+        "precision": null,
+        "recall": 0.0,
+        "specificity": 1.0,
+        "tn": 988,
+        "tp": 0
+      },
+      "distinct_after_strip": 1000,
+      "empty_after_strip": 0,
+      "exact_training_overlap_after_strip": 0,
+      "internal_question_mark": 1,
+      "model": {
+        "fn": 3,
+        "fp": 264,
+        "macro_f1": 0.4537363817707534,
+        "negative_f1": 0.8443148688046648,
+        "positive_f1": 0.06315789473684211,
+        "precision": 0.03296703296703297,
+        "recall": 0.75,
+        "specificity": 0.7327935222672065,
+        "tn": 724,
+        "tp": 9
+      },
+      "n": 1000,
+      "opener": {
+        "fn": 3,
+        "fp": 34,
+        "macro_f1": 0.6541247955129703,
+        "negative_f1": 0.9809768637532134,
+        "positive_f1": 0.32727272727272727,
+        "precision": 0.20930232558139536,
+        "recall": 0.75,
+        "specificity": 0.9655870445344129,
+        "tn": 954,
+        "tp": 9
+      },
+      "outside_diagnostic_scope": 681,
+      "predicted_styles": {
+        "amr": 131,
+        "istifham": 273,
+        "khabar": 487,
+        "nahy": 32,
+        "nida": 6,
+        "other_insha": 66,
+        "tamanni": 5
+      },
+      "questions": 12,
+      "source_sha256": "a6d574a46815f6d6e7fa2e92944a2bbde0acaad5013010d92a99f1ef711ce17b"
+    }
+  },
+  "style_arrays_sha256": {
+    "style_classes": "5fb93dd544c1b3f883af97ae2580880d371873c0b6a45095441f9e22ab36050e",
+    "style_q": "e5e27d980ff02cb1c78655dd884f0874ec1f89931311508f9792243fdd7e9703",
+    "style_s": "2d25eb937ae611980645932ed86fa6e771e8f9045c7a80602ac2456ae1e3eacb",
+    "style_support": "757bd6dc39cf1e47c18c83c139e28776cdc710e7ad66b5e652b83b0d812341cd"
+  },
+  "style_train_count": 84,
+  "target": "Final ؟ or ? before removal of all trailing punctuation and whitespace. All other endings count as negative. Only a predicted istifham counts positive."
+}

@@ -1,0 +1,233 @@
+{
+ "factor": {
+  "paths": 102,
+  "outputs": 95,
+  "teacher_outputs": 101,
+  "splits": {
+   "train": {
+    "n": 918,
+    "unique": 864,
+    "unique_correct": 864,
+    "unique_teacher_agreement": 864,
+    "contains_gold": 864,
+    "candidate_replays": 864,
+    "other_lost": 0,
+    "deferred": 54
+   },
+   "lexical": {
+    "n": 255,
+    "deferred": 20,
+    "contains_gold": 232,
+    "unique": 219,
+    "unique_correct": 216,
+    "unique_teacher_agreement": 215,
+    "candidate_replays": 251,
+    "other_lost": 21,
+    "ambiguous": 16
+   },
+   "event": {
+    "n": 24,
+    "deferred": 11,
+    "contains_gold": 12,
+    "unique": 12,
+    "unique_correct": 11,
+    "unique_teacher_agreement": 9,
+    "candidate_replays": 14,
+    "other_lost": 2,
+    "ambiguous": 1
+   },
+   "fresh": {
+    "n": 100,
+    "unique": 57,
+    "unique_correct": 49,
+    "unique_teacher_agreement": 36,
+    "contains_gold": 72,
+    "candidate_replays": 112,
+    "other_lost": 39,
+    "deferred": 19,
+    "ambiguous": 24
+   },
+   "raw": {
+    "n": 100,
+    "unique": 42,
+    "unique_correct": 32,
+    "unique_teacher_agreement": 2,
+    "contains_gold": 39,
+    "candidate_replays": 58,
+    "other_lost": 7,
+    "deferred": 50,
+    "ambiguous": 8
+   },
+   "quoted": {
+    "n": 100,
+    "unique": 99,
+    "unique_correct": 99,
+    "unique_teacher_agreement": 98,
+    "contains_gold": 100,
+    "candidate_replays": 101,
+    "other_lost": 0,
+    "ambiguous": 1
+   }
+  },
+  "examples": [
+   {
+    "text": "نَقَشَ النَّحَّاتُ الزَّهْرَةَ بِإِزْمِيلٍ.",
+    "candidate": 81,
+    "paths": [
+     51
+    ],
+    "withdrawn": {
+     "head=011100000": [
+      [
+       0,
+       12
+      ]
+     ]
+    },
+    "after": []
+   },
+   {
+    "text": "اِمْتَدَّ الْجِسْرُ إِلَى الْجَزِيرَةِ.",
+    "candidate": 3,
+    "paths": [
+     101
+    ],
+    "withdrawn": {
+     "quote=0": [
+      [
+       0,
+       74
+      ]
+     ]
+    },
+    "after": []
+   },
+   {
+    "text": "تَفَتَّحَ اللَّوْزُ فِي الْبُسْتَانِ.",
+    "candidate": 14,
+    "paths": [
+     10
+    ],
+    "withdrawn": {
+     "head=010001000": [
+      [
+       0,
+       18
+      ]
+     ]
+    },
+    "after": []
+   },
+   {
+    "text": "رُبَّ بَذْرَةٍ صَغِيرَةٍ أَثْمَرَتْ.",
+    "candidate": 6,
+    "paths": [
+     22
+    ],
+    "withdrawn": {
+     "quote=0": [
+      [
+       0,
+       68
+      ]
+     ]
+    },
+    "after": []
+   }
+  ]
+ },
+ "style": {
+  "paths": 24,
+  "outputs": 6,
+  "teacher_outputs": 7,
+  "splits": {
+   "train": {
+    "n": 84,
+    "deferred": 33,
+    "contains_gold": 51,
+    "unique": 51,
+    "unique_correct": 51,
+    "unique_teacher_agreement": 51,
+    "candidate_replays": 51,
+    "other_lost": 0
+   },
+   "test": {
+    "n": 42,
+    "unique": 23,
+    "unique_correct": 16,
+    "unique_teacher_agreement": 17,
+    "contains_gold": 17,
+    "candidate_replays": 27,
+    "other_lost": 0,
+    "deferred": 17,
+    "ambiguous": 2
+   }
+  },
+  "examples": [
+   {
+    "text": "انطفأ المصباح الخلفي",
+    "candidate": "amr",
+    "paths": [
+     17
+    ],
+    "withdrawn": {
+     "prefix=010000000011100000": [
+      [
+       0,
+       10
+      ]
+     ]
+    },
+    "after": []
+   },
+   {
+    "text": "لماذا انطفأ المصباح الخلفي",
+    "candidate": "amr",
+    "paths": [
+     17
+    ],
+    "withdrawn": {
+     "prefix=010000000011100000": [
+      [
+       11,
+       21
+      ]
+     ]
+    },
+    "after": []
+   },
+   {
+    "text": "هل الزجاج هش",
+    "candidate": "istifham",
+    "paths": [
+     5
+    ],
+    "withdrawn": {
+     "first=011100100011011000": [
+      [
+       0,
+       4
+      ]
+     ]
+    },
+    "after": []
+   },
+   {
+    "text": "ألم يعتذر المدير عن الغياب",
+    "candidate": "istifham",
+    "paths": [
+     8
+    ],
+    "withdrawn": {
+     "head=10000000000011000100011": [
+      [
+       0,
+       6
+      ]
+     ]
+    },
+    "after": []
+   }
+  ]
+ }
+}
