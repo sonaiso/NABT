@@ -91,7 +91,7 @@ SOFTWARE.
 
 ## Fiber116 research inputs and weights
 
-The eight modified ALLaM BF16 rows use the attribution and Apache 2.0
+The active and archived sets of eight modified ALLaM BF16 rows use the attribution and Apache 2.0
 license in integrations/fiber116/rows.json and LICENSE-ALLaM.txt.
 The separate contextual observer is for noncommercial research. The
 PADT-trained tools/grammar_catalog/data/fiber116_raw_v1.json, its
@@ -116,3 +116,20 @@ Lane-derived data and experimental outputs are attributed under
 [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
 No ALLaM checkpoint is included. Lexicographic references and paraphrased
 usage notes are listed per case in `masdar_inventory.json`.
+
+The Thought116 experiment uses the HUMAIN ALLaM Fiber116-v2 checkpoint
+identified in integrations/fiber116/needs_run/metrics.json. Its eight cue
+categories, synthetic sentences, predictions and evaluation protocol are
+described in docs/THOUGHT116_AR.md. The learned readout and last-block
+RMSNorm deltas are experimental, and are not distributed in this repository.
+
+The full-step study records aggregate training and evaluation outputs.
+No model shards or parameter deltas are included. See docs/FULLSTEP_AR.md.
+For the natural-corpus audit the two independently attributed, text-free
+sets of locations and provisional codes retain their respective source
+terms as documented in integrations/fiber116/MOTIVES_UD_AR.md.
+
+The full ALLaM serving adapter uses the same pinned HUMAIN checkpoint.
+The new comparison, test cases and integer margin reports are in the
+repository. No model shards, trained probe or private update are included.
+See docs/ALLAM_RUNTIME_AR.md for the deployment boundary.

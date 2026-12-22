@@ -1,0 +1,446 @@
+{
+  "additional_features": [
+    "active_on_required_positive",
+    "active_on_required_negative",
+    "active_on_blocker_positive",
+    "active_on_blocker_negative",
+    "active_same_key_positive",
+    "active_same_key_negative"
+  ],
+  "authority": "NONE",
+  "collision": "Both binary labels for a vector within one split",
+  "domain": "Installed authored graphs, zero or one prior withdrawal, all goals",
+  "limitations": [
+    "Dependent rows within source families",
+    "No free-text input",
+    "Path alternatives pooled",
+    "No action or empirical causal inference"
+  ],
+  "min_errors": "Sum of minority label counts per vector within one split",
+  "overlap": "Full integer input vector, before scaling, against training",
+  "post_hoc_dropped_constant": [
+    "goal_paths"
+  ],
+  "results": {
+    "dev": {
+      "conflicting_vectors": 0,
+      "distinct_vectors": 42,
+      "gained_pass": 0,
+      "lost_pass": 46,
+      "min_errors_for_vectors": 0,
+      "mlp_novel": {
+        "accuracy": 1.0,
+        "errors": 0,
+        "f1_change": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "missed_gains": 0,
+        "missed_losses": 0,
+        "tn": 62,
+        "tp": 11
+      },
+      "novel_rows": 73,
+      "post_hoc": {
+        "mlp_drop_constant": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 164,
+          "tp": 46
+        },
+        "mlp_static_drop_constant": {
+          "accuracy": 0.780952,
+          "errors": 46,
+          "f1_change": 0.646154,
+          "fn": 4,
+          "fp": 42,
+          "missed_gains": 0,
+          "missed_losses": 4,
+          "tn": 122,
+          "tp": 42
+        },
+        "pooled_signed_counts": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 164,
+          "tp": 46
+        }
+      },
+      "rows": 210,
+      "rows_matching_train_vectors": 137,
+      "scores": {
+        "majority": {
+          "accuracy": 0.780952,
+          "errors": 46,
+          "f1_change": 0.0,
+          "fn": 46,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 46,
+          "tn": 164,
+          "tp": 0
+        },
+        "mlp": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 164,
+          "tp": 46
+        },
+        "mlp_static": {
+          "accuracy": 0.814286,
+          "errors": 39,
+          "f1_change": 0.672269,
+          "fn": 6,
+          "fp": 33,
+          "missed_gains": 0,
+          "missed_losses": 6,
+          "tn": 131,
+          "tp": 40
+        },
+        "reachable": {
+          "accuracy": 0.666667,
+          "errors": 70,
+          "f1_change": 0.567901,
+          "fn": 0,
+          "fp": 70,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 94,
+          "tp": 46
+        },
+        "reachable_no_prior": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 164,
+          "tp": 46
+        }
+      },
+      "shared_source_texts_with_train": 0,
+      "source_families": 2,
+      "unchanged": 164
+    },
+    "heldout": {
+      "conflicting_vectors": 25,
+      "distinct_vectors": 291,
+      "gained_pass": 6,
+      "lost_pass": 2467,
+      "min_errors_for_vectors": 97,
+      "mlp_by_case": {
+        "device": {
+          "accuracy": 0.902222,
+          "errors": 110,
+          "f1_change": 0.758772,
+          "fn": 76,
+          "fp": 34,
+          "missed_gains": 0,
+          "missed_losses": 76,
+          "tn": 842,
+          "tp": 173
+        },
+        "exercise": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 3974,
+          "tp": 866
+        },
+        "opposed": {
+          "accuracy": 0.997732,
+          "errors": 12,
+          "f1_change": 0.992908,
+          "fn": 0,
+          "fp": 12,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 4438,
+          "tp": 840
+        },
+        "out_of_scope": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 4322,
+          "tp": 518
+        }
+      },
+      "mlp_novel": {
+        "accuracy": 0.985124,
+        "errors": 122,
+        "f1_change": 0.958162,
+        "fn": 76,
+        "fp": 46,
+        "missed_gains": 0,
+        "missed_losses": 76,
+        "tn": 6682,
+        "tp": 1397
+      },
+      "novel_rows": 8201,
+      "post_hoc": {
+        "mlp_drop_constant": {
+          "accuracy": 0.99242,
+          "errors": 122,
+          "f1_change": 0.975183,
+          "fn": 76,
+          "fp": 46,
+          "missed_gains": 0,
+          "missed_losses": 76,
+          "tn": 13576,
+          "tp": 2397
+        },
+        "mlp_static_drop_constant": {
+          "accuracy": 0.92246,
+          "errors": 1248,
+          "f1_change": 0.75539,
+          "fn": 546,
+          "fp": 702,
+          "missed_gains": 6,
+          "missed_losses": 540,
+          "tn": 12920,
+          "tp": 1927
+        },
+        "pooled_signed_counts": {
+          "accuracy": 0.992917,
+          "errors": 114,
+          "f1_change": 0.976678,
+          "fn": 86,
+          "fp": 28,
+          "missed_gains": 6,
+          "missed_losses": 80,
+          "tn": 13594,
+          "tp": 2387
+        }
+      },
+      "rows": 16095,
+      "rows_matching_train_vectors": 7894,
+      "scores": {
+        "majority": {
+          "accuracy": 0.84635,
+          "errors": 2473,
+          "f1_change": 0.0,
+          "fn": 2473,
+          "fp": 0,
+          "missed_gains": 6,
+          "missed_losses": 2467,
+          "tn": 13622,
+          "tp": 0
+        },
+        "mlp": {
+          "accuracy": 0.99242,
+          "errors": 122,
+          "f1_change": 0.975183,
+          "fn": 76,
+          "fp": 46,
+          "missed_gains": 0,
+          "missed_losses": 76,
+          "tn": 13576,
+          "tp": 2397
+        },
+        "mlp_static": {
+          "accuracy": 0.926375,
+          "errors": 1185,
+          "f1_change": 0.744226,
+          "fn": 749,
+          "fp": 436,
+          "missed_gains": 6,
+          "missed_losses": 743,
+          "tn": 13186,
+          "tp": 1724
+        },
+        "reachable": {
+          "accuracy": 0.828208,
+          "errors": 2765,
+          "f1_change": 0.641421,
+          "fn": 0,
+          "fp": 2765,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 10857,
+          "tp": 2473
+        },
+        "reachable_no_prior": {
+          "accuracy": 0.964275,
+          "errors": 575,
+          "f1_change": 0.892059,
+          "fn": 97,
+          "fp": 478,
+          "missed_gains": 0,
+          "missed_losses": 97,
+          "tn": 13144,
+          "tp": 2376
+        }
+      },
+      "shared_source_texts_with_train": 0,
+      "source_families": 2,
+      "unchanged": 13622
+    },
+    "train": {
+      "conflicting_vectors": 0,
+      "distinct_vectors": 185,
+      "gained_pass": 18,
+      "lost_pass": 894,
+      "min_errors_for_vectors": 0,
+      "post_hoc": {
+        "mlp_drop_constant": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 4781,
+          "tp": 912
+        },
+        "mlp_static_drop_constant": {
+          "accuracy": 0.917969,
+          "errors": 467,
+          "f1_change": 0.742131,
+          "fn": 240,
+          "fp": 227,
+          "missed_gains": 5,
+          "missed_losses": 235,
+          "tn": 4554,
+          "tp": 672
+        },
+        "pooled_signed_counts": {
+          "accuracy": 0.996838,
+          "errors": 18,
+          "f1_change": 0.990033,
+          "fn": 18,
+          "fp": 0,
+          "missed_gains": 18,
+          "missed_losses": 0,
+          "tn": 4781,
+          "tp": 894
+        }
+      },
+      "rows": 5693,
+      "scores": {
+        "majority": {
+          "accuracy": 0.839803,
+          "errors": 912,
+          "f1_change": 0.0,
+          "fn": 912,
+          "fp": 0,
+          "missed_gains": 18,
+          "missed_losses": 894,
+          "tn": 4781,
+          "tp": 0
+        },
+        "mlp": {
+          "accuracy": 1.0,
+          "errors": 0,
+          "f1_change": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 4781,
+          "tp": 912
+        },
+        "mlp_static": {
+          "accuracy": 0.917969,
+          "errors": 467,
+          "f1_change": 0.742131,
+          "fn": 240,
+          "fp": 227,
+          "missed_gains": 5,
+          "missed_losses": 235,
+          "tn": 4554,
+          "tp": 672
+        },
+        "reachable": {
+          "accuracy": 0.863692,
+          "errors": 776,
+          "f1_change": 0.701538,
+          "fn": 0,
+          "fp": 776,
+          "missed_gains": 0,
+          "missed_losses": 0,
+          "tn": 4005,
+          "tp": 912
+        },
+        "reachable_no_prior": {
+          "accuracy": 0.973652,
+          "errors": 150,
+          "f1_change": 0.922441,
+          "fn": 20,
+          "fp": 130,
+          "missed_gains": 0,
+          "missed_losses": 20,
+          "tn": 4651,
+          "tp": 892
+        }
+      },
+      "source_families": 4,
+      "unchanged": 4781
+    }
+  },
+  "schema": "nabt.witness-revision-probe.v1",
+  "split": {
+    "dev": [
+      "notice",
+      "commission"
+    ],
+    "heldout": [
+      "device",
+      "exercise",
+      "opposed",
+      "out_of_scope"
+    ],
+    "train": [
+      "lamp",
+      "prior_crack",
+      "count",
+      "rival_cues",
+      "door",
+      "necessity"
+    ]
+  },
+  "static_features": [
+    "direct",
+    "upstream",
+    "positive_witness",
+    "norm_witness",
+    "blocker_key",
+    "goal_paths",
+    "required_keys",
+    "blocker_keys"
+  ],
+  "target": "PASS membership changes after one active witness withdrawal",
+  "training": {
+    "epochs": 250,
+    "hidden": 16,
+    "learning_rate": 0.02,
+    "optimizer": "full-batch Adam",
+    "seed": 116,
+    "threshold": 0.5
+  }
+}

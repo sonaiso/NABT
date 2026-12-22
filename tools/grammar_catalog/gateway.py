@@ -56,6 +56,8 @@ def validate_request(request):
     if type(request) is not dict or set(request) != {"schema", "route", "payload"} or request["schema"] != REQUEST_SCHEMA:
         raise ValueError("Expected the sole NABT I/O request envelope")
     gateway_routes.validate(request["route"], request["payload"])
+    from .allam116 import requested
+    requested(request)
     return deepcopy(request)
 
 
@@ -186,6 +188,15 @@ def run(request):
     before = digest(snapshot())
     links = gateway_links.build(request["route"])
     execution = invoke_bounded("gateway-worker", {"request": request, "snapshot_sha256": before}, maximum_request=MAX_REQUEST+1024)
+    from .allam116 import attach
+    try:
+        attach(request, execution)
+    except (ResourceLimit, TimeoutError, MemoryError):
+        execution = dict(execution_status='RESOURCE_LIMIT', code='ALLAM_BUDGET',
+                         semantic_rank_promoted=False)
+    except (OSError, ValueError, KeyError, TypeError):
+        execution = dict(execution_status='WORKER_ERROR', code='ALLAM_UNAVAILABLE',
+                         semantic_rank_promoted=False)
     if digest(snapshot()) != before:
         raise ValueError("SOURCE_CHANGED_DURING_IO")
     result = {"schema": RESULT_SCHEMA, "policy": POLICY, "request": request,

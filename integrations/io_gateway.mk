@@ -150,3 +150,35 @@ masdar-matrix:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/masdar_check.py --lean "$(LEAN)"
 
 check relational-bridge: masdar-matrix
+
+.PHONY: causal-audit
+causal-audit:
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/TransitionGates.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Revision.lean
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_causal_audit tests.test_causal_revision tests.test_transition_gates tests.test_causal_models tests.test_morph_limits -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_causal.py --lean "$(LEAN)"
+
+check relational-bridge: causal-audit
+
+.PHONY: thought116
+thought116:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_thought116 -v
+	$(PYTHON) -B integrations/fiber116/verify_need_spans.py integrations/fiber116/needs116.json integrations/fiber116/needs_run
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_thought.py --lean "$(LEAN)"
+
+check relational-bridge: thought116
+
+.PHONY: fullstep-audit
+fullstep-audit:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_fullstep -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_fullstep.py --lean "$(LEAN)"
+
+check relational-bridge: fullstep-audit
+
+.PHONY: serving116-audit
+serving116-audit:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_serving116 -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_serving_lean.py --lean "$(LEAN)"
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/compare_serving.py --lean "$(LEAN)"
+
+check relational-bridge: serving116-audit
