@@ -98,6 +98,9 @@ def observe(surface):
         return dict(base, status='DEFER', reason='RESOURCE_LIMIT')
     except (OSError, ValueError):
         return dict(base, status='DEFER', reason='MODEL_UNAVAILABLE')
+    # Preserve the entire lexical review and isolate the learned recommendation.
+    from . import sanad116
+    base['sanad'] = sanad116.review(text, terms)
     base.update(model_sha256=MODEL_PIN, matrix_sha256=MATRIX_PIN, occurrences=hits)
     for key in sorted({r['criterion'] for r in hits}):
         item = rows[key]

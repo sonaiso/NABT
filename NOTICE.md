@@ -116,3 +116,13 @@ Lane-derived data and experimental outputs are attributed under
 [CC BY-SA 3.0 US](https://creativecommons.org/licenses/by-sa/3.0/us/).
 No ALLaM checkpoint is included. Lexicographic references and paraphrased
 usage notes are listed per case in `masdar_inventory.json`.
+
+## Sanad116 review
+
+The optional inference path uses an operator-supplied copy of
+[ALLaM-7B-Instruct-preview by Humain](https://huggingface.co/humain-ai/ALLaM-7B-Instruct-preview/tree/a28dd1e67420cde72d3629c8633a974cf7d9c366).
+The checkpoint and tokenizer are external to this repository. Consult the
+upstream terms before use. The base weights and tokenizer are not redistributed
+here. The Sanad116 adapter, span reader, genus features and contrast readouts
+are local research artifacts. The repository license does not grant rights
+to external models.

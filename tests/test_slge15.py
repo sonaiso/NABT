@@ -98,6 +98,7 @@ class SLGE15(TestCase):
         cut = read(text,withdraw=['identity'])
         self.assertEqual(cut['slge_observation']['reason'],'WITHDRAWAL')
         self.assertEqual(cut['slge_observation']['occurrences'],[])
+        self.assertNotIn('sanad', cut['slge_observation'])
         self.assertIsNone(cut['owner_result']['advisory'])
         self.assertEqual(before,read(text))
         for key, val in [('slge_review',1),('slge_review','yes'),('route_states',[1]),
@@ -118,3 +119,60 @@ class SLGE15(TestCase):
             r = slge.observe(fiber116_open.observe({'text':s}))
             self.assertEqual(r['reason'],reason)
             self.assertFalse(r['occurrences'])
+
+
+class SanadReview(TestCase):
+    def setUp(self):
+        from tools.grammar_catalog import sanad116
+        self.module = sanad116
+        self.text = 'قررت المدرسة فتح المختبر، ولا نعلم هل حضر المشرف.'
+        self.start = mock.patch.object(sanad116, 'CHECKPOINT', Path('/missing-sanad-checkpoint'))
+        self.start.start()
+        self.addCleanup(self.start.stop)
+
+    def test_scope_fallback_and_non_authority(self):
+        review = read(self.text)['slge_observation']
+        s = review['sanad']
+        self.assertEqual(s['source_sha256'], review['source_sha256'])
+        self.assertEqual(s['channel'], 'CV116')
+        self.assertEqual(s['allam']['status'], 'CHECKPOINT_NOT_INSTALLED')
+        self.assertEqual(s['predicted_state'], 'INCOMPLETE')
+        self.assertEqual(s['qualifier']['surface'], 'ولا نعلم هل حضر المشرف')
+        a, b = s['qualifier']['utf8_span']
+        self.assertEqual(self.text.encode()[a:b].decode(), s['qualifier']['surface'])
+        self.assertEqual((s['authority'], s['licensed'], s['chosen'], s['application']),
+                         ('NONE', False, None, 'PENDING'))
+        for key in ('sanad', 'predicted_state', 'checkpoint', 'qualifier'):
+            with self.assertRaises(ValueError):
+                ntp.request('fiber116', {'text': self.text, key: 'SUFFICIENT'})
+
+    def test_scope_withdrawal_and_replay(self):
+        before = read(self.text)
+        for t in ('تنجح التجربة، «لا يوجد مانع».', 'تنجح التجربة، هل يوجد مانع؟',
+                  'English test, multiple words.', 'قررت المدرسة فتح المختبر.', 'قالت «نعم، بشرط».',
+                  'فتح المختبر، ولا نعلم، هل حضر المشرف.'):
+            s = read(t)['slge_observation']['sanad']
+            self.assertEqual(s['status'], 'DEFER')
+            self.assertIsNone(s['predicted_state'])
+        cut = slge.observe(fiber116_open.observe(dict(text=self.text, withdraw=['identity'])))
+        self.assertEqual(cut['reason'], 'WITHDRAWAL')
+        self.assertNotIn('sanad', cut)
+        self.assertEqual(before, read(self.text))
+
+    def test_pins_and_lexical_independence(self):
+        for name in self.module.PINS:
+            self.module.read_asset(name)
+        text = 'جاء مفهوم العدد، ولا نعلم هل اكتمل النص.'
+        old = read(text)['slge_observation']
+        self.assertTrue(old['occurrences'])
+        with mock.patch.dict(self.module.PINS, {'contrast.json': '0'*64}):
+            new = read(text)['slge_observation']
+        self.assertEqual(new['sanad']['reason'], 'MODEL_UNAVAILABLE')
+        self.assertIsNone(new['sanad']['predicted_state'])
+        for key in ('candidates', 'occurrences', 'model_sha256', 'chosen'):
+            self.assertEqual(old[key], new[key])
+
+    def test_no_tie_break_into_license(self):
+        self.assertEqual(self.module.state([6, 6, -2]), 'DEFER_TIE')
+        self.assertEqual(self.module.state([9, 6, -2]), 'SUFFICIENT')
+        self.assertEqual(self.module.state([6, 5, 8]), 'BLOCKED')
