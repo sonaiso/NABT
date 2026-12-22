@@ -2,9 +2,12 @@
 .PHONY: fiber116-check fiber116-proof
 LEAN ?= $(if $(findstring /,$(LAKE)),$(dir $(LAKE))lean,lean)
 fiber116-check:
-	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_open tests.test_fiber116_raw tests.test_fiber116_gateway tests.test_fiber116_continuation tests.test_slge15 -v
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_open tests.test_fiber116_raw tests.test_fiber116_gateway tests.test_fiber116_continuation tests.test_slge15 tests.test_meaning3 tests.test_scope6 tests.test_joint6 -v
 
 fiber116-proof:
+	LEAN="$(LEAN)" $(PYTHON) -B integrations/fiber116/scope6/verify.py
+	$(LEAN) -j1 -DwarningAsError=true integrations/fiber116/meaning3/Route.lean
+	LEAN="$(LEAN)" $(PYTHON) -B integrations/fiber116/meaning3/check_meaning3.py tools/grammar_catalog/meaning.py
 	set -e; for unit in Ifada Additive Usul Indication Recovery; do $(LEAN) -j1 -DwarningAsError=true integrations/fiber116/slge/$$unit.lean; done
 	$(PYTHON) -B integrations/fiber116/instantiate.py "$(LEAN)"
 	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Closure.lean
