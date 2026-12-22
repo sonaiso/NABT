@@ -4,6 +4,7 @@ The only supported application boundary is NTP via the gateway.
 from pathlib import Path
 import sys
 import numpy as np
+import experiment_parent as archive
 import torch
 import torch.nn.functional as F
 import sentencepiece as sp
@@ -136,7 +137,7 @@ def vocabulary(model, patch, head8, aligned, groups, key):
     logden = best.clone()
     observed = torch.zeros_like(best)
     for i in range(0,64000,2000):
-        w = al.source_head(model,i,i+2000)
+        w = al.source_head(model,i,i+2000,direct=None if patch else head8)
         if patch:
             w = patch.checked(al.GEN,w,i*4096)
         if i==0:
@@ -162,7 +163,7 @@ def vocabulary(model, patch, head8, aligned, groups, key):
 
 
 def cells(model, groups, patch, out):
-    book = al.read(fiber116.DATA)
+    book = archive.ledger()
     ref = refit.signed_margins(book['model'])
     info = {}
     fresh = None

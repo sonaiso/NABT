@@ -91,7 +91,7 @@ SOFTWARE.
 
 ## Fiber116 research inputs and weights
 
-The eight modified ALLaM BF16 rows use the attribution and Apache 2.0
+The active and archived sets of eight modified ALLaM BF16 rows use the attribution and Apache 2.0
 license in integrations/fiber116/rows.json and LICENSE-ALLaM.txt.
 The separate contextual observer is for noncommercial research. The
 PADT-trained tools/grammar_catalog/data/fiber116_raw_v1.json, its

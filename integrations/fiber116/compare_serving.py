@@ -1,4 +1,5 @@
 """Recompute the five metrics from paired source-bound projections without torch."""
+import experiment_parent as archive
 import argparse
 from fractions import Fraction
 from pathlib import Path
@@ -72,7 +73,7 @@ def evaluate(run=RUN):
     check(len({r['id'] for r in records})==64,'duplicate row')
     cases = [thought116.analyze(r['text'],r['id'],{}) for r in records]
     exact = sum(fiber116_open.decode(g['tape'])==r['text'] for g,r in zip(cases,records))
-    ref = margins(fiber116._ledger()['model'])
+    ref = margins(archive.ledger()['model'])
     cells = read(run/'cell_scores.json')
     result = dict(optimization=totals(read(run/'counts.json')),restored_sources=exact,
                   selected=read(run/'choice.json')['selection'], arms={})
@@ -86,7 +87,7 @@ def evaluate(run=RUN):
         check(info['correct']==n==info['total']==822 and
               info['sha256']==tree['weights_sha256'],'invalid bit decisions')
         if arm=='base':
-            check(tree['weights_sha256']==fiber116._ledger()['model']['weights_sha256'],'changed base')
+            check(tree['weights_sha256']==archive.ledger()['model']['weights_sha256'],'changed base')
         lm_tokens = lm_cost = 0
         for r,p in zip(records,rows,strict=True):
             check(p['id']==r['id'] and digest(r['text'].encode())==p['source_sha256'],

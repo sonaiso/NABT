@@ -1,4 +1,5 @@
 """Offline, dependency-light audit. Never writes to the installed weight locations."""
+import experiment_parent as archive
 import argparse
 from base64 import b64decode, b64encode
 from collections import Counter
@@ -118,7 +119,7 @@ def local_patch(patch,summary,*,expected_step=STEP):
     book=fiber116._ledger()
     projection=book['projection']
     pinned={4096*int(t)+k for t in projection['coordinates'] for k in projection['indices']}
-    rows=read(HERE/'rows.json')
+    rows=archive.rows()
     weights=bytearray(b64decode(rows['data'],validate=True))
     check(digest(weights)==rows['sha256']==meta['vocabulary_rows'],'changed parent')
     counts=Counter()
@@ -186,7 +187,7 @@ def inspect(lean,patch=None,stage=None):
     check(paired['step_sha256']==STEP and paired['fresh_sha256']==FRESH
           and paired['roundtrips']==322 and not paired['deployed'],'unexpected run')
     result['spans']={arm:remeasure(arm,paired) for arm in ('base','updated')}
-    current=fiber116._ledger()['model']
+    current=archive.ledger()['model']
     reference=margins(current)
     for arm in ('base','updated'):
         model=read(RUN/(arm+'_margins.json'))
@@ -207,7 +208,7 @@ def inspect(lean,patch=None,stage=None):
     final=read(RUN/'candidate_margins.json')
     fiber116._validate_tree(final)
     check(preview['step']==STEP and preview['installed'] is False
-          and preview['parent_ledger']==fiber116.PIN and preview['authority']=='NONE'
+          and preview['parent_ledger']==archive.LEDGER and preview['authority']=='NONE'
           and preview['prior']==model['weights_sha256'] and
           preview['readout']==final['weights_sha256'] and preview['correct']==[
               paired['updated']['cells']['signs'],822] and preview['heldout_probes']==0,
@@ -224,14 +225,14 @@ def inspect(lean,patch=None,stage=None):
             check(not stage.exists() and not audit['embedding_overlap'] and
                   'proposed_instance' in result,'cannot build isolated preview')
             stage.mkdir(exist_ok=False)
-            data=read(fiber116.DATA)
+            data=archive.ledger()
             data['model']=model
             data['notice']='Uninstalled candidate. Requires complete external release validation.'
             fiber116._digits(data['projection'])
             write(stage/'rows.json',rows)
             write(stage/'fiber116_v1.json',data)
             write(stage/'preview.json',dict(installed=False,authority='NONE',
-                  parent_sha256=fiber116.PIN,model_update=STEP,rows=rows['sha256'],
+                  parent_sha256=archive.LEDGER,model_update=STEP,rows=rows['sha256'],
                   ledger=digest((stage/'fiber116_v1.json').read_bytes())))
     return result
 

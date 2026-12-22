@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 from tools.evidence_lifecycle_v1 import strict_loads
-from . import thought116, thought_lexicon, fiber116_open
+from . import thought116, thought_lexicon, fiber116_open, fiber116
 from .operations import ROOT
 
 HERE = ROOT/'integrations/fiber116'
@@ -125,7 +125,9 @@ def validate_report(report,graph):
     meta = json.loads((HERE/'needs_run/metrics.json').read_bytes())
     step,probe = None,meta['adapter_sha256']
     if mode=='base':
-        head = json.loads((HERE/'rows.json').read_bytes())['sha256']
+        head = fiber116._ledger()['model']['weights_sha256']
+        if json.loads((HERE/'rows.json').read_bytes())['sha256'] != head:
+            raise ValueError('Installed ALLaM projection mismatch')
     else:
         pins = json.loads((HERE/'serving_run/pins.json').read_bytes())
         step,probe = pins['step'],pins['probe']

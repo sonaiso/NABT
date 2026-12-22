@@ -1,4 +1,5 @@
 """Recompute the post-step A116 states, then refit only a private preview."""
+import experiment_parent as archive
 import argparse
 from pathlib import Path
 import json
@@ -20,7 +21,7 @@ def extract(model_dir, patch_dir, output):
     tok=sp.SentencePieceProcessor(model_file=str(model_dir/'tokenizer.model'))
     groups=al.tests(tok)
     emb=patch.transform(al.EMB,model.read(al.EMB))
-    detail=al.coordinates(emb,read(fiber116.DATA))
+    detail=al.coordinates(emb,archive.ledger())
     al.require(detail['different']==0,'disturbed source projection')
     for group in groups:
         group['x']=emb[group['ids']]
@@ -61,9 +62,9 @@ def calibrate(states, output):
     words=refit.fit(refit.widen(h),np.empty((0,4096)),refit.widen(old),targets)
     candidate=refit.compile_tree(h,words)
     fiber116._validate_tree(candidate)
-    book=read(fiber116.DATA)
+    book=archive.ledger()
     parent=book['model']
-    rows=read(al.HERE/'rows.json')
+    rows=archive.rows()
     initial=refit.decode(rows)
     al.require(digest(words.tobytes())==candidate['weights_sha256'],'wrong projection')
     rows.update(data=base64.b64encode(words.tobytes()).decode(),sha256=candidate['weights_sha256'],
@@ -77,7 +78,7 @@ def calibrate(states, output):
     write(output/'rows.json',rows)
     write(output/'fiber116_v1.json',book)
     result=dict(installed=False,authority='NONE',calibration_probes=126,heldout_probes=0,
-                step=STEP,parent_ledger=fiber116.PIN,
+                step=STEP,parent_ledger=archive.LEDGER,
                 ledger=digest((output/'fiber116_v1.json').read_bytes()),
                 readout=candidate['weights_sha256'],prior=prior['weights_sha256'],
                 fit_changed=int((words!=old).sum()),relative_to_installed=int((words!=initial).sum()),

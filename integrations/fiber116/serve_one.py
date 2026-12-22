@@ -39,7 +39,7 @@ def serve(text):
         step,probe = pins['step'],pins['probe']
     else:
         params = tn.reload_params(bundle/'readout',al.ADAPTER)
-        step,probe,head = None,al.ADAPTER,al.rows8()
+        step,probe,head = None,al.ADAPTER,al.installed_rows8()
     require(head.shape==(8,4096) and head.dtype==al.torch.bfloat16,'head shape')
     for group in groups:
         group['arms'] = (mode,)

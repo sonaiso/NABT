@@ -1,4 +1,5 @@
 """Layer-streamed, one full-gradient step on a pinned ALLaM copy. No deployment."""
+import experiment_parent as archive
 import argparse
 from hashlib import sha256
 from pathlib import Path
@@ -18,7 +19,7 @@ SERVING = (2,3,5,9,13,14,17,20,25,27,30,32,35,36,38,47,49,51,52,57,59,63,67,71,7
 GEN = 'lm_head.weight'
 NORM = 'model.norm.weight'
 EMB = 'model.embed_tokens.weight'
-PROD = '30fbde09b93f0cda8f4da0515d5a8e939a6dcd97e8a74285882dedbc73426d78'
+PROD = archive.WEIGHTS  # Frozen parent of these two published experiments.
 BASE = 'fe03541ed8e71a9a9149f11bf943bf7252429f9fb1c295e413c4c88b3864e7ee'
 TOTAL = 7000559616
 ADAPTER = '901c7b422720c124a8d126f6cb26ea62a36dea316978018b4809064cfbb44498'
@@ -91,21 +92,33 @@ def prepare(model_path, work, selection=TRAIN):
         'ids':g['ids'].tolist(),'torch':str(torch.__version__)}))
 
 def rows8():
+    return _checked_rows(archive.rows(), archive.WEIGHTS)
+
+
+def installed_rows8():
+    from tools.grammar_catalog import fiber116
+    path = HERE / 'rows.json'
+    require(not path.is_symlink() and path.stat().st_size < 100000, 'wrong installed path')
+    return _checked_rows(read(path), fiber116._ledger()['model']['weights_sha256'])
+
+
+def _checked_rows(meta, expected):
     import base64
-    meta = read(HERE/'rows.json')
     raw = base64.b64decode(meta['data'],validate=True)
-    require(sha256(raw).hexdigest()==PROD==meta['sha256'], 'wrong production rows')
+    require(meta['format']=='BF16_LE' and meta['shape']==[8,4096] and meta['first_row']==3
+            and meta['tensor']==GEN and sha256(raw).hexdigest()==expected==meta['sha256'],
+            'wrong readout rows')
     return torch.frombuffer(bytearray(raw),dtype=torch.bfloat16).reshape(8,4096)
 
-def source_head(model, start, stop):
-    # Effective read-only checkpoint is the pinned v2 backbone + the current
-    # eight projection rows. Never mutate any memory-mapped file.
+def source_head(model, start, stop, *, direct=None):
+    # Patches replay against their frozen parent. Unpatched inference supplies
+    # its independently verified head directly. Never edit a mapped shard.
     x = model.read(GEN)[start:stop]
     if start == 0:
         require(stop>=11 and sha256(x[3:11].view(torch.uint8).numpy()).hexdigest()==BASE,
                 'unexpected pre-patch rows')
         x = x.clone()
-        x[3:11].copy_(rows8())
+        x[3:11].copy_(rows8() if direct is None else direct)
     return x
 
 def write(path, obj):
@@ -381,9 +394,7 @@ def cell_results(groups,label,head,book):
                 all=int(len(ref)),head_sha256=result['weights_sha256']),result
 
 def evaluate(model_path, folder, readout, dataset, report_dir):
-    from tools.grammar_catalog.fiber116 import PIN,DATA
-    require(digest(DATA)==PIN,'unexpected production ledger')
-    book = read(DATA)
+    book = archive.ledger()
     model = Reader(model_path)
     tok = sp.SentencePieceProcessor(model_file=str(model_path/'tokenizer.model'))
     patch = Patch(folder,model)

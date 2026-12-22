@@ -24,6 +24,33 @@ class Serving(unittest.TestCase):
         self.struct = read(HERE/'serving_structural.json')
         self.text = self.struct[0]['text']
 
+    def test_experiment_parent_is_separate_and_tamper_evident(self):
+        import experiment_parent as archive
+        from tools.grammar_catalog import fiber116
+        from tempfile import TemporaryDirectory
+        import base64
+        import hashlib
+        old = archive.ledger()
+        current = read(fiber116.DATA)
+        self.assertEqual(old['model']['weights_sha256'], archive.WEIGHTS)
+        self.assertEqual(hashlib.sha256(base64.b64decode(archive.rows()['data'])).hexdigest(),
+                         archive.WEIGHTS)
+        self.assertNotEqual(archive.WEIGHTS, current['model']['weights_sha256'])
+        from check_fullstep import margins
+        # The live forward uses different hidden states from the v2 calibration cache.
+        for trial in [read(HERE/'fullstep_results/base_margins.json'), read(RUN/'base_cells.json')]:
+            self.assertEqual(trial['weights_sha256'], archive.WEIGHTS)
+            pairs = list(zip(margins(old['model']), margins(trial), strict=True))
+            self.assertEqual(sum(a == b for a,b in pairs), 463)
+            self.assertEqual(sum(a*b > 0 for a,b in pairs), 822)
+        old.pop('model')
+        current.pop('model')
+        self.assertEqual(old, current)
+        with TemporaryDirectory() as folder, patch.object(archive, 'HERE', Path(folder)):
+            (Path(folder)/'rows.json').write_bytes((HERE/'rows.json').read_bytes())
+            with self.assertRaises(ValueError):
+                archive.rows()
+
     def test_cannot_choose_weights_or_supply_proposals(self):
         self.assertTrue(join.requested(gateway.validate_request(self.request)))
         for name,data in [('allam',1),('allam','base'),('profile','candidate'),
