@@ -176,3 +176,36 @@ class SanadReview(TestCase):
         self.assertEqual(self.module.state([6, 6, -2]), 'DEFER_TIE')
         self.assertEqual(self.module.state([9, 6, -2]), 'SUFFICIENT')
         self.assertEqual(self.module.state([6, 5, 8]), 'BLOCKED')
+
+    def test_guard_all_pairs_including_ties(self):
+        labels = self.module.LABELS3 + ("DEFER_TIE",)
+        for incumbent, proposed in product(labels, repeat=2):
+            with self.subTest(old=incumbent, new=proposed):
+                actual = self.module.guarded_state(incumbent, proposed)
+                self.assertEqual(actual == "SUFFICIENT",
+                                 incumbent == proposed == "SUFFICIENT")
+                if proposed == "DEFER_TIE" or incumbent == "DEFER_TIE" and proposed == "SUFFICIENT":
+                    self.assertEqual(actual, "DEFER_TIE")
+                if proposed in ("BLOCKED", "INCOMPLETE"):
+                    self.assertEqual(actual, proposed)
+
+    def test_refit_fallback_and_disagreement_in_receipt(self):
+        import sys
+        import types
+        path = Path(self.module.__file__).resolve().parent
+        net = types.ModuleType("tools.grammar_catalog.sanad_allam")
+        for new, expected, guarded in (
+             ([1000, 0, 0], "BLOCKED", True),
+             ([0, 1000, 0], "INCOMPLETE", False),
+             (None, "BLOCKED", False)):
+            meta = dict(status="RAN", refit_status="INCUMBENT_ONLY" if new is None else "RAN")
+            net.infer = mock.Mock(return_value=(meta, ([0, 0, 1000], new)))
+            with mock.patch.object(self.module, "CHECKPOINT", path), mock.patch.dict(
+                    sys.modules, {net.__name__: net}):
+                ans = read(self.text)["slge_observation"]["sanad"]
+            self.assertEqual(ans["predicted_state"], expected)
+            self.assertEqual(ans["allam"]["guard_applied"], guarded)
+            asset = "projection.npz" if new is None else "projection_safe.npz"
+            self.assertEqual(ans["allam"]["contrast_sha256"], self.module.PINS[asset])
+            self.assertIsNone(ans["chosen"])
+            self.assertEqual((ans["authority"], ans["licensed"]), ("NONE", False))
