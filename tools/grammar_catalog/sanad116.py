@@ -141,6 +141,7 @@ PINS = {
     "genera.tsv": "0e52266adad4a28f867a47c93d8cb2edea510d778aee48b7e4ccb6e4f6895c4b",
     "pins.json": "fd78874b83dffe988e48ffd946d30b0765898c9cd6296c360ba923daf25abbcd",
     "prior.json.gz": "1046316b5288aed513fe1e202e742f3c3e889845f6e9f5777af97abc88afc278",
+    "projection_safe.npz": "b832780dcf8c1ac2766315426c3ef68647820f99285b65b3466e9cf6c51f18cf",
     "projection.npz": "c6c2e0be430fae52db4dcf11aed9929621e0e06cf009698226f13cb70d3c02c4",
 }
 
@@ -158,6 +159,20 @@ def read_asset(name):
     if sha256(blob).hexdigest() != PINS[name]:
         raise ValueError("Model digest mismatch")
     return blob
+
+
+def guarded_state(incumbent, candidate):
+    """Within the two-head path, a SUFFICIENT proposal must have both votes."""
+    if candidate == "SUFFICIENT":
+        return incumbent
+    return candidate
+
+
+def hybrid_state(cpu, deep, params):
+    return state([
+        s + params["neural_multiplier"] * round(float(t) * params["unit"])
+        for s, t in zip(cpu, deep, strict=True)
+    ])
 
 
 def review(text, terms):
@@ -221,15 +236,23 @@ def review(text, terms):
         except (ValueError, OSError, IndexError, RuntimeError, KeyError, StopIteration):
             neural = {"status": "CHECKPOINT_UNAVAILABLE"}
     neural["adapter_sha256"] = PINS["adapted.npz"]
-    neural["contrast_sha256"] = PINS["projection.npz"]
+    neural["incumbent_sha256"] = PINS["projection.npz"]
+    neural["refit_sha256"] = PINS["projection_safe.npz"]
+    neural["contrast_sha256"] = (
+        neural["refit_sha256"] if neural.get("refit_status") == "RAN"
+        else neural["incumbent_sha256"]
+    )
     base["allam"] = neural
-    total = cpu
+    prediction = base["surface_state"]
     if deep is not None:
-        total = [
-            s + params["neural_multiplier"] * round(float(t) * params["unit"])
-            for s, t in zip(cpu, deep, strict=True)
-        ]
-    prediction = state(total)
+        incumbent = hybrid_state(cpu, deep[0], params)
+        candidate = hybrid_state(cpu, deep[1], params) if deep[1] is not None else None
+        prediction = incumbent if candidate is None else guarded_state(incumbent, candidate)
+        neural.update(
+            incumbent_state=incumbent,
+            candidate_state=candidate,
+            guard_applied=(candidate is not None and prediction != candidate),
+        )
     return dict(
         base,
         status="REVIEW_ONLY" if prediction != "DEFER_TIE" else "DEFER",
