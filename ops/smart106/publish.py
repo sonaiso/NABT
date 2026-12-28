@@ -7,7 +7,7 @@ import argparse, json, os, re, subprocess, tempfile, time
 HERE = Path(__file__).resolve().parent
 ROOT = 'NABT_SMART_SYNTHETIC.json'
 INBOX = 'evidence/smart106_synthetic'
-CODE = ['ops/smart106/Journal.lean', 'ops/smart106/publish.py',
+CODE = ['ops/smart106/Journal.lean', 'ops/smart106/Equivalence.lean', 'ops/smart106/publish.py',
         '.github/workflows/smart106-synthetic.yml']
 TARGET = 'refs/heads/main'
 METRICS = {
@@ -62,12 +62,33 @@ def wire(row):
     return dict(key=row['id'],parent=row['parent'],day=date.fromisoformat(row['date']).toordinal(),
                 body=canonical(row))
 
+def typed_python(req):
+    """Typed wire semantics mirrored by typedPython in Equivalence.lean."""
+    old, delta = req['previous'], req['incoming']
+    if req['expected'] != len(old) or req['proposed'] != old + delta:
+        return False
+    seen = {'warm','step','cal','recovered','seed'}
+    past = []
+    for row in old + delta:
+        if not row['key'] or not row['parent'] or row['day'] <= 0:
+            return False
+        if row['key'] in seen or row['parent'] not in seen:
+            return False
+        if not all(prev['day'] <= row['day'] for prev in past):
+            return False
+        seen.add(row['key'])
+        past.append(row)
+    return True
+
 def certify(lean,version,prior,new,proposed):
     req=dict(expected=version,previous=list(map(wire,prior)),
              incoming=list(map(wire,new)),proposed=list(map(wire,proposed)))
     r=subprocess.run([lean,'-DwarningAsError=true','--run',str(HERE/'Journal.lean')],
                      input=canonical(req).encode(),stdout=subprocess.PIPE,stderr=subprocess.PIPE,timeout=150)
-    if r.returncode!=0 or r.stdout!=b'ACCEPT\n':
+    yes = typed_python(req)
+    expected_reply = (0,b'ACCEPT\n') if yes else (1,b'REJECT\n')
+    ensure((r.returncode,r.stdout)==expected_reply,'Lean/Python disagreement or checker failure')
+    if not yes:
         raise ValueError('Lean refused the proposed transition or the checker failed')
 
 def render(history):

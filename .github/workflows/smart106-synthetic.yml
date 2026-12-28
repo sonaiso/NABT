@@ -33,5 +33,9 @@ jobs:
           sparse-checkout-cone-mode: false
       - name: Install the pinned Lean toolchain
         run: python3 -I tools/bootstrap_lean.py --destination "$RUNNER_TEMP/nabt-tools"
+      - name: Check equivalence and concurrent history proofs
+        run: |
+          export PATH="$RUNNER_TEMP/nabt-tools/lean-4.34.1-linux/bin:$PATH"
+          bash ops/smart106/check.sh
       - name: Check the full history and publish the aggregate only
         run: python3 -I ops/smart106/publish.py --push --lean "$RUNNER_TEMP/nabt-tools/lean-4.34.1-linux/bin/lean"
