@@ -613,9 +613,21 @@ def infer(text, terms, focus, folder):
         if anchors:
             h, k = divmod(int(combined[anchors].argmax()), 15)
             info["topic_for_review"] = candidate(anchors[h], k)
-        projection = array_asset("projection.npz")
         vector = policy.neural_features(np, ctx[-1], focus, terms)
-        extra = vector @ projection["W"] + projection["B"]
-        if not np.isfinite(extra).all():
-            raise ValueError("Nonfinite contrast score")
+        # Score both readouts on the same ALLaM pass and the same qualifier.
+        def project(name):
+            projection = array_asset(name)
+            values = vector @ projection["W"] + projection["B"]
+            if values.shape != (3,) or not np.isfinite(values).all():
+                raise ValueError("Invalid contrast score")
+            return values
+
+        incumbent = project("projection.npz")
+        try:
+            updated = project("projection_safe.npz")
+        except (ValueError, OSError, KeyError, MemoryError, OverflowError):
+            # Missing new weights must not silently expand the old sufficient set.
+            updated = None
+        info["refit_status"] = "RAN" if updated is not None else "INCUMBENT_ONLY"
+        extra = incumbent, updated
     return info, extra
