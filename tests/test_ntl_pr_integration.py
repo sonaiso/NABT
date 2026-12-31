@@ -101,8 +101,16 @@ class NativeCombinedWithdrawal(unittest.TestCase):
         cut = deepcopy(request)
         cut["payload"]["opencyc_slice"]["withdrawn"] = ["g1"]
         after = gateway.run(cut)
-        self.assertTrue(gateway.accept_output(before, expected_request=request)["valid"])
-        self.assertTrue(gateway.accept_output(after, expected_request=cut)["valid"])
+        before_acceptance = gateway.accept_output(before, expected_request=request)
+        self.assertTrue(before_acceptance["valid"], {
+            "phase": "before", "acceptance": before_acceptance,
+            "execution": {key: before["execution"].get(key) for key in
+                          ("execution_status", "code", "exit_code")}})
+        after_acceptance = gateway.accept_output(after, expected_request=cut)
+        self.assertTrue(after_acceptance["valid"], {
+            "phase": "after", "acceptance": after_acceptance,
+            "execution": {key: after["execution"].get(key) for key in
+                          ("execution_status", "code", "exit_code")}})
         first = before["execution"]["owner_result"]
         second = after["execution"]["owner_result"]
         self.assertEqual(first["report_assessment"], second["report_assessment"])

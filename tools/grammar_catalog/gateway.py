@@ -245,6 +245,15 @@ def accept_output(report, *, expected_request):
         if report.get("status") != "EXECUTED":
             return {"valid": False, "status": "NOT_EXECUTED", "semantic_rank_promoted": False}
         fresh = run(request)
+        # Only the fresh trusted transport can classify an incomplete replay.
+        # A resource limit never admits the submitted receipt or its claims.
+        execution = fresh.get("execution")
+        if type(execution) is dict and execution.get("execution_status") == "RESOURCE_LIMIT":
+            code = execution.get("code")
+            if code not in ("WORKER_TIMEOUT", "WORKER_BUDGET", "OWNER_RESOURCE_LIMIT"):
+                raise ValueError("UNKNOWN_IO_REPLAY_RESOURCE_LIMIT")
+            return {"valid": False, "status": "RESOURCE_LIMIT", "message": "IO_REPLAY_RESOURCE_LIMIT",
+                    "code": code, "semantic_rank_promoted": False}
         if wire(report) != wire(fresh):
             raise ValueError("IO_OUTPUT_REPLAY_MISMATCH")
         return {"valid": True, "status": "VERIFIED_IO_REPLAY", "semantic_rank_promoted": False,
