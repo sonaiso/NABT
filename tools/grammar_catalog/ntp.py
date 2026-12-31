@@ -64,6 +64,9 @@ def validate(payload):
         source(payload['input'])
     elif op == 'think':
         routes.validate('text.read', payload['input'])
+    elif op == routes.MATRIX_OPERATION:
+        from .slge_support import validate as validate_matrix
+        validate_matrix(payload['input'])
     elif op == routes.FIBER_OPERATION:
         _validate_fiber(payload['input'])
     elif op == routes.TAKMIL_OPERATION:
@@ -389,6 +392,8 @@ def execute(route, payload, *, inside_worker=False):
     if route == 'ntp':
         p = validate(payload)
         operation, inputs = p['operation'], p['input']
+    elif route == routes.MATRIX_OPERATION:
+        raise ValueError('SLGE matrix requires the NTP envelope')
     elif route == routes.FIBER_OPERATION:
         raise ValueError('Fiber116 requires the NTP envelope')
     elif route == routes.TAKMIL_OPERATION:
@@ -417,6 +422,9 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.MATRIX_OPERATION:
+        result.update(representation_source='FIXED_TEACHING_CASE',
+                      authority='FIXED_TEACHING_CASE_ONLY')
     if operation == routes.FIBER_OPERATION:
         from .fiber116_open import observe
         result['lexical_projection'] = _fiber_citations(inputs)

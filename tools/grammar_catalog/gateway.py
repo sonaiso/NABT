@@ -175,6 +175,7 @@ def catalog():
             "ntp_only_operations": [
                 {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
                 {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
+                {"id": gateway_routes.MATRIX_OPERATION, "proof_families": list(gateway_routes.MATRIX_FAMILIES)},
                 {"id": gateway_routes.FIBER_OPERATION, "proof_families": list(gateway_routes.FIBER_FAMILIES)},
                 {"id": gateway_routes.TAKMIL_OPERATION, "proof_families": list(gateway_routes.TAKMIL_FAMILIES)},
                 {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)}],
