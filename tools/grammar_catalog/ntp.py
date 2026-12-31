@@ -12,6 +12,46 @@ MAX_OBSERVATION_TERMS = 128
 MAX_OBSERVATION_SOURCE_BYTES = 8192
 
 
+def _validate_fiber(inputs):
+    # Callers may withdraw evidence, never install a new witness or model.
+    if (type(inputs) is not dict or 'text' not in inputs
+            or set(inputs) - {'text', 'withdraw', 'padt_research', 'slge_review'}
+            or type(inputs.get('slge_review', False)) is not bool
+            or type(inputs.get('padt_research', False)) is not bool):
+        raise ValueError('Expected text, optional withdrawals and boolean PADT/SLGE review switches')
+    text = inputs['text']
+    if type(text) is not str or not text.strip() or len(text.encode()) > 8192:
+        raise ValueError('Fiber116 expects nonempty text up to 8192 UTF-8 bytes')
+    cut = inputs.get('withdraw', [])
+    if (type(cut) is not list or len(cut) > 32
+            or any(type(k) is not str or not k.strip() or len(k.encode()) > 128 for k in cut)
+            or len(set(cut)) != len(cut)):
+        raise ValueError('Fiber116 expects at most 32 unique bounded witness IDs')
+
+
+def _fiber_citations(inputs):
+    """Project isolated exact Arabic tokens without changing the sentence owner."""
+    from .document116 import lexicon, takmil
+    from .operations import exact_terms
+    text = inputs['text']
+    base = dict(scope='ISOLATED_CITATIONS_ONLY', source_sha256=sha256(text.encode()).hexdigest(),
+                occurrences=[], applications=[], chosen=None, sentence_authority=False,
+                max_terms=MAX_OBSERVATION_TERMS, max_term_codepoints=lexicon._MAX_INPUT)
+    # Fiber and Takmil have different witness namespaces. Never re-run an
+    # unconditional lexical grant against a withdrawn Fiber snapshot.
+    if inputs.get('withdraw'):
+        return dict(base, status='DEFER', reason='WITHDRAWAL')
+    terms = exact_terms(text)
+    if len(terms) > MAX_OBSERVATION_TERMS or any(len(t['surface']) > lexicon._MAX_INPUT for t in terms):
+        return dict(base, status='DEFER', reason='RESOURCE_LIMIT')
+    # Test spelling eligibility only. The projected strings and both spans
+    # come from the unmodified source, including repetitions and all marks.
+    rows = [t for t in terms if lexicon._read(t['surface'])]
+    summary = takmil.project_document(rows, [])
+    return dict(base, status='PROJECTED', occurrences=rows, summary=summary,
+                skipped_terms=len(terms) - len(rows))
+
+
 def validate(payload):
     from . import gateway_routes as routes
     if type(payload) is not dict or set(payload) != {'operation', 'input'}:
@@ -24,6 +64,17 @@ def validate(payload):
         source(payload['input'])
     elif op == 'think':
         routes.validate('text.read', payload['input'])
+    elif op == routes.MATRIX_OPERATION:
+        from .slge_support import validate as validate_matrix
+        validate_matrix(payload['input'])
+    elif op == routes.FIBER_OPERATION:
+        _validate_fiber(payload['input'])
+    elif op == routes.TAKMIL_OPERATION:
+        from .document116.takmil import validate as validate_takmil
+        validate_takmil(payload["input"])
+    elif op == routes.DOCUMENT_OPERATION:
+        from .document116 import validate as validate_document
+        validate_document(payload['input'])
     else:
         routes.validate(op, payload['input'])
     return deepcopy(payload)
@@ -211,6 +262,8 @@ def _lesson_sources(lesson, owner):
         task = lesson.get('task', {})
         add(task.get('text'), '/task/text')
         add(task.get('query'), '/task/query', 'QUESTION')
+        if lesson.get('unit') == 'indication' and 'takmil' in task:
+            add(task['takmil']['text'], '/task/takmil/text')
         if lesson.get('unit') == 'measurement':
             add(task.get('source_ar'), '/task/source_ar')
     elif schema == context_transfer.SCHEMA:
@@ -339,6 +392,14 @@ def execute(route, payload, *, inside_worker=False):
     if route == 'ntp':
         p = validate(payload)
         operation, inputs = p['operation'], p['input']
+    elif route == routes.MATRIX_OPERATION:
+        raise ValueError('SLGE matrix requires the NTP envelope')
+    elif route == routes.FIBER_OPERATION:
+        raise ValueError('Fiber116 requires the NTP envelope')
+    elif route == routes.TAKMIL_OPERATION:
+        raise ValueError("Takmil requires the NTP envelope")
+    elif route == routes.DOCUMENT_OPERATION:
+        raise ValueError('Document composition requires the NTP envelope')
     else:
         operation, inputs = route, payload
     if operation == 'forward':
@@ -361,6 +422,33 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.MATRIX_OPERATION:
+        result.update(representation_source='FIXED_TEACHING_CASE',
+                      authority='FIXED_TEACHING_CASE_ONLY')
+    if operation == routes.FIBER_OPERATION:
+        from .fiber116_open import observe
+        result['lexical_projection'] = _fiber_citations(inputs)
+        result['open_surface'] = observe(inputs)
+        if inputs.get('slge_review'):
+            from . import slge15
+            result['slge_observation'] = slge15.observe(result['open_surface'])
+    if operation == routes.TAKMIL_OPERATION:
+        # Score the actual folded carrier, never a Unicode diagnostic or a
+        # withdrawn proposal. Scoring has no vote on the lexical decision.
+        from nabt.codec import pack_cells
+        carrier = owner['carrier']
+        if carrier and carrier['status'] == 'LICENSED':
+            packed = pack_cells(carrier['cells']).hex()
+            result['takmil_observation'] = _recursive_observation({'packed_hex': packed})
+    if operation == routes.DOCUMENT_OPERATION:
+        # Same installed cards as relations.search. A source-relative
+        # composition supplies neither a bridge ledger nor an event witness.
+        from .relational import AUTHORITY
+        from .relational_bridge import LAW, contract_cards
+        result['relational_references'] = {
+            'law': LAW, 'authority': AUTHORITY, 'contracts': contract_cards(),
+            'proof_families': list(routes.DOCUMENT_FAMILIES),
+            'ontology_bridge_status': 'DEFER', 'application_certified': False}
     if type(inputs.get('text')) is str:
         framed = representation_source == 'EXACT_DECODED_A116_BIT_FRAME'
         _observe_sources(result, [{'text': inputs['text'],

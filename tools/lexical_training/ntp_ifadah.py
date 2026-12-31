@@ -16,6 +16,9 @@ from . import ifadah_programs as owner, ntp_recursive as net
 DIRECTORY = net.ROOT / 'evidence/ntp_ifadah_v1'
 MODEL = DIRECTORY / 'model.json'
 MODEL_SHA256 = '6e016cd0b93745ca837b3f73eb030a055c890abee35e334322f2004e33898ff9'
+COMPOSITION = owner.MODEL.with_name('ntp_ifadah_v2.json')
+COMPOSITION_SHA256 = 'c8b696aabddcb689773067080d2538a7d0464b4d67a0ce75ad1c11ef06e2c3b0'
+COMPOSITION_SCALE = 100_000_000
 PROTOCOL_SHA256 = 'ff03c37bef2e04f120e2bc183bbf21ca74fa73a5283f8fd02a9f4b1d32a834bc'
 SUPERVISION_SHA256 = '346d115a6231ce245b8508a3e4c4c9fdd477fe3913a380cf2e888ed922416a51'
 CANDIDATES = ('negation', 'wish', 'ask', 'ask_negation')
@@ -86,10 +89,39 @@ def scores(model, groups):
         hidden = net.join_states(p, hidden, word)
     forces = net._linear(p['program_force'], hidden)
     frames = net._linear(p['program_frame'], hidden)
+    return _choices(forces, frames)
+
+
+def _choices(forces, frames):
     logits = [forces[force] + frames[frame] for force, frame in AXES]
     weights = [math.exp(value - max(logits)) for value in logits]
     total = sum(weights)
     return [{'name': name, 'score': value / total} for name, value in zip(CANDIDATES, weights, strict=True)]
+
+
+def composition_scores(model, words):
+    """The first word carries outer force and the second the inner frame.
+
+    This is a scoped factorization assumption, not a learned nesting rule.
+    Only the two ordered A116 sequences reach the learned readout.
+    """
+    first, second = words
+    p = validate_model(model)['parameters']
+    if COMPOSITION.is_symlink() or COMPOSITION.stat().st_size > 16384:
+        raise ValueError('Invalid composition weight file')
+    raw = COMPOSITION.read_bytes()
+    if sha256(raw).hexdigest() != COMPOSITION_SHA256:
+        raise ValueError('Composition readout identity changed')
+    head = json.loads(raw)
+    if (head['encoder_sha256'] != MODEL_SHA256 or head['scale'] != COMPOSITION_SCALE
+            or head['supervision_sha256'] != SUPERVISION_SHA256
+            or head['forces'] != list(FORCES) or head['frames'] != list(FRAMES)
+            or head['alphabet_id'] != net.ALPHABET_ID):
+        raise ValueError('Composition feature space changed')
+    def axis(name, cells):
+        values = net._linear(head[name], net.encode_state(p, cells))
+        return [v / COMPOSITION_SCALE for v in values]
+    return _choices(axis('outer_force', first), axis('inner_frame', second))
 
 
 def _operator_count(tree):
@@ -182,10 +214,21 @@ def observe(text, source_id):
         if model is None:
             item.update(status='MODEL_UNAVAILABLE', reason=failure)
             continue
-        choices = scores(model, groups(item))
+        words = groups(item)
+        if len(words) == 2:
+            try:
+                choices = composition_scores(model, words)
+            except (OSError, ValueError, KeyError) as error:
+                item.update(status='MODEL_UNAVAILABLE', reason=type(error).__name__)
+                continue
+            item.update(encoder_sha256=MODEL_SHA256, readout='nabt.ntp-ifadah-composition.v2',
+                        model_sha256=COMPOSITION_SHA256)
+        else:
+            choices = scores(model, words)
+            item['model_sha256'] = MODEL_SHA256
         best = max(choice['score'] for choice in choices)
         selected = [choice['name'] for choice in choices if choice['score'] == best]
-        item.update(scores=choices, all_candidates_scored=True, model_sha256=MODEL_SHA256)
+        item.update(scores=choices, all_candidates_scored=True)
         if len(selected) != 1:
             item.update(status='DEFER_TIED_PROPOSAL', proposed_name=None, proposed_program=None)
             continue

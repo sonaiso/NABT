@@ -186,6 +186,20 @@ class PublicBoundary(unittest.TestCase):
         changed = deepcopy(external); changed["payload"]["input"]["lesson"]["scope"] = "another_trial"
         self.assertFalse(gateway.accept_output(report, expected_request=changed)["valid"])
 
+    def test_ntp_withdrawal_recomputes_ntl_answer_and_replays(self):
+        q = request(["property", "law"], [{"op": "withdraw", "source_id": "law"}])
+        external = ntp.request("cognitive.lesson", {"lesson": q})
+        report = gateway.run(external)
+        self.assertEqual(report["status"], "EXECUTED")
+        owner = report["execution"]["owner_result"]["owner_result"]
+        self.assertEqual(owner["history"][0]["answer_projection"], [1, 0, 0, 0])
+        self.assertEqual(owner["history"][1]["answer_projection"], [0, 0, 0, 0])
+        self.assertTrue(gateway.accept_output(report, expected_request=external)["valid"])
+
+        tampered = deepcopy(report)
+        tampered["execution"]["owner_result"]["owner_result"]["history"][1]["answer_projection"] = [1, 0, 0, 0]
+        self.assertFalse(gateway.accept_output(tampered, expected_request=external)["valid"])
+
     def test_ntl_verification_requires_the_independent_lesson(self):
         q = request(["state"])
         report = teaching.run_lesson(q)

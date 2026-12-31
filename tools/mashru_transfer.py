@@ -15,11 +15,11 @@ SELECTOR = ROOT / "integrations/current_proof_references.mk"
 
 
 def reference():
-    matches = re.findall(r"^NABT_PROOF_REFERENCE_DIR \?= (evidence/[\w/-]+)$",
+    matches = re.findall(r"^MASHRU_PROOF_REFERENCE \?= (evidence/[\w/-]+\.json\.gz)$",
                          SELECTOR.read_text(), re.M)
     if len(matches) != 1:
-        raise ValueError("missing unique compiled reference directory")
-    return ROOT / matches[0] / "mashru_proofs.json.gz"
+        raise ValueError("missing unique Mashru compiled reference")
+    return ROOT / matches[0]
 
 
 def manifest():

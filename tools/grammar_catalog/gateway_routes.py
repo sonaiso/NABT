@@ -4,6 +4,20 @@ from copy import deepcopy
 from .relational import FAMILIES as RELATIONAL_FAMILIES
 
 
+# These operations have no legacy routes. Only the NTP envelope can
+# request them. Their family references navigate the existing test map.
+MATRIX_OPERATION = "slge.matrix"
+MATRIX_FAMILIES = ("rule-routing", "evidence-lifecycle", "mantuq-mafhum")
+FIBER_OPERATION = "fiber116"
+FIBER_FAMILIES = ("identity", "progressive-units", "discourse", "arabic-governors",
+                  "lexical-denotation", "mantuq-mafhum", "evidence-lifecycle")
+TAKMIL_OPERATION = "takmil.evaluate"
+TAKMIL_FAMILIES = ("identity", "progressive-units", "lexical-denotation", "linguistic-truth")
+DOCUMENT_OPERATION = "document.compose"
+DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
+                     "construction", "lexical-denotation") + RELATIONAL_FAMILIES
+
+
 # These are references into the existing reuse registry, not theorem lists.
 # Per-owner validation still runs; these fields only close the outer boundary.
 ROUTES = {
@@ -21,7 +35,7 @@ ROUTES = {
     "lexical.assess": (("lexical-denotation",), ("entry", "target"), ()),
     "lexical.ontolex": (("lexical-denotation",), ("entry", "target"), ()),
     "relations.search": (RELATIONAL_FAMILIES, ("query",), ("limit",)),
-    "relations.analyze": (("lexical-denotation", "recursive-source", "linguistic-truth") + RELATIONAL_FAMILIES, ("text",), ("source_id", "query", "limit", "lexical_text", "context", "temporal", "inference", "bridge", "neural_continuity", "root_sense", "question", "question_chain", "genus_chains", "named_matrix", "valency_context", "report_model", "licensed_speech", "morphology_matrix", "opencyc_slice")),
+    "relations.analyze": (("lexical-denotation", "recursive-source", "linguistic-truth") + RELATIONAL_FAMILIES, ("text",), ("source_id", "query", "limit", "lexical_text", "context", "temporal", "inference", "bridge", "neural_continuity", "root_sense", "question", "question_chain", "genus_chains", "named_matrix", "valency_context", "report_model", "licensed_speech", "morphology_matrix", "masdar_matrix", "opencyc_slice")),
     "operation": (("identity", "transition-law", "derivation-patterns", "person-reference", "numeric-program", "rule-learning"), (), ()),
     "grammar.search": (("rule-routing", "classical-source-rules"), ("query",), ("kind", "limit")),
     "grammar.route": (("rule-routing", "classical-transforms"), ("query", "frames"), ("budget",)),
@@ -148,6 +162,18 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == MATRIX_OPERATION:
+        from .slge_support import evaluate
+        return evaluate(payload)
+    if route == FIBER_OPERATION:
+        from tools.grammar_catalog.fiber116 import evaluate
+        return evaluate(payload["text"], list(payload.get("withdraw", [])))
+    if route == TAKMIL_OPERATION:
+        from .document116.takmil import evaluate
+        return evaluate(payload)
+    if route == DOCUMENT_OPERATION:
+        from .document116 import analyze
+        return analyze(payload)
     p = validate(route, payload)
     if route == "ayat.read":
         from .ayat_al_dayn import analyze

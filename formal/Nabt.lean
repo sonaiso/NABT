@@ -31,6 +31,7 @@ import Nabt.ProsodicUnits
 import Nabt.UnitCarrier
 import Nabt.BinaryUnitDomain
 import Nabt.RecursiveLicensedAlgebra
+import Nabt.NabtNtlNtpComposition
 import Nabt.RecursiveSourceBridge
 
 import Nabt.RationalInquiry

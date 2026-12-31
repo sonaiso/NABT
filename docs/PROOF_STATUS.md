@@ -1,5 +1,49 @@
 # ما هو مبرهن وما هو مفحوص
 
+## سند 116 ومراجعة الشاهد المتقابل — 22 ديسمبر 2026
+
+تفعّل هذه المراجعة [الأوزان المقترحة في مسار التشغيل](SLGE15_AR.md) عند طلب مراجعة المعايير. الترقية تشمل وزن 116 ومكيّف علّام ووزن المزج. يحتاج تشغيل علّام إلى تثبيت النموذج الأساسي محليًا. يحتفظ المالك بكل بدائله وشروطه، وتبقى سلطة الاقتراح معدومة حتى لو توقع الكفاية.
+
+نجحت فحوص Fiber116 المخصصة و37 اختبارًا لإعادة استعمال المكونات. نجح `make fiber116-proof` على Lean 4.34.1، ويتضمن 822 فحصًا و13,824 إعادة لتطبيق الأدوار. طابق فحص سند المنفصل سجل مبرهناته الـ38 عن المراقب الثابت وسحب المقدمات وردّها ضمن مجال محدود. لا تثبت تلك المبرهنات صحة وزن مكتسب أو مرجع آلي. اجتاز البناء الأول في `make check` مهامه الـ135. لم تكتمل البوابة العامة في جلسة الترقية، فلا تُعدّ هذه شهادة باجتيازها أو بنشر خدمة بعيدة.
+
+طابقت طبقة القراءة التنفيذية 150 سجلًا باستخدام التنشيطات المحفوظة، منها 90 اختبارًا و30 إعادة و30 حذفًا. نجحت إعادة تشغيل أربعة طلبات من النص مع النموذج الكامل عبر NTP. ثلاثة منها لتغيير مقدمة واحدة والرابع حالة تعارض أخطأ فيها المدمج. تقدير الحالة صحيح في 56 من 90 للمدمج و61 لقارئ السطح. استعادة الحالة مع حدود عبارة المعيار ورمزها تحققت في 15 من 90 للمدمج. لم يُنجز التحكيم البشري المستقل أو تحديث معاملات علّام جميعًا أو إثبات شمول العربية المفتوحة.
+
+## استعادة الحكم وتحديث أوزان التشغيل — ٢٠٢٦-١٢-٢٢
+
+يثبت [قانون الاستعادة](../integrations/fiber116/slge/Recovery.lean) حفظ الحكم والسند والبدائل بعد سلسلة تغييرات منتهية بشرط صيانة المشاهدة وتوافق التحول مع كل انتقال. يثبت كذلك أن حالتين تفصل بينهما تجربة لا يجوز دمجهما تحت هذين الفرضين. توثّق [مصفوفة SLGE](SLGE15_AR.md) الحدود التطبيقية وفحص الاستعادة والمثال المضاد. تبقى صحة المقدمات وقابلية تطبيق المواصفات على كل نص مفتوحتين.
+
+أعيد حساب 822 هامشًا مطابقًا من [الصفوف المثبّتة](FIBER116_AR.md) وبيانات v2 الخارجية. تغيّرت 3,446 قيمة من 32,768. يقيس [اختبار اللغة](../integrations/fiber116/refit_language.json) توزيع الرموز ولا يقيس صحة الاستدلال. فحص [تركيب الإفادة](NTP_IFADAH_V2_AR.md) مقصور على موضعَي مشغّلين معلومين. لا يثبت ذلك تفوقًا مستقلًا في النقل أو تحكيمًا بشريًا أو نشرًا على خدمة خارجية.
+
+نجحت اختبارات `fiber116-check` الـ42 و`fiber116-proof` باستخدام Lean 4.34.1، بما فيها ملفات SLGE الخمسة و78 مبرهنة ومثالًا، وأعيد التحقق من إيصالَي NTP للقراءة العادية ومراجعة المعايير. بُنيت أهداف `io-gateway-build` الاثنا عشر، ومنها اعتماد `Nabt.Law`. لم تجتز المحاولة المحلية الكاملة لـ`make check` كل البوابات. في المحاولة الأولى أُحيل مجلد البناء إلى خارج شجرة المصدر فرفضت بوابة اللقطات هذا الترتيب. أُعيدت الفحوص المخصصة من نسخة تحتوي البرامج المترجمة داخل شجرتها من دون إضعاف فحص المسارات. لا يُحتسب نجاح هذه الفحوص نجاحًا عامًا.
+
+## فحص إحالات المعجم بعد مراجعة العينة — ٢٠٢٦-١٢-٢١
+
+فُحصت مواضع الشواهد الخمسة بعد الاطلاع عليها. لا يسند هذا الفحص اختيار قراءة أو دقة على نصوص جديدة. نجح فحص Fiber116 المخصّص في Lean، وتوقفت محاولة بناء المستودع العام عند خروج Lean بالرمز 137 أثناء بناء Nabt.Law بالتوازي. نجح فحص الوحدة ذاتها منفردة بخيط واحد. لم تكتمل البوابة العامة محليًا.
+
+## مصفوفة المصادر — ٢٠٢٦-١٢-٢١
+
+يثبت [قرار الشاهد](../integrations/fiber116/MasdarPolicy.lean) أحكامًا شرطية على سجلّ معلوم وتطابق المفاتيح والسحب والاستعادة. تطابقت حالات القرار الـ32 مع بايثون. يبيّن [سجل المصفوفة](MASDAR_MATRIX_AR.md) الفروق بين فرضية البناء، والتوثيق الآلي، وحكم الاستعمال. لا يثبت القرار صحة المعاجم أو اكتمال العربية. اختُبر مسار العلاقات وقراءة المصادر، وأعيدت الاختبارات الأصلية المعتمدة على البرامج المترجمة. نجح بناء Nabt.Law بخيط واحد. لا تُحتسب نتائج المسار اجتيازًا لفحص الإصدار العام، ولم تتغير النواة أو أوزان الإنتاج في هذه الجولة.
+
+## إعادة ضبط صفوف علّام وقراءة الرسم المفتوح — ٢٠٢٦-١٢-٢١
+
+تغيّرت ثمانية صفوف في رأس الخرج والهوامش المقابلة في سجلّ NTP. اختُبرت إعادة حساب 822 هامشًا من صفوف BF16 والحالات المحفوظة، وفحص Lean إشاراتها. ظلّت نطاقات الترخيص والقواعد كما هي. تعرض [وثيقة المسار](FIBER116_AR.md) الحدود والنتائج. لا يثبت فحص الإشارات أن كل نص عربي قابل للتحليل. القراءة المفتوحة تحفظ الرسم فقط، ومراجعة المعاني آلية، ومقترحات النموذج السياقي بحثية. لم تُثبت مطابقة الشيفرة المفتوحة لمواصفة Lean أو التغطية الدلالية الشاملة.
+
+## شجرة 116 والحد الأدنى — ٢٠٢٦-١٢-٢١
+
+تضيف وحدة `CellTree` إلى براهين الإغلاق والأدوار والحد الأدنى إثباتًا لاسترجاع أشرطة الخلايا والتحقق من المقارنة على كل طول. يفحص Lean إشارات 812 بتًّا وعشر حالات للبوابات في إصدار الأوزان الذي يقرأه مدخل NTP. يثبت الامتناع عن المنح عند اختلاف المسؤول عنه عن صاحب الشرط أو مطابقته صاحب الاستثناء. يفترض البرهان تعيين الأدوار والهوية والنطاق، وتظل مطابقة بايثون للنص العربي والتعميم على شتى الدلالات وحفظ المعارف خارج العينة التزامات مفتوحة.
+
+لا يغيّر هذا البرهان سجل النواة أو مرجعها. فحص الوحدات والتجارب المسجّلة مستقل عن بوابة الإصدار الشاملة `make check`. انظر [شرح التدريب والتغطية](FIBER116_AR.md).
+
+## تكملة والاستقراء على كل طول — ٢٠٢٦-١٢-٢٠
+
+تثبت وحدات التكامل في Lean استرجاع كل رسم منتهٍ، ووجود تقطيع وحيد
+من الأنواع الستة لكل سلسلة تقبلها آلة الخلايا. يفصل الحساب بين صلاحية
+الرسم وتعيين الأداء وترخيص الدلالة بالشاهد. دخلت الصيغ المسجلة في
+حساب NTP ودروس NTL وتركيب الوثيقة، مع بقاء الأوزان في الاقتراح.
+انظر [البرهان والقياس والفجوات](TAKMIL_A116_AR.md) لحدود التعميم
+وإعادة فحص التكامل. يظل استيعاب كل قراءة عربية في مقامها ومطابقة
+المفسّر بالكامل التزامين مفتوحين.
+
 ## معايير التدريب والاكتمال من A116 إلى الحكم — ٢٠٢٦-١١-٢٥
 
 أُضيفت سياسة قياس تنفيذية فوق V14، تعيد استعمال المنهاج الحالي ومقيّم
@@ -2267,3 +2311,47 @@ request mutation checks, independent gateway replay and frozen training replay.
 It is a prerequisite of `make check` and `io-gateway-native`. Actual full release
 gate and CI outcomes are retained with the PR; this paragraph does not assert
 that merely discovering a test executes it. See `docs/NTL_UPDATE_MEMORY_V1_AR.md`.
+
+## Recursive NABT–NTL–NTP composition over A116 (2026-12-11)
+
+`Nabt.NabtNtlNtpComposition` adds three declarations to the exact theorem
+manifest. `encodeA116Surface_valid` proves the bounded encoding of the existing
+`Fin 29 × Fin 4` cells; `declared_a116_cell_count` reuses the existing
+116/87/29 count; and `nabt_ntl_ntp_recursive_composition` lifts
+`RealizationContracts` over every finite `Certified` seed/unary/binary tree.
+The component predicates for NABT acceptance, NTL witness licensing, NTP receipt
+replay and guardian clearance are explicit contract parameters. Thus the result
+is conditional on each real primitive operation proving its contract; Lean does
+not infer Python-to-Lean refinement or app correctness from names or types.
+
+The compiled proof catalogue now records 1,670 declarations and is pinned with
+all generated layer references under
+`evidence/nabt_ntl_ntp_composition_v1_1/integration`. The proof audit completed:
+1,670 manifest declarations were exported, and the observed axioms were only
+`propext`, `Classical.choice` and `Quot.sound`.
+
+The `ntl-update-memory-check` gate completed: the native finite owner matched
+all 32 states; all focused tests passed; and the public NTP lesson case
+recomputed the NTL answer after witness withdrawal, replayed against the
+original request, and rejected a tampered receipt. Frozen training replay also
+matched its recorded model and metrics.
+
+`composition-application-check` now exercises every application ID in the
+installed operation adapter table through the public gateway and fresh replay,
+checks the bound owner source and input/output contract, and rejects status or
+semantic-authority promotion. The lesson sample checks exact withdrawal
+recomputation; a separate `ntp.forward` sample checks A116 restoration and its
+observation-only ceiling. This is finite integration conformance, not a proof
+that arbitrary Python implementations refine Lean contracts. Each Python/Lean
+refinement bridge remains open unless separately discharged for that owner.
+Continuation verification on 2026-12-12: `make formal` and `make conformance`
+passed; the proof-catalogue and grammar-link check passed with 1,670 declarations
+and no unresolved links; `make test` passed all 4,593 tests with 250 explicit
+skips; the 15-test update-memory gate passed across all 32 finite states and
+reproduced its retained training metrics; and the 13-adapter public-gateway and
+replay gate passed. `make check` was started but interrupted before completion
+while rerunning the full test suite, so no aggregate release-gate pass is claimed.
+Mashru's reader keeps its own frozen,
+content-pinned catalogue; its selector is independent of the refreshed NABT
+catalogue so a new Lean index cannot silently invalidate its retained owner
+reference.

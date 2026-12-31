@@ -1790,7 +1790,8 @@
         ],
         "checker_paths": [
           "tools/check_integrity.py",
-          "tools/lexical_training/cumulative_v14_audit.py"
+          "tools/lexical_training/cumulative_v14_audit.py",
+          "integrations/document_concept/DocumentProof.lean"
         ],
         "test_paths": [
           "tests/test_cumulative_outcomes.py",
@@ -2134,6 +2135,8 @@
           "tools/lexical_training/train_apprentice.py",
           "tools/lexical_training/train_ntp_recursive.py",
           "tools/lexical_training/train_ntp_ifadah.py",
+          "tools/lexical_training/train_ntp_ifadah_v2.py",
+          "tools/lexical_training/data/ntp_ifadah_v2.json",
           "tools/lexical_training/comparison_simulation.py",
           "tools/lexical_training/train_comparison_simulation.py",
           "tools/lexical_training/cumulative_v14_train.py",
@@ -2177,6 +2180,7 @@
           "tests/test_ntp_learning_contract.py",
           "tests/test_ntp_ifadah_learning.py",
           "tests/test_ntp_ifadah_gradients.py",
+          "tests/test_ntp_ifadah_v2.py",
           "tests/test_comparison_simulation.py",
           "tests/test_cumulative_v14_model.py",
           "tests/test_cumulative_v14_audit.py",
@@ -2198,6 +2202,7 @@
           "docs/NTL_CURRICULUM_AR.md",
           "docs/IFADAH_PROGRAMS_V1_SPEC_AR.md",
           "docs/IFADAH_PROGRAMS_V1_AR.md",
+          "docs/NTP_IFADAH_V2_AR.md",
           "docs/NTL_SCHOOL_APPRENTICE_AR.md",
           "docs/NTL_WITNESS_PILOT_AR.md",
           "docs/OPENCYC_NTP_INQUIRY_V1_AR.md",
@@ -2603,6 +2608,10 @@
           "tools/grammar_catalog/application.py",
           "tools/grammar_catalog/application_cli.py",
           "tools/grammar_catalog/relational.py",
+          "tools/grammar_catalog/document116/__init__.py",
+          "tools/grammar_catalog/document116/segment.py",
+          "tools/grammar_catalog/document116/meaning.py",
+          "tools/grammar_catalog/document116/compose.py",
           "tools/grammar_catalog/slge_pipeline.py"
         ],
         "native_targets": [
@@ -2627,6 +2636,8 @@
           "tests/test_temporal_context.py",
           "tests/test_context_application.py",
           "tests/test_relational_rag.py",
+          "tests/test_ntp_document.py",
+          "tests/test_document_composition.py",
           "tests/test_slge_pipeline.py"
         ],
         "doc_paths": [
@@ -2638,6 +2649,7 @@
           "docs/CONTEXT_APPLICATION_AR.md",
           "docs/RELATIONAL_RAG_V1_AR.md",
           "docs/RELATIONAL_RAG_ACCEPTANCE_V1.md",
+          "docs/DOCUMENT_COMPOSITION_V1_AR.md",
           "docs/SLGE_PIPELINE_V1_AR.md"
         ],
         "scope": "Existing reading/query paths preserve complete scoped claims; claim_bindings select each predicate witness and predicate_interpretations carry acquired noun and derivation evidence.",
@@ -2707,7 +2719,8 @@
           "tools/lexical_training/train_awamil_voice.py",
           "tools/grammar_catalog/awamil_cli.py",
           "tools/lexical_training/agent_plan.py",
-          "tools/grammar_catalog/agent_cli.py"
+          "tools/grammar_catalog/agent_cli.py",
+          "tools/grammar_catalog/document116/clause.py"
         ],
         "native_targets": [
           "arabicInnaFragmentProbe"
@@ -2730,7 +2743,8 @@
           "tests/test_awamil_style_profile.py",
           "tests/test_awamil_occurrence.py",
           "tests/test_awamil_training.py",
-          "tests/test_progressive_agent_plan.py"
+          "tests/test_progressive_agent_plan.py",
+          "tests/test_document_clause.py"
         ],
         "doc_paths": [
           "docs/ARABIC_SYNTAX.md",
@@ -2898,7 +2912,8 @@
           "tools/grammar_catalog/composition_explanation.py",
           "tools/grammar_catalog/source_evidence_view.py",
           "tools/grammar_catalog/opencyc_slice.py",
-          "tools/lexical_training/ntl_update_memory.py"
+          "tools/lexical_training/ntl_update_memory.py",
+          "tools/grammar_catalog/document116/proof.py"
         ],
         "native_targets": [
           "verifiedReading",
@@ -2919,7 +2934,9 @@
           "tools/check_qualified_inference.py",
           "tools/source_learning_connection.py",
           "formal/GroundedPassageMain.lean",
-          "formal/ScopedQuantifier.lean"
+          "formal/ScopedQuantifier.lean",
+          "integrations/document_concept/Replay.lean",
+          "integrations/document_concept/verify.py"
         ],
         "test_paths": [
           "tests/test_semantics.py",
@@ -3031,6 +3048,9 @@
           "tools/grammar_catalog/lineage_roles.py",
           "tools/grammar_catalog/role_forms.py",
           "tools/grammar_catalog/masdar_frames.py",
+          "tools/grammar_catalog/masdar_matrix.py",
+          "integrations/fiber116/masdar_inventory.json",
+          "integrations/fiber116/MasdarPolicy.lean",
           "integrations/usul_ledger/MasdarSlots.lean",
           "integrations/usul_ledger/WeightedReading.lean",
           "tools/grammar_catalog/morphology_matrix.py",
@@ -3039,6 +3059,10 @@
           "tools/lexical_training/knowledge_records.py",
           "tools/lexical_training/teaching.py",
           "tools/grammar_catalog/gateway.py",
+          "tools/grammar_catalog/document116/lexicon.py",
+          "tools/grammar_catalog/document116/coverage.py",
+          "tools/grammar_catalog/document116/takmil.py",
+          "tools/lexical_training/ntl_core.py",
           "tools/grammar_catalog/slge_pipeline.py"
         ],
         "native_targets": [
@@ -3052,7 +3076,11 @@
           "grammar-catalog"
         ],
         "checker_paths": [
-          "tools/check_linguistic_truth.py"
+          "tools/check_linguistic_truth.py",
+          "integrations/takmil/verify.py",
+          "integrations/takmil/Takmil.lean",
+          "integrations/takmil/Phonology.lean",
+          "integrations/takmil/Written.lean"
         ],
         "test_paths": [
           "tests/test_lexical_denotation.py",
@@ -3091,8 +3119,12 @@
           "tests/test_usul_ledger.py",
           "tests/test_lineage_roles.py",
           "tests/test_masdar_frames.py",
+          "tests/test_masdar_matrix.py",
           "tests/test_morphology_matrix.py",
           "tests/test_event_roles.py",
+          "tests/test_document_lexicon.py",
+          "tests/test_ntp_takmil.py",
+          "tests/test_ntl_takmil.py",
           "tests/test_slge_pipeline.py"
         ],
         "doc_paths": [
@@ -3201,6 +3233,24 @@
           "Nabt.RelationalBridge"
         ],
         "runtime_paths": [
+          "tools/grammar_catalog/fiber116.py",
+          "tools/grammar_catalog/fiber116_open.py",
+          "tools/grammar_catalog/fiber116_raw.py",
+          "tools/grammar_catalog/data/fiber116_raw_v1.json",
+          "tools/grammar_catalog/fiber116_algebra.py",
+          "tools/grammar_catalog/fiber116_styles.py",
+          "tools/grammar_catalog/data/fiber116_v1.json",
+          "tools/grammar_catalog/slge15.py",
+          "tools/grammar_catalog/sanad116.py",
+          "tools/grammar_catalog/sanad_allam.py",
+          "tools/grammar_catalog/data/sanad116/adapted.npz",
+          "tools/grammar_catalog/data/sanad116/contrast.json",
+          "tools/grammar_catalog/data/sanad116/genera.tsv",
+          "tools/grammar_catalog/data/sanad116/pins.json",
+          "tools/grammar_catalog/data/sanad116/prior.json.gz",
+          "tools/grammar_catalog/data/sanad116/projection.npz",
+          "integrations/fiber116/slge/matrix.json",
+          "integrations/fiber116/slge/readout.json",
           "tools/mantuq_mafhum.py",
           "tools/mantuq_inference/evaluator.py",
           "tools/mantuq_inference/pipeline.py",
@@ -3211,7 +3261,8 @@
           "tools/grammar_catalog/relational_bridge.py",
           "tools/lexical_training/relational_alignment.py",
           "tools/lexical_training/relational_training.py",
-          "tools/grammar_catalog/case_application.py"
+          "tools/grammar_catalog/case_application.py",
+          "tools/grammar_catalog/slge_support.py"
         ],
         "native_targets": [
           "classicalSemanticProbe",
@@ -3223,9 +3274,32 @@
           "cognitive-teaching"
         ],
         "checker_paths": [
+          "integrations/fiber116/CellTree.lean",
+          "integrations/fiber116/instantiate.py",
+          "integrations/fiber116/Closure.lean",
+          "integrations/fiber116/Minimum.lean",
+          "integrations/fiber116/AllRequired.lean",
+          "integrations/fiber116/Roles.lean",
+          "integrations/fiber116/compare.py",
+          "integrations/fiber116/slge/Ifada.lean",
+          "integrations/fiber116/slge/Additive.lean",
+          "integrations/fiber116/slge/Usul.lean",
+          "integrations/fiber116/slge/Indication.lean",
+          "integrations/fiber116/slge/Recovery.lean",
+          "integrations/fiber116/slge/recovery.py",
+          "integrations/fiber116/slge/fit.py",
+          "integrations/fiber116/refit_continuation.py",
+          "integrations/fiber116/refit_language.py",
           "tools/check_qualified_inference.py"
         ],
         "test_paths": [
+          "tests/test_fiber116.py",
+          "tests/test_fiber116_open.py",
+          "tests/test_fiber116_continuation.py",
+          "tests/test_slge15.py",
+          "tests/test_fiber116_raw.py",
+          "tests/test_fiber116_styles.py",
+          "tests/test_fiber116_gateway.py",
           "tests/test_mantuq_mafhum.py",
           "tests/test_mantuq_inference_runtime.py",
           "tests/test_mantuq_inference_pipeline.py",
@@ -3235,19 +3309,24 @@
           "tests/test_relational_bridge.py",
           "tests/test_ontological_continuity.py",
           "tests/test_relational_alignment.py",
-          "tests/test_case_application.py"
+          "tests/test_case_application.py",
+          "tests/test_slge_pipeline.py"
         ],
         "doc_paths": [
+          "docs/FIBER116_AR.md",
+          "docs/SLGE15_AR.md",
           "docs/MANTUQ_MAFHUM.md",
           "docs/MANTUQ_INFERENCE_AR.md",
           "docs/MANTUQ_SOURCE_FOLD_V1_AR.md",
           "docs/COGNITIVE_TEACHING_CURRICULUM_AR.md",
           "docs/RELATIONAL_BRIDGE_V1_AR.md",
           "docs/ONTOLOGICAL_CONTINUITY_V1_AR.md",
-          "docs/CASE_APPLICATION_V1_AR.md"
+          "docs/CASE_APPLICATION_V1_AR.md",
+          "docs/SLGE_PIPELINE_V1_AR.md"
         ],
         "scope": "Explicit mantuq/mafhum gates, blockers, qualified scopes and complete policy scans; source/fold/unfold/verify-fold join one native ground reading, full and clean witnesses, an exact source rule and independently bound replay. Unfolding alone grants no authority.",
         "open_debts": [
+          "Fiber116 checks installed premises relative to the text only. Its finite rules and ALLaM observations establish neither unrestricted Arabic coverage nor a refinement proof for the Python runtime.",
           "No mafhum is generated from a query without the policy-specific structured premises and absence of blockers.",
           "Source support is relative to the supplied ground theory; role assignment, free-Arabic reading completeness, rule adoption, world truth and CertifiedBridge are not established by source replay or numeric folding.",
           "RelationalBridge validates fixed graded obligations and an exact occurrence against a controlled source ledger; source truth, free-Arabic syntax, reviewed lexical interpretation and empirical causal discovery remain separate.",
@@ -3634,7 +3713,8 @@
           "tools/grammar_catalog/case_application.py",
           "tools/grammar_catalog/scoped_composition.py",
           "tools/grammar_catalog/composition_explanation.py",
-          "tools/grammar_catalog/source_evidence_view.py"
+          "tools/grammar_catalog/source_evidence_view.py",
+          "tools/grammar_catalog/slge_support.py"
         ],
         "native_targets": [
           "evidenceLifecycleV1"
@@ -3657,7 +3737,8 @@
           "tests/test_cognitive_teaching.py",
           "tests/test_case_application.py",
           "tests/test_scoped_composition.py",
-          "tests/test_composition_explanation.py"
+          "tests/test_composition_explanation.py",
+          "tests/test_slge_pipeline.py"
         ],
         "doc_paths": [
           "docs/EVIDENCE_LIFECYCLE_V1_SPEC.md",
@@ -3666,7 +3747,8 @@
           "docs/COGNITIVE_TEACHING_CURRICULUM_AR.md",
           "docs/CASE_APPLICATION_V1_AR.md",
           "docs/SCOPED_COMPOSITION_V1_AR.md",
-          "docs/SCOPED_EXPLANATION_V1_AR.md"
+          "docs/SCOPED_EXPLANATION_V1_AR.md",
+          "docs/SLGE_PIPELINE_V1_AR.md"
         ],
         "scope": "The existing lifecycle evaluates explicit source episodes, rank-ordered dependency graphs and withdrawal/reactivation; the productive adapter retains pending candidates until dependencies return.",
         "open_debts": [
@@ -3681,7 +3763,8 @@
         "title_ar": "حفظ المعنى وإعادة البناء لدى المتلقي",
         "formal_modules": [
           "Nabt.MeaningPreservation",
-          "Nabt.UpdateMemory"
+          "Nabt.UpdateMemory",
+          "Nabt.NabtNtlNtpComposition"
         ],
         "runtime_paths": [
           "tools/meaning_preservation_v1.py",
@@ -3697,7 +3780,11 @@
           "tools/lexical_training/knowledge_records.py",
           "tools/lexical_training/teaching.py",
           "tools/grammar_catalog/gateway.py",
-          "tools/grammar_catalog/genus_chains.py"
+          "tools/grammar_catalog/composition_application_contracts.py",
+          "tools/grammar_catalog/genus_chains.py",
+          "formal/Nabt/NabtNtlNtpComposition.lean",
+          "tools/ntp.py",
+          "tools/grammar_catalog/ntp.py"
         ],
         "native_targets": [
           "meaningPreservationV1",
@@ -3719,7 +3806,8 @@
           "tests/test_lexical_acquisition.py",
           "tests/test_lexical_explanation.py",
           "tests/test_learning_framework.py",
-          "tests/test_ntl_update_memory.py"
+          "tests/test_ntl_update_memory.py",
+          "tests/test_composition_application_contracts.py"
         ],
         "doc_paths": [
           "docs/MEANING_PRESERVATION_V1_AR.md",
@@ -3728,12 +3816,14 @@
           "docs/LEXICAL_ACQUISITION_CURRICULUM_AR.md",
           "docs/LEXICAL_EXPLANATION_AR.md",
           "docs/UNIFIED_LEARNING_FRAMEWORK_AR.md",
-          "docs/NTL_UPDATE_MEMORY_V1_AR.md"
+          "docs/NTL_UPDATE_MEMORY_V1_AR.md",
+          "docs/NABT_NTL_NTP_COMPOSITION_AR.md"
         ],
-        "scope": "The finite faithful transport contract preserves declared joint observations and source context; productive mode obtains its packet by rerunning the existing source-bound clause producer.",
+        "scope": "The finite faithful transport contract preserves declared joint observations and source context; productive mode obtains its packet by rerunning the existing source-bound clause producer. The A116 recursive-composition theorem lifts per-operation NABT/NTL/NTP/guardian contracts over certified trees; the gateway withdrawal test checks one source-withdrawal and replay path against the installed runtime.",
         "open_debts": [
           "Actual agreement among human interpreters, complete lexical convention and open-Arabic representation adequacy require independent evidence.",
-          "The five fixed-witness finite update model and future decoder criterion do not establish general Arabic adequacy or a neural algebra homomorphism; source identities remain outside the finite quotient."
+          "The five fixed-witness finite update model and future decoder criterion do not establish general Arabic adequacy or a neural algebra homomorphism; source identities remain outside the finite quotient.",
+          "The theorem is conditional on each primitive realization contract. composition-application-check replays one bounded case for every installed operation adapter and the A116 forward path, but finite integration cases do not prove arbitrary Python-to-Lean refinement or general domain behavior."
         ]
       },
       {
@@ -3823,7 +3913,8 @@
           "tools/lexical_training/speech_force.py",
           "tools/grammar_catalog/reader_client.py",
           "tools/grammar_catalog/usage_witness.py",
-          "tools/grammar_catalog/slge_pipeline.py"
+          "tools/grammar_catalog/slge_pipeline.py",
+          "tools/grammar_catalog/slge_support.py"
         ],
         "open_debts": [
           "Complete inventory routing cannot manufacture missing source premises or establish applicability of every retrieved rule."

@@ -1,4 +1,20 @@
 .PHONY: io-gateway io-gateway-build io-gateway-native
+.PHONY: fiber116-check fiber116-proof
+LEAN ?= $(if $(findstring /,$(LAKE)),$(dir $(LAKE))lean,lean)
+fiber116-check:
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_open tests.test_fiber116_raw tests.test_fiber116_gateway tests.test_fiber116_continuation tests.test_slge15 -v
+
+fiber116-proof:
+	set -e; for unit in Ifada Additive Usul Indication Recovery; do $(LEAN) -j1 -DwarningAsError=true integrations/fiber116/slge/$$unit.lean; done
+	$(PYTHON) -B integrations/fiber116/instantiate.py "$(LEAN)"
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Closure.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/Minimum.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true ../integrations/fiber116/AllRequired.lean
+	cd formal && $(LEAN) -j1 -DwarningAsError=true --run ../integrations/fiber116/Roles.lean | $(PYTHON) -B ../integrations/fiber116/compare.py
+
+io-gateway io-gateway-native ntp-check: fiber116-check
+check: fiber116-proof
+
 .PHONY: relational-bridge
 relational-bridge:
 	LAKE="$(LAKE)" sh integrations/usul_ledger/check.sh
@@ -7,7 +23,7 @@ relational-bridge:
 check: relational-bridge
 
 io-gateway:
-	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients tests.test_io_gateway tests.test_relational_rag tests.test_lexical_ontolex tests.test_relational_root_sense tests.test_definition_network tests.test_interpretation_chains tests.test_question_cognition tests.test_question_answer_cycle tests.test_graded_questions tests.test_witness_recall tests.test_licensed_speech tests.test_partial_speech tests.test_graph_interventions tests.test_ntl_pr_integration tests.test_ntl_atlas tests.test_lesson_dispatch_regression tests.test_ntl_witness_pilot tests.test_ntl_curriculum tests.test_ntl_course tests.test_ntl_core tests.test_context_transfer tests.test_corpus_concepts tests.test_literal_event_roles tests.test_event_scene tests.test_derived_event_roles tests.test_pr113_regressions tests.test_ifadah_programs tests.test_slge_pipeline -v
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_takmil tests.test_ntl_takmil tests.test_ntp_document tests.test_document_clause tests.test_document_lexicon tests.test_document_composition tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients tests.test_ntp_ifadah_v2 tests.test_io_gateway tests.test_relational_rag tests.test_lexical_ontolex tests.test_relational_root_sense tests.test_definition_network tests.test_interpretation_chains tests.test_question_cognition tests.test_question_answer_cycle tests.test_graded_questions tests.test_witness_recall tests.test_licensed_speech tests.test_partial_speech tests.test_graph_interventions tests.test_ntl_pr_integration tests.test_ntl_atlas tests.test_lesson_dispatch_regression tests.test_ntl_witness_pilot tests.test_ntl_curriculum tests.test_ntl_course tests.test_ntl_core tests.test_context_transfer tests.test_corpus_concepts tests.test_literal_event_roles tests.test_event_scene tests.test_derived_event_roles tests.test_pr113_regressions tests.test_ifadah_programs tests.test_slge_pipeline -v
 	PYTHONPATH=src:. $(PYTHON) -m tools.grammar_catalog gateway catalog --output $(EVIDENCE_DIR)/io-catalog.json
 	PYTHONPATH=src:. $(PYTHON) -m tools.ntp run --request examples/io_gateway/slge_count_source_bytes.json --output $(EVIDENCE_DIR)/slge-count.json
 	PYTHONPATH=src:. $(PYTHON) -m tools.ntp verify --request examples/io_gateway/slge_count_source_bytes.json --receipt $(EVIDENCE_DIR)/slge-count.json
@@ -22,7 +38,10 @@ ntl-course-check: io-gateway-build
 	PYTHONPATH=src:. NABT_REQUIRE_IO_GATEWAY_NATIVE=1 $(PYTHON) -m unittest tests.test_lesson_dispatch_regression tests.test_ntl_witness_pilot tests.test_ntl_curriculum tests.test_ntl_course tests.test_ntl_core tests.test_context_transfer tests.test_corpus_concepts tests.test_literal_event_roles tests.test_event_scene tests.test_derived_event_roles tests.test_pr113_regressions tests.test_ifadah_programs -v
 
 io-gateway-native: ntl-course-check
-	PYTHONPATH=src:. NABT_REQUIRE_IO_GATEWAY_NATIVE=1 $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients tests.test_io_gateway tests.test_relational_rag tests.test_lexical_ontolex tests.test_relational_root_sense tests.test_definition_network tests.test_interpretation_chains tests.test_question_cognition tests.test_question_answer_cycle tests.test_graded_questions tests.test_witness_recall tests.test_licensed_speech tests.test_partial_speech tests.test_graph_interventions tests.test_ntl_pr_integration tests.test_ntl_atlas -v
+	PYTHONPATH=src:. $(PYTHON) -m tools.ntp run --request examples/io_gateway/slge_matrix.json --output $(EVIDENCE_DIR)/slge-matrix.json
+	PYTHONPATH=src:. $(PYTHON) -m tools.ntp verify --request examples/io_gateway/slge_matrix.json --receipt $(EVIDENCE_DIR)/slge-matrix.json
+	PYTHONPATH=src:. NABT_REQUIRE_ORCHESTRATION_NATIVE=1 $(PYTHON) -m unittest tests.test_slge_pipeline -v
+	PYTHONPATH=src:. NABT_REQUIRE_IO_GATEWAY_NATIVE=1 $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_takmil tests.test_ntl_takmil tests.test_ntp_document tests.test_document_clause tests.test_document_lexicon tests.test_document_composition tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients tests.test_ntp_ifadah_v2 tests.test_io_gateway tests.test_relational_rag tests.test_lexical_ontolex tests.test_relational_root_sense tests.test_definition_network tests.test_interpretation_chains tests.test_question_cognition tests.test_question_answer_cycle tests.test_graded_questions tests.test_witness_recall tests.test_licensed_speech tests.test_partial_speech tests.test_graph_interventions tests.test_ntl_pr_integration tests.test_ntl_atlas -v
 
 test unit-composition-agent context-application: io-gateway-build
 check: io-gateway-native
@@ -85,9 +104,15 @@ ntl-update-memory-check: io-gateway-build
 
 check io-gateway-native: ntl-update-memory-check
 
+.PHONY: composition-application-check
+composition-application-check: io-gateway-build
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_composition_application_contracts -v
+
+check io-gateway-native: composition-application-check
+
 .PHONY: ntp-check
 ntp-check:
-	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients -v
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_takmil tests.test_ntl_takmil tests.test_ntp_document tests.test_document_clause tests.test_document_lexicon tests.test_document_composition tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients tests.test_ntp_ifadah_v2 -v
 
 .PHONY: nabt-comparison-check
 nabt-comparison-check:
@@ -120,3 +145,13 @@ learning-completion-check:
 	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_completion_criteria tests.test_completion_statistics tests.test_completeness_metrics tests.test_training_readiness.IntakeContracts tests.test_proof_reuse -v
 
 check: learning-completion-check
+
+include integrations/takmil/check.mk
+check: check-takmil
+
+.PHONY: masdar-matrix
+masdar-matrix:
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_masdar_matrix tests.test_masdar_frames -v
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/masdar_check.py --lean "$(LEAN)"
+
+check relational-bridge: masdar-matrix

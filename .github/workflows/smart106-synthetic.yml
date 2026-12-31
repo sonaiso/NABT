@@ -1,0 +1,41 @@
+name: Publish synthetic SMART aggregates
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'evidence/smart106_synthetic/*.json'
+      - 'ops/smart106/**'
+      - '.github/workflows/smart106-synthetic.yml'
+      - 'NABT_SMART_SYNTHETIC.json'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+concurrency:
+  group: smart106-aggregate-publisher
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    if: github.repository == 'sonaiso/NABT' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: main
+          sparse-checkout: |
+            ops/smart106
+            .github/workflows
+            tools/bootstrap_lean.py
+          sparse-checkout-cone-mode: false
+      - name: Install the pinned Lean toolchain
+        run: python3 -I tools/bootstrap_lean.py --destination "$RUNNER_TEMP/nabt-tools"
+      - name: Check equivalence and concurrent history proofs
+        run: |
+          export PATH="$RUNNER_TEMP/nabt-tools/lean-4.34.1-linux/bin:$PATH"
+          bash ops/smart106/check.sh
+      - name: Check the full history and publish the aggregate only
+        run: python3 -I ops/smart106/publish.py --push --lean "$RUNNER_TEMP/nabt-tools/lean-4.34.1-linux/bin/lean"

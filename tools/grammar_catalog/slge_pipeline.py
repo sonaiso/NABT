@@ -9,6 +9,8 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 
+from .slge_support import projection_review
+
 
 SCHEMA = "nabt.slge-pipeline.v1"
 PROFILE = "universal-v1"
@@ -96,11 +98,14 @@ def _execute(task, source, reports):
 
 
 def _frame(report, task):
-    syntax = report.get("owner_reports", {}).get("syntax", {})
+    owners = report.get("owner_reports", {})
+    syntax = owners.get("syntax", {})
+    mantuq = owners.get("mantuq")
+    acts = mantuq.get("speech_acts") if isinstance(mantuq, dict) else None
     clauses = syntax.get("clauses", []) if type(syntax) is dict else []
     return {
         "status": "SOURCE_RELATIVE" if clauses else "DEFER",
-        "speech_acts": deepcopy(syntax.get("speech_acts", [])) if type(syntax) is dict else [],
+        "speech_acts": deepcopy(acts) if isinstance(acts, list) else [],
         "clauses": deepcopy(clauses),
         "claims": deepcopy(syntax.get("claims", [])) if type(syntax) is dict else [],
         "typed_task": deepcopy(task),
@@ -119,8 +124,10 @@ def _domains(report):
     for node in nodes if isinstance(nodes, list) else []:
         if not isinstance(node, dict):
             continue
-        paths = node.get("domain_paths", node.get("domains", []))
-        if isinstance(paths, list):
+        paths = node.get("domain_paths")
+        if not isinstance(paths, list) or not paths:
+            paths = node.get("domains")
+        if isinstance(paths, list) and paths:
             memberships.append({"concept_id": node.get("id"), "candidates": deepcopy(paths),
                                 "status": "PROPOSED_OWNER_OUTPUT"})
     return {"memberships": memberships, "exclusive": False,
@@ -174,6 +181,7 @@ def compose(request, report):
              "result_digest": _digest(outcome), "guard_status": guard["status"]}
     return {
         "schema": SCHEMA, "profile": PROFILE,
+        "projection_review": projection_review(frame["speech_acts"], domains["memberships"]),
         "source": {"id": source["id"], "sha256": source["sha256"],
                    "text": source["text"], "preserved_exactly": True},
         "stages": [

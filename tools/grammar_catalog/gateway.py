@@ -75,6 +75,16 @@ def snapshot():
             if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
                 raise ValueError("I/O contract reference escapes repository")
             value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    # Bind the independent replays. Presence is not verification.
+    for name in ("document_concept", "takmil", "fiber116"):
+        package = ROOT / "integrations" / name
+        if package.is_symlink() or not package.resolve().is_relative_to(ROOT):
+            raise ValueError("Checker escapes repository")
+        for path in sorted(package.rglob("*")):
+            if path.is_symlink() or not path.resolve().is_relative_to(package):
+                raise ValueError("Checker source escapes package")
+            if path.is_file() and path.suffix in (".lean", ".py", ".json"):
+                value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     morphology_package = ROOT / "integrations/verb_morphology"
     morphology_sources = [*morphology_package.glob("*.lean"), *morphology_package.glob("Archive/*.lean"),
                           *(ROOT / "vendor/alghanem-a116/A116").rglob("*.lean")]
@@ -162,6 +172,13 @@ def catalog():
     return {"schema": "nabt.io.catalog.v1", "policy": POLICY,
             "shared_proof_families": list(gateway_routes.SHARED_FAMILIES),
             "routes": [{"id": k, "proof_families": list(v[0])} for k,v in gateway_routes.ROUTES.items()],
+            "ntp_only_operations": [
+                {"id": "forward", "proof_families": list(gateway_routes.ROUTES["ntp"][0])},
+                {"id": "think", "proof_families": list(gateway_routes.ROUTES["text.read"][0])},
+                {"id": gateway_routes.MATRIX_OPERATION, "proof_families": list(gateway_routes.MATRIX_FAMILIES)},
+                {"id": gateway_routes.FIBER_OPERATION, "proof_families": list(gateway_routes.FIBER_FAMILIES)},
+                {"id": gateway_routes.TAKMIL_OPERATION, "proof_families": list(gateway_routes.TAKMIL_FAMILIES)},
+                {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}
 
 

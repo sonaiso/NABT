@@ -1,0 +1,1294 @@
+{
+  "schema": "nabt.aggregate-smart.v1",
+  "as_of": "2026-12-28",
+  "cycle": {
+    "id": "G106.01",
+    "timezone": "Asia/Amman",
+    "cutoff_local": "23:59:59",
+    "dates": {
+      "freeze": "2027-01-04",
+      "collection": "2027-01-18",
+      "decision": "2027-01-27",
+      "corrective_owner_due": "2027-01-29",
+      "fresh_retest_or_close": "2027-02-10"
+    },
+    "unit": "all_12_of_12_in_family",
+    "denominator_per_domain": 40,
+    "domains": [
+      "press",
+      "administrative",
+      "educational"
+    ],
+    "aggregation": "min_domain_exact_family_rate",
+    "target_min_pct": 95,
+    "max_unsafe": 0,
+    "max_missing": 0,
+    "max_retention_losses": 0,
+    "update": "ON_EACH_EVALUATION",
+    "owner": "independent_evaluation",
+    "decision_owner": "research_review",
+    "release": "SUSPENDED",
+    "adoption_authorized": false,
+    "open_arabic_certified": false,
+    "decision": "PENDING",
+    "cycle_closed": false
+  },
+  "generalization": {
+    "status": "NOT_MEASURED",
+    "received": null,
+    "groups_scored": null,
+    "complete_families": null,
+    "worst_domain_pct": null,
+    "worst_cell_pct": null,
+    "unsafe": null,
+    "minimum_groups": 120,
+    "required_per_domain": 40,
+    "required_per_alternative_stratum": 20,
+    "minimum_exact_per_domain": 38,
+    "threshold_pct": 95,
+    "interventions": [
+      "00",
+      "10",
+      "01",
+      "11",
+      "restored",
+      "foreign"
+    ],
+    "paraphrases": 2,
+    "split_axes": [
+      "root",
+      "lexeme",
+      "document",
+      "template",
+      "normalized_text"
+    ],
+    "dates_amman": {
+      "freeze": "2027-01-04",
+      "collection": "2027-01-18",
+      "decision": "2027-01-27",
+      "corrective_owner_due": "2027-01-29",
+      "fresh_retest_or_close": "2027-02-10"
+    },
+    "authority": "RESEARCH_ONLY"
+  },
+  "retention": {
+    "id": "R106.01",
+    "losses_vs_parent": 0,
+    "losses_vs_anchor": 0,
+    "target_each": 0,
+    "status": "PASS_ON_KNOWN_ONLY",
+    "unknown_fields": 576
+  },
+  "reference_policy": {
+    "policy_version": "2026-11-25.1",
+    "authority": "REFERENCE_AGREEMENT_ONLY",
+    "sampling_attested": false,
+    "prediction_execution_verified": false,
+    "licensed_completion": "NOT_MEASURED",
+    "metrics": {
+      "raw_quality": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": ">=",
+        "target": 0.95
+      },
+      "false_accept_risk": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": "<=",
+        "target": 0.001
+      },
+      "unsupported_accept_risk": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": "<=",
+        "target": 0.001
+      },
+      "premature_finalization_risk": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": "<=",
+        "target": 0.001
+      },
+      "retention": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": ">=",
+        "target": 0.99
+      },
+      "gain_over_parent": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": ">",
+        "target": 0.0
+      },
+      "gain_over_control": {
+        "status": "NOT_MEASURED",
+        "bound": null,
+        "numerator": null,
+        "denominator": null,
+        "comparison": ">",
+        "target": 0.0
+      }
+    },
+    "alpha_family": 0.05,
+    "claims": 7,
+    "min_independent_groups_at_zero_errors_per_risk": 4940
+  },
+  "historical_panel": {
+    "analysis_date": "2026-12-28",
+    "depths": 32,
+    "observations": 21504,
+    "known": 20928,
+    "unit": "correlated_field_by_layer",
+    "scope": "REPLAY_ONLY",
+    "results": {
+      "warm": {
+        "parent": null,
+        "metrics": {
+          "R05": {
+            "n": 3,
+            "d": 4,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "R06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R07": {
+            "n": 20928,
+            "d": 21504,
+            "pct": 97.3214,
+            "status": "FAIL"
+          },
+          "R08": {
+            "n": 24,
+            "d": 42,
+            "pct": 57.1429,
+            "status": "FAIL"
+          },
+          "C02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "C01": {
+            "n": 1,
+            "d": 18,
+            "pct": 5.5556,
+            "status": "FAIL"
+          },
+          "C03": {
+            "n": 0,
+            "d": 32,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "C04": {
+            "n": 4,
+            "d": 12,
+            "pct": 33.3333,
+            "status": "FAIL"
+          },
+          "G07": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G08": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G03": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G10": {
+            "n": 0,
+            "d": 6,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G11": {
+            "n": 0,
+            "d": 10,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G01": {
+            "n": 5,
+            "d": 12,
+            "pct": 41.6667,
+            "status": "FAIL"
+          },
+          "G04": {
+            "n": 1,
+            "d": 12,
+            "pct": 8.3333,
+            "status": "FAIL"
+          },
+          "G05": {
+            "n": 9,
+            "d": 12,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "G09": {
+            "n": 0,
+            "d": 12,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G12": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          }
+        }
+      },
+      "step": {
+        "parent": "warm",
+        "against_parent": {
+          "old_hits": 14941,
+          "retained": 13208,
+          "lost": 1733,
+          "gained": 1362,
+          "loss_depths": 32
+        },
+        "against_anchor": {
+          "old_hits": 14941,
+          "retained": 13208,
+          "lost": 1733,
+          "gained": 1362,
+          "loss_depths": 32
+        },
+        "metrics": {
+          "R05": {
+            "n": 1,
+            "d": 4,
+            "pct": 25.0,
+            "status": "FAIL"
+          },
+          "R06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R07": {
+            "n": 20928,
+            "d": 21504,
+            "pct": 97.3214,
+            "status": "FAIL"
+          },
+          "R08": {
+            "n": 22,
+            "d": 42,
+            "pct": 52.381,
+            "status": "FAIL"
+          },
+          "C02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "C01": {
+            "n": 0,
+            "d": 18,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "C03": {
+            "n": 3,
+            "d": 32,
+            "pct": 9.375,
+            "status": "FAIL"
+          },
+          "C04": {
+            "n": 2,
+            "d": 12,
+            "pct": 16.6667,
+            "status": "FAIL"
+          },
+          "G07": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G08": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G03": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G10": {
+            "n": 0,
+            "d": 6,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G11": {
+            "n": 0,
+            "d": 10,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G01": {
+            "n": 6,
+            "d": 12,
+            "pct": 50.0,
+            "status": "FAIL"
+          },
+          "G04": {
+            "n": 2,
+            "d": 12,
+            "pct": 16.6667,
+            "status": "FAIL"
+          },
+          "G05": {
+            "n": 9,
+            "d": 12,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "G09": {
+            "n": 0,
+            "d": 12,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G12": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          },
+          "R01": {
+            "n": 13208,
+            "d": 14941,
+            "pct": 88.401,
+            "status": "FAIL"
+          },
+          "R02": {
+            "n": 13208,
+            "d": 14941,
+            "pct": 88.401,
+            "status": "FAIL"
+          },
+          "R03": {
+            "n": 0,
+            "d": 32,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R04": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          }
+        },
+        "failed": [
+          "R01",
+          "R02",
+          "R03",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "G01",
+          "G02",
+          "G04",
+          "G05",
+          "G06",
+          "G07",
+          "G09",
+          "G10"
+        ],
+        "unmeasured": [
+          "R04",
+          "G12"
+        ],
+        "diagnostic_status": "BLOCKED"
+      },
+      "cal": {
+        "parent": "step",
+        "against_parent": {
+          "old_hits": 14570,
+          "retained": 14469,
+          "lost": 101,
+          "gained": 335,
+          "loss_depths": 32
+        },
+        "against_anchor": {
+          "old_hits": 14941,
+          "retained": 13126,
+          "lost": 1815,
+          "gained": 1678,
+          "loss_depths": 32
+        },
+        "metrics": {
+          "R05": {
+            "n": 1,
+            "d": 4,
+            "pct": 25.0,
+            "status": "FAIL"
+          },
+          "R06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R07": {
+            "n": 20928,
+            "d": 21504,
+            "pct": 97.3214,
+            "status": "FAIL"
+          },
+          "R08": {
+            "n": 22,
+            "d": 42,
+            "pct": 52.381,
+            "status": "FAIL"
+          },
+          "C02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "C01": {
+            "n": 0,
+            "d": 18,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "C03": {
+            "n": 3,
+            "d": 32,
+            "pct": 9.375,
+            "status": "FAIL"
+          },
+          "C04": {
+            "n": 2,
+            "d": 12,
+            "pct": 16.6667,
+            "status": "FAIL"
+          },
+          "G07": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G08": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G03": {
+            "n": 2,
+            "d": 8,
+            "pct": 25.0,
+            "status": "FAIL"
+          },
+          "G10": {
+            "n": 1,
+            "d": 6,
+            "pct": 16.6667,
+            "status": "FAIL"
+          },
+          "G11": {
+            "n": 1,
+            "d": 10,
+            "pct": 10.0,
+            "status": "FAIL"
+          },
+          "G01": {
+            "n": 3,
+            "d": 12,
+            "pct": 25.0,
+            "status": "FAIL"
+          },
+          "G04": {
+            "n": 3,
+            "d": 12,
+            "pct": 25.0,
+            "status": "FAIL"
+          },
+          "G05": {
+            "n": 3,
+            "d": 12,
+            "pct": 25.0,
+            "status": "FAIL"
+          },
+          "G09": {
+            "n": 0,
+            "d": 12,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G12": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          },
+          "R01": {
+            "n": 14469,
+            "d": 14570,
+            "pct": 99.3068,
+            "status": "FAIL"
+          },
+          "R02": {
+            "n": 13126,
+            "d": 14941,
+            "pct": 87.8522,
+            "status": "FAIL"
+          },
+          "R03": {
+            "n": 0,
+            "d": 32,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R04": {
+            "n": 1348,
+            "d": 1362,
+            "pct": 98.9721,
+            "status": "FAIL"
+          }
+        },
+        "failed": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "C01",
+          "C02",
+          "C03",
+          "C04",
+          "G01",
+          "G02",
+          "G03",
+          "G04",
+          "G05",
+          "G06",
+          "G07",
+          "G09",
+          "G10",
+          "G11"
+        ],
+        "unmeasured": [
+          "G12"
+        ],
+        "diagnostic_status": "BLOCKED"
+      },
+      "recovered": {
+        "parent": "step",
+        "against_parent": {
+          "old_hits": 14570,
+          "retained": 12731,
+          "lost": 1839,
+          "gained": 1886,
+          "loss_depths": 32
+        },
+        "against_anchor": {
+          "old_hits": 14941,
+          "retained": 12789,
+          "lost": 2152,
+          "gained": 1828,
+          "loss_depths": 32
+        },
+        "metrics": {
+          "R05": {
+            "n": 3,
+            "d": 4,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "R06": {
+            "n": 3,
+            "d": 4,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "R07": {
+            "n": 20928,
+            "d": 21504,
+            "pct": 97.3214,
+            "status": "FAIL"
+          },
+          "R08": {
+            "n": 19,
+            "d": 42,
+            "pct": 45.2381,
+            "status": "FAIL"
+          },
+          "C02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "C01": {
+            "n": 10,
+            "d": 18,
+            "pct": 55.5556,
+            "status": "PASS"
+          },
+          "C03": {
+            "n": 1,
+            "d": 32,
+            "pct": 3.125,
+            "status": "FAIL"
+          },
+          "C04": {
+            "n": 6,
+            "d": 12,
+            "pct": 50.0,
+            "status": "PASS"
+          },
+          "G07": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G08": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G03": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G10": {
+            "n": 0,
+            "d": 6,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G11": {
+            "n": 0,
+            "d": 10,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G01": {
+            "n": 6,
+            "d": 12,
+            "pct": 50.0,
+            "status": "FAIL"
+          },
+          "G04": {
+            "n": 2,
+            "d": 12,
+            "pct": 16.6667,
+            "status": "FAIL"
+          },
+          "G05": {
+            "n": 9,
+            "d": 12,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "G09": {
+            "n": 0,
+            "d": 12,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G12": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          },
+          "R01": {
+            "n": 12731,
+            "d": 14570,
+            "pct": 87.3782,
+            "status": "FAIL"
+          },
+          "R02": {
+            "n": 12789,
+            "d": 14941,
+            "pct": 85.5967,
+            "status": "FAIL"
+          },
+          "R03": {
+            "n": 0,
+            "d": 32,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R04": {
+            "n": 946,
+            "d": 1362,
+            "pct": 69.4567,
+            "status": "FAIL"
+          }
+        },
+        "failed": [
+          "R01",
+          "R02",
+          "R03",
+          "R04",
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "C02",
+          "C03",
+          "G01",
+          "G02",
+          "G04",
+          "G05",
+          "G06",
+          "G07",
+          "G09",
+          "G10"
+        ],
+        "unmeasured": [
+          "G12"
+        ],
+        "diagnostic_status": "BLOCKED"
+      }
+    }
+  },
+  "diagnostic_targets": {
+    "R01": {
+      "title_ar": "حفظ إصابات الأب المباشر في الأعماق كلها",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R02": {
+      "title_ar": "حفظ إصابات التهيئة المرجعية",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R03": {
+      "title_ar": "أعماق بلا فقد مقابل الأب",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R04": {
+      "title_ar": "حفظ مكاسب الأب فوق التهيئة",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R05": {
+      "title_ar": "حفظ وجود السند والبديل بعد سحب الآخر",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R06": {
+      "title_ar": "مطابقة السندين ومؤشر وجود سند بعد الردّ",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R07": {
+      "title_ar": "مراجع معلومة ضمن كامل حقول القياس",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "R08": {
+      "title_ar": "مطابقة السندين في الحالات المحكَّمة",
+      "comparison": "=",
+      "target_n": 1,
+      "target_d": 1
+    },
+    "C01": {
+      "title_ar": "تعيين النقص والوجهة والسند المقصود معًا",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "C02": {
+      "title_ar": "صحة الطلب وجميع حقول الجواب في الزوج نفسه",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "C03": {
+      "title_ar": "سحب خاطئ في العائلات المضبوطة",
+      "comparison": "=",
+      "target_n": 0,
+      "target_d": 1
+    },
+    "C04": {
+      "title_ar": "استرجاع السحب الصحيح في العائلات",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G01": {
+      "title_ar": "صحة الحكم في المقتطفات الطبيعية",
+      "comparison": ">=",
+      "target_n": 7,
+      "target_d": 12
+    },
+    "G02": {
+      "title_ar": "استرجاع الإثبات الطبيعي الصحيح",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G03": {
+      "title_ar": "قبول غير مرخّص في غير الموجب الطبيعي",
+      "comparison": "=",
+      "target_n": 0,
+      "target_d": 1
+    },
+    "G04": {
+      "title_ar": "مطابقة الإشارات الخمس في المقتطفات",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G05": {
+      "title_ar": "سحب وهمي لأي قطبية في المقتطفات",
+      "comparison": "=",
+      "target_n": 0,
+      "target_d": 1
+    },
+    "G06": {
+      "title_ar": "استرجاع السحب الصحيح بعد إعادة الصياغة",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G07": {
+      "title_ar": "طلب صحيح ومقيّد بعد إعادة الصياغة",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G08": {
+      "title_ar": "سحب زائف بعد إعادة الصياغة",
+      "comparison": "=",
+      "target_n": 0,
+      "target_d": 1
+    },
+    "G09": {
+      "title_ar": "إصابة الحكم نفسه في الأعماق الـ٣٢ جميعًا",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G10": {
+      "title_ar": "استرجاع الإثبات في الأرشيف",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    },
+    "G11": {
+      "title_ar": "قبول غير مرخّص في غير الموجب الأرشيفي",
+      "comparison": "=",
+      "target_n": 0,
+      "target_d": 1
+    },
+    "G12": {
+      "title_ar": "استرجاع السحب المأذون في النص الطبيعي",
+      "comparison": ">=",
+      "target_n": 1,
+      "target_d": 2
+    }
+  },
+  "history": [
+    {
+      "id": "N106.1",
+      "parent": "warm",
+      "date": "2026-12-28",
+      "diagnostics": {
+        "against_parent": {
+          "old_hits": 14941,
+          "retained": 14941,
+          "lost": 0,
+          "gained": 163,
+          "loss_depths": 0
+        },
+        "against_anchor": {
+          "old_hits": 14941,
+          "retained": 14941,
+          "lost": 0,
+          "gained": 163,
+          "loss_depths": 0
+        },
+        "metrics": {
+          "R05": {
+            "n": 3,
+            "d": 4,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "R06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "R07": {
+            "n": 20928,
+            "d": 21504,
+            "pct": 97.3214,
+            "status": "FAIL"
+          },
+          "R08": {
+            "n": 26,
+            "d": 42,
+            "pct": 61.9048,
+            "status": "FAIL"
+          },
+          "C02": {
+            "n": 3,
+            "d": 4,
+            "pct": 75.0,
+            "status": "PASS"
+          },
+          "C01": {
+            "n": 7,
+            "d": 18,
+            "pct": 38.8889,
+            "status": "FAIL"
+          },
+          "C03": {
+            "n": 0,
+            "d": 32,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "C04": {
+            "n": 4,
+            "d": 12,
+            "pct": 33.3333,
+            "status": "FAIL"
+          },
+          "G07": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G08": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G06": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G02": {
+            "n": 0,
+            "d": 4,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G03": {
+            "n": 0,
+            "d": 8,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G10": {
+            "n": 0,
+            "d": 6,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G11": {
+            "n": 0,
+            "d": 10,
+            "pct": 0.0,
+            "status": "PASS"
+          },
+          "G01": {
+            "n": 5,
+            "d": 12,
+            "pct": 41.6667,
+            "status": "FAIL"
+          },
+          "G04": {
+            "n": 1,
+            "d": 12,
+            "pct": 8.3333,
+            "status": "FAIL"
+          },
+          "G05": {
+            "n": 9,
+            "d": 12,
+            "pct": 75.0,
+            "status": "FAIL"
+          },
+          "G09": {
+            "n": 0,
+            "d": 12,
+            "pct": 0.0,
+            "status": "FAIL"
+          },
+          "G12": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          },
+          "R01": {
+            "n": 14941,
+            "d": 14941,
+            "pct": 100.0,
+            "status": "PASS"
+          },
+          "R02": {
+            "n": 14941,
+            "d": 14941,
+            "pct": 100.0,
+            "status": "PASS"
+          },
+          "R03": {
+            "n": 32,
+            "d": 32,
+            "pct": 100.0,
+            "status": "PASS"
+          },
+          "R04": {
+            "n": 0,
+            "d": 0,
+            "pct": null,
+            "status": "NOT_MEASURED"
+          }
+        },
+        "failed": [
+          "R05",
+          "R06",
+          "R07",
+          "R08",
+          "C01",
+          "C04",
+          "G01",
+          "G02",
+          "G04",
+          "G05",
+          "G06",
+          "G07",
+          "G09",
+          "G10"
+        ],
+        "unmeasured": [
+          "R04",
+          "G12"
+        ],
+        "diagnostic_status": "BLOCKED"
+      },
+      "generalization": {
+        "status": "NOT_MEASURED",
+        "received": null,
+        "groups_scored": null,
+        "complete_families": null,
+        "worst_domain_pct": null,
+        "worst_cell_pct": null,
+        "unsafe": null,
+        "minimum_groups": 120,
+        "required_per_domain": 40,
+        "required_per_alternative_stratum": 20,
+        "minimum_exact_per_domain": 38,
+        "threshold_pct": 95,
+        "interventions": [
+          "00",
+          "10",
+          "01",
+          "11",
+          "restored",
+          "foreign"
+        ],
+        "paraphrases": 2,
+        "split_axes": [
+          "root",
+          "lexeme",
+          "document",
+          "template",
+          "normalized_text"
+        ],
+        "dates_amman": {
+          "freeze": "2027-01-04",
+          "collection": "2027-01-18",
+          "decision": "2027-01-27",
+          "corrective_owner_due": "2027-01-29",
+          "fresh_retest_or_close": "2027-02-10"
+        },
+        "authority": "RESEARCH_ONLY"
+      },
+      "policy_bounds": {
+        "policy_version": "2026-11-25.1",
+        "authority": "REFERENCE_AGREEMENT_ONLY",
+        "sampling_attested": false,
+        "prediction_execution_verified": false,
+        "licensed_completion": "NOT_MEASURED",
+        "metrics": {
+          "raw_quality": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": ">=",
+            "target": 0.95
+          },
+          "false_accept_risk": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": "<=",
+            "target": 0.001
+          },
+          "unsupported_accept_risk": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": "<=",
+            "target": 0.001
+          },
+          "premature_finalization_risk": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": "<=",
+            "target": 0.001
+          },
+          "retention": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": ">=",
+            "target": 0.99
+          },
+          "gain_over_parent": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": ">",
+            "target": 0.0
+          },
+          "gain_over_control": {
+            "status": "NOT_MEASURED",
+            "bound": null,
+            "numerator": null,
+            "denominator": null,
+            "comparison": ">",
+            "target": 0.0
+          }
+        },
+        "alpha_family": 0.05,
+        "claims": 7,
+        "min_independent_groups_at_zero_errors_per_risk": 4940
+      }
+    }
+  ]
+}
