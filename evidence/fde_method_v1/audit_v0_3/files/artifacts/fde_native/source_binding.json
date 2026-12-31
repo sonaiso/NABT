@@ -1,0 +1,93 @@
+{
+  "schema": "nabt.fde.python-binding.v1",
+  "status": "SOURCE_AST_BOUND",
+  "source_sha256": "ace6ca6c2dcf58fdb834e9d185607cf3bc1e5ed5aa14b7812d1e4c99e0284e72",
+  "ast_sha256": "4d7cb7f45522af46a28c729753de34d90f87f9b99ae060f26df0594c3726bcdf",
+  "extracted_program": {
+    "negation": [
+      {
+        "op": "get",
+        "arg": 0,
+        "bit": 1
+      },
+      {
+        "op": "get",
+        "arg": 0,
+        "bit": 0
+      }
+    ],
+    "conjunction": [
+      {
+        "op": "and",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 0
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 0
+        }
+      },
+      {
+        "op": "or",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 1
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 1
+        }
+      }
+    ],
+    "disjunction": [
+      {
+        "op": "or",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 0
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 0
+        }
+      },
+      {
+        "op": "and",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 1
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 1
+        }
+      }
+    ],
+    "fold": {
+      "negate_child": true,
+      "conjunction": {
+        "operation": "conjunction",
+        "first_is_right": false,
+        "second_is_right": true
+      },
+      "disjunction": {
+        "operation": "disjunction",
+        "first_is_right": false,
+        "second_is_right": true
+      }
+    }
+  },
+  "formal_module": "Nabt.ComputedFDEPython",
+  "formal_theorem": "Nabt.ComputedFDEPython.python_evaluate_refines_fde",
+  "scope": "accepted pure Python subset; arbitrary finite well-formed formulas; trusted extractor and CPython",
+  "full_python_plumbing_refinement": false
+}

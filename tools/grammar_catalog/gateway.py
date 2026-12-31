@@ -145,6 +145,38 @@ def snapshot():
         if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
             raise ValueError("I/O source-seal input escapes repository")
         value["files"][relative] = sha256(path.read_bytes()).hexdigest() if path.exists() else "UNAVAILABLE"
+    # The method profile audits a fixed retained snapshot, not caller reports.
+    # Bind the retained bytes as well as its checker before and after execution.
+    audit_root = ROOT / "evidence/fde_method_v1/audit_v0_3"
+    audit_manifest = "evidence/fde_method_v1/audit_v0_3/manifest.json"
+    if audit_root.is_symlink():
+        raise ValueError("I/O method audit source escapes repository")
+    value["files"][audit_manifest] = "UNAVAILABLE"
+    for path in sorted(audit_root.rglob("*")):
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("I/O method audit source escapes repository")
+        if path.is_file():
+            value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    # Bind every byte of the fixed uploaded matrix source used by goal profiles.
+    # The caller cannot choose an evidence directory or executable checker.
+    goals_root = ROOT / "evidence/fde_goals_v1/source"
+    if goals_root.is_symlink():
+        raise ValueError("I/O goal source escapes repository")
+    value["files"]["evidence/fde_goals_v1/source/.availability"] = "PRESENT" if goals_root.is_dir() else "UNAVAILABLE"
+    for path in sorted(goals_root.rglob("*")):
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("I/O goal source escapes repository")
+        if path.is_file():
+            value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
+    sufficiency_root = ROOT / "evidence/fde_sufficiency_v0_6/source"
+    if sufficiency_root.is_symlink():
+        raise ValueError("I/O sufficiency source escapes repository")
+    value["files"]["evidence/fde_sufficiency_v0_6/source/.availability"] = "PRESENT" if sufficiency_root.is_dir() else "UNAVAILABLE"
+    for path in sorted(sufficiency_root.rglob("*")):
+        if path.is_symlink() or not path.resolve().is_relative_to(ROOT):
+            raise ValueError("I/O sufficiency source escapes repository")
+        if path.is_file():
+            value["files"][path.relative_to(ROOT).as_posix()] = sha256(path.read_bytes()).hexdigest()
     value["schema"] = "nabt.io.snapshot.v1"
     return value
 

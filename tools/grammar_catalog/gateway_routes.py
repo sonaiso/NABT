@@ -21,6 +21,8 @@ DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
 # These are references into the existing reuse registry, not theorem lists.
 # Per-owner validation still runs; these fields only close the outer boundary.
 ROUTES = {
+    "fde.language": (("identity", "signed-inference", "arabic-governors"), ("schema", "text"), ("source_id", "scope")),
+    "cognitive.fde": (("identity", "signed-inference", "evidence-lifecycle", "linguistic-truth"), ("schema", "profile", "initial", "events"), ("target",)),
     "ntp": (("identity", "transition-law", "progressive-units", "recursive-source", "rule-learning", "lexical-denotation") + RELATIONAL_FAMILIES, ("operation", "input"), ()),
     "ayat.read": (("rule-routing", "discourse", "arabic-governors"), ("text",), ("withdraw","withdraw_context","question","scene")),
     "text.read": (("recursive-source", "epistemic-measurement", "signed-inference", "arabic-governors", "rule-routing", "rule-learning", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("question", "answer", "question_cycle", "question_chain", "witness_recall", "licensed_speech")),
@@ -67,6 +69,12 @@ def validate(route, payload):
         raise ValueError("Unknown installed gateway route")
     if type(payload) is not dict:
         raise ValueError("Gateway payload must be an object")
+    if route == "fde.language":
+        from nabt.cognitive_fde.language_analysis import validate as validate_language
+        return validate_language(payload)
+    if route == "cognitive.fde":
+        from nabt.cognitive_fde.owner import validate as validate_fde
+        return validate_fde(payload)
     if route == "ntp":
         from .ntp import validate as validate_ntp
         return validate_ntp(payload)
@@ -175,6 +183,12 @@ def _execute_owner(route, payload, *, inside_worker=False):
         from .document116 import analyze
         return analyze(payload)
     p = validate(route, payload)
+    if route == "fde.language":
+        from nabt.cognitive_fde.language_analysis import run as run_language
+        return run_language(p)
+    if route == "cognitive.fde":
+        from nabt.cognitive_fde.owner import run as run_fde
+        return run_fde(p)
     if route == "ayat.read":
         from .ayat_al_dayn import analyze
         return analyze(p["text"],p.get("withdraw",[]),p.get("withdraw_context",[]),p.get("question"),p.get("scene"))

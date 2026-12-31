@@ -1,0 +1,1380 @@
+{
+  "schema": "nabt.fde.native-delivery.v0.3",
+  "date": "2026-12-31",
+  "status": "FDE_SCOPE_VERIFIED_FULL_REPOSITORY_NOT_RELEASE_READY",
+  "workspace": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3",
+  "baseline_unchanged": true,
+  "git_commit": "NOT_ESTABLISHED",
+  "native_registration": {
+    "operation": "cognitive.fde",
+    "route": "ntp",
+    "external_schema": "nabt.io.result.v1",
+    "current_snapshot": "bbba485cffb396f5468e946d31b9e7d71e4e4ba69dfed07b6fcbc463910fd69d"
+  },
+  "new_tests": {
+    "distinct": 77,
+    "passed": 77,
+    "skipped": 0,
+    "seconds": 61.284,
+    "live_native": 16,
+    "final_log": "evidence/fde_native_v0_3/final_fde_tests.log",
+    "combined_log": "evidence/cognitive_fde_v1/fde_tests.log",
+    "live_log": "evidence/cognitive_fde_v1/native_gateway_tests.log"
+  },
+  "native_validation": {
+    "schema": "nabt.fde.native-validation.v1",
+    "same_snapshot": "bbba485cffb396f5468e946d31b9e7d71e4e4ba69dfed07b6fcbc463910fd69d",
+    "lifecycle_values": [
+      "N",
+      "N",
+      "T",
+      "N",
+      "N",
+      "T"
+    ],
+    "event_replay_equal": true,
+    "nodes": 17,
+    "relations": 15,
+    "literal_verification": {
+      "valid": true,
+      "status": "VERIFIED_IO_REPLAY",
+      "semantic_rank_promoted": false,
+      "scope": "SAME_REQUEST_CURRENT_PROOF_TEST_SNAPSHOT_AND_ORIGINAL_OWNER_RESULT"
+    },
+    "missing_verification": {
+      "valid": true,
+      "status": "VERIFIED_IO_REPLAY",
+      "semantic_rank_promoted": false,
+      "scope": "SAME_REQUEST_CURRENT_PROOF_TEST_SNAPSHOT_AND_ORIGINAL_OWNER_RESULT"
+    },
+    "missing_cardinality": 1,
+    "missing_residual": {
+      "or": [
+        {
+          "and": [
+            {
+              "kind": "FACT",
+              "node": {
+                "stage": "INPUT",
+                "predicate": "declared_use",
+                "args": [
+                  "fde-profile:linguistic.asad.literal.v1:9:الأسد",
+                  "asad_animal"
+                ],
+                "positive": true,
+                "scope": "linguistic.asad.literal.v1:5529e29d843f06d804d8bb596ac1d7a4e5121f444042af2a89c82986c0b40682"
+              },
+              "reason": "FACT",
+              "candidate_evidence": [],
+              "installed_witness_ids": [
+                "usage_original"
+              ],
+              "availability": "FIXED_WITNESS_REPLAY_REQUIRED"
+            }
+          ]
+        }
+      ]
+    },
+    "rejections": {
+      "wrong_request": {
+        "valid": false,
+        "status": "REJECT",
+        "message": "INDEPENDENT_IO_REQUEST_MISMATCH",
+        "semantic_rank_promoted": false
+      },
+      "raw_owner": {
+        "valid": false,
+        "status": "REJECT",
+        "message": "RAW_OR_UNKNOWN_OUTPUT_NOT_ADMITTED",
+        "semantic_rank_promoted": false
+      },
+      "tampered_receipt": {
+        "valid": false,
+        "status": "REJECT",
+        "message": "IO_OUTPUT_REPLAY_MISMATCH",
+        "semantic_rank_promoted": false
+      }
+    },
+    "tests": {
+      "combined_fde": {
+        "total": 77,
+        "passed": 74,
+        "skipped_live_only": 3,
+        "log": "evidence/cognitive_fde_v1/fde_tests.log"
+      },
+      "live_native": {
+        "total": 16,
+        "passed": 16,
+        "skipped": 0,
+        "log": "evidence/cognitive_fde_v1/native_gateway_tests.log"
+      }
+    },
+    "whole_runtime_refinement_proved": false,
+    "world_truth_established": false
+  },
+  "linguistic_validation": {
+    "schema": "nabt.fde.linguistic-validation.v1",
+    "status": "PASSED",
+    "test_count": 14,
+    "skipped": 0,
+    "seconds": 5.217,
+    "log": "evidence/fde_native_v0_3/linguistic_tests.log",
+    "source_sha256": "8e3fb868dde2e591dae24723acb4a0c70aea1e8c1181573ecfff53a33c3b60bc",
+    "tests_sha256": "3b90380433b91472fedb111f0b81460fb990e3100286473d8255bcd0e01de033",
+    "profiles": [
+      {
+        "id": "linguistic.asad.literal.v1",
+        "native_checked": true,
+        "native_status": "COMPLETE",
+        "final_fde": "T",
+        "open_world": "N",
+        "before_usage_alternatives": 1
+      },
+      {
+        "id": "linguistic.asad.figurative.v1",
+        "native_checked": true,
+        "native_status": "COMPLETE",
+        "final_fde": "T",
+        "open_world": "N",
+        "before_usage_alternatives": 1
+      },
+      {
+        "id": "linguistic.asad.conflict.v1",
+        "native_checked": true,
+        "native_status": "CONFLICT",
+        "final_fde": "B",
+        "open_world": "N",
+        "before_usage_alternatives": 1
+      },
+      {
+        "id": "linguistic.qur.ambiguous.v1",
+        "native_checked": true,
+        "native_status": "UNKNOWN",
+        "final_fde": "N",
+        "open_world": "N",
+        "before_usage_alternatives": 2
+      }
+    ],
+    "limits": [
+      "Fixed authored Arabic examples",
+      "No general occurrence-sense bridge proof",
+      "No world-truth or actual mental-intent bridge"
+    ]
+  },
+  "formal": {
+    "schema": "nabt.fde.formal-delivery.v1",
+    "status": "FDE_FORMAL_COMPLETE_LEGACY_BUNDLES_INCOMPLETE",
+    "formal_sources_frozen": true,
+    "proof_selector": "integrations/current_proof_references.mk",
+    "selected_reference_directory": "evidence/fde_native_v1/integration",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "lake_executable": "/workspace/scratch/d4c5d235fbb0/NABT_Theorem_Execution_v2/formal/toolchain/lean-4.34.1-linux/bin/lake",
+    "checks": {
+      "make_formal": {
+        "passed": true,
+        "jobs": 234,
+        "log": "artifacts/fde_native/make_formal.log"
+      },
+      "axiom_audit": {
+        "passed": true,
+        "manifest_theorems": 1739,
+        "all_nabt_declarations_scanned": true,
+        "no_project_axioms": true,
+        "report": "artifacts/fde_native/axioms.json"
+      },
+      "linguisticTruth_native_build": {
+        "passed": true,
+        "executable": "formal/.lake/build/bin/linguisticTruth",
+        "log": "artifacts/fde_native/linguistic_native_build.log"
+      },
+      "current_catalog": {
+        "passed": true,
+        "manifest_theorems": 1739
+      },
+      "reuse_registry_resolution": {
+        "passed": true,
+        "report": "artifacts/fde_native/reuse_current_report.json"
+      },
+      "refinement_regressions": {
+        "passed": true,
+        "tests": 8,
+        "log": "artifacts/fde_native/refinement_tests.log"
+      },
+      "incorrect_extracted_program_lean_rejection": {
+        "passed": true,
+        "report": "artifacts/fde_native/refinement_mutation.json"
+      }
+    },
+    "added_manifest_theorem_count": 75,
+    "new_manifest_theorems": [
+      "Nabt.ComputedFDE.four_values_exhaustive",
+      "Nabt.ComputedFDE.neg_involution",
+      "Nabt.ComputedFDE.neg_unknown",
+      "Nabt.ComputedFDE.neg_conflict",
+      "Nabt.ComputedFDE.conjunction_commutative",
+      "Nabt.ComputedFDE.disjunction_commutative",
+      "Nabt.ComputedFDE.conjunction_associative",
+      "Nabt.ComputedFDE.disjunction_associative",
+      "Nabt.ComputedFDE.de_morgan_conjunction",
+      "Nabt.ComputedFDE.de_morgan_disjunction",
+      "Nabt.ComputedFDE.conjunction_distributes",
+      "Nabt.ComputedFDE.disjunction_distributes",
+      "Nabt.ComputedFDE.neg_info_monotone",
+      "Nabt.ComputedFDE.conjunction_info_monotone",
+      "Nabt.ComputedFDE.disjunction_info_monotone",
+      "Nabt.ComputedFDE.conflict_is_designated_but_not_uncontested",
+      "Nabt.ComputedFDE.no_explosion_counterexample",
+      "Nabt.ComputedFDE.no_material_detachment_counterexample",
+      "Nabt.ComputedFDE.missing_is_not_refuted",
+      "Nabt.ComputedFDE.formula_info_monotone",
+      "Nabt.ComputedFDE.support_append",
+      "Nabt.ComputedFDE.alternatives_supported",
+      "Nabt.ComputedFDE.products_supported",
+      "Nabt.ComputedFDE.interpret_not",
+      "Nabt.ComputedFDE.interpret_and",
+      "Nabt.ComputedFDE.interpret_or",
+      "Nabt.ComputedFDE.formula_provenance_exact",
+      "Nabt.ComputedFDE.subset_refl",
+      "Nabt.ComputedFDE.subset_trans",
+      "Nabt.ComputedFDE.gap_membership",
+      "Nabt.ComputedFDE.gap_completion_exact",
+      "Nabt.ComputedFDE.gap_is_sufficient",
+      "Nabt.ComputedFDE.family_completion_exact",
+      "Nabt.ComputedFDE.finite_minimal_below",
+      "Nabt.ComputedFDE.minimalPlans_membership",
+      "Nabt.ComputedFDE.minimal_plan_sound",
+      "Nabt.ComputedFDE.minimal_plan_complete",
+      "Nabt.ComputedFDE.minimal_plans_antichain",
+      "Nabt.ComputedFDE.minimal_plan_irredundant",
+      "Nabt.ComputedFDE.sufficient_iff_contains_minimal_plan",
+      "Nabt.ComputedFDE.antichain_pruning_preserves_supported",
+      "Nabt.ComputedFDE.additions_preserve_existing_support",
+      "Nabt.ComputedFDE.additions_do_not_resolve_existing_conflict",
+      "Nabt.ComputedFDE.no_support_no_completion",
+      "Nabt.ComputedFDE.no_support_no_plans",
+      "Nabt.ComputedFDE.formula_positive_completion_exact",
+      "Nabt.ComputedFDE.formula_negative_completion_exact",
+      "Nabt.ComputedFDE.withdrawal_invalidates_ref",
+      "Nabt.ComputedFDE.restored_ref_pending",
+      "Nabt.ComputedFDE.fresh_review_valid",
+      "Nabt.ComputedFDE.approved_restoration_never_revives_old_revision",
+      "Nabt.ComputedFDE.withdrawal_blocks_every_dependent_support",
+      "Nabt.ComputedFDE.withdrawal_preserves_independent_alternative",
+      "Nabt.ComputedFDE.withdrawal_blocks_formula_positive",
+      "Nabt.ComputedFDE.restored_approval_blocks_old_support_family",
+      "Nabt.ComputedFDE.relation_positive_requires_license",
+      "Nabt.ComputedFDE.relation_negative_is_condition_negative",
+      "Nabt.ComputedFDE.missing_license_is_not_refutation",
+      "Nabt.ComputedFDE.conflicted_condition_can_support_transition",
+      "Nabt.ComputedFDE.relation_positive_support_contains_license",
+      "Nabt.ComputedFDE.relation_positive_support_nonempty",
+      "Nabt.ComputedFDE.license_interpretation",
+      "Nabt.ComputedFDE.relation_provenance_exact",
+      "Nabt.ComputedFDE.relation_positive_completion_exact",
+      "Nabt.ComputedFDE.evaluation_at_every_stage",
+      "Nabt.ComputedFDEPython.extracted_neg_refines",
+      "Nabt.ComputedFDEPython.extracted_conj_refines",
+      "Nabt.ComputedFDEPython.extracted_disj_refines",
+      "Nabt.ComputedFDEPython.python_fold_refines_algebra",
+      "Nabt.ComputedFDEPython.python_evaluate_refines_fde",
+      "Nabt.ComputedFDEPython.python_fold_provenance",
+      "Nabt.ComputedFDEPython.python_provenance_value_refines",
+      "Nabt.ComputedFDEPython.python_positive_completion_exact",
+      "Nabt.ComputedFDEPython.python_negative_completion_exact",
+      "Nabt.ComputedFDEPython.python_no_explosion"
+    ],
+    "current_generated_references": [
+      {
+        "path": "evidence/fde_native_v1/integration/grammar_link_summary.json",
+        "sha256": "cfc969fd4fe9b2b59fcdabd848bb05c27eac2d2761c993b4a80b40f2a3da34f6"
+      },
+      {
+        "path": "evidence/fde_native_v1/integration/linguistic_proof_links.json",
+        "sha256": "4d8e53a3a9c8750679bfc19e1faeab1900f21c9623855a7d5a149d6d332675b0"
+      },
+      {
+        "path": "evidence/fde_native_v1/integration/mantuq_proof_links.json",
+        "sha256": "ea5e45af580301e1be521e4c10ccd6fddffc88c020b45b5eea8b5574189a9ed5"
+      },
+      {
+        "path": "evidence/fde_native_v1/integration/proof_catalog.json",
+        "sha256": "ebe81bb34731a3211027b3dc1924f4604897144207dd0b5f20e51f6c360c604c"
+      }
+    ],
+    "blocked_legacy_references": [
+      {
+        "artifact": "evidence/fde_native_v1/integration/licensed_proof_links.json",
+        "status": "BLOCKED_MISSING_BASELINE_INPUT",
+        "missing_input": "evidence/licensed_inference_v1/source_links.json",
+        "baseline_also_missing": true,
+        "command": "PYTHONPATH=src:. python3 -m tools.licensed_inference.links --lake \"$LAKE\" --output evidence/fde_native_v1/integration/licensed_proof_links.json",
+        "required_input": "The original retained licensed source review and its byte-exact referenced source material. Reconstructing review decisions from proof links is not permitted.",
+        "log": "artifacts/fde_native/licensed_proof_links.json.build.log"
+      },
+      {
+        "artifact": "evidence/fde_native_v1/integration/mashru_proofs.json.gz",
+        "status": "BLOCKED_MISSING_BASELINE_INPUT",
+        "missing_input": "vendor/mashru/lean-toolchain",
+        "baseline_also_missing": true,
+        "command": "PYTHONPATH=src:. python3 -m tools.mashru_transfer --lake \"$LAKE\"",
+        "required_input": "The pinned complete Mashru source/toolchain metadata matching formal/theorems.json libraries.mashru.source_tree_sha256. The observed first missing file may not be the only missing input.",
+        "log": "artifacts/fde_native/mashru_build.log"
+      }
+    ],
+    "source_binding_report": "artifacts/fde_native/source_binding.json",
+    "refinement_scope": "The actual accepted pure Python kernel AST is deeply embedded in Lean. Universal theorems establish primitive operations, constructor recursion, and FDE evaluation for arbitrary finite well-formed formulas. The generic fold theorem also holds for arbitrary algebras, with formal provenance instantiation.",
+    "residual_trust": [
+      "Python AST extraction and typed boundary validation",
+      "CPython execution and compiler/runtime behavior",
+      "Lean trusted kernel/compiler basis"
+    ],
+    "not_proved": [
+      "Full Python graph and ledger plumbing",
+      "Actual Python antichain callbacks or minimum-gap enumeration as implementation refinement",
+      "Linguistic source interpretation as unrestricted world truth"
+    ],
+    "no_fabricated_reviews": true,
+    "all_release_checks_passed": false
+  },
+  "source_binding": {
+    "schema": "nabt.fde.python-binding.v1",
+    "status": "SOURCE_AST_BOUND",
+    "source_sha256": "ace6ca6c2dcf58fdb834e9d185607cf3bc1e5ed5aa14b7812d1e4c99e0284e72",
+    "ast_sha256": "4d7cb7f45522af46a28c729753de34d90f87f9b99ae060f26df0594c3726bcdf",
+    "extracted_program": {
+      "negation": [
+        {
+          "op": "get",
+          "arg": 0,
+          "bit": 1
+        },
+        {
+          "op": "get",
+          "arg": 0,
+          "bit": 0
+        }
+      ],
+      "conjunction": [
+        {
+          "op": "and",
+          "left": {
+            "op": "get",
+            "arg": 0,
+            "bit": 0
+          },
+          "right": {
+            "op": "get",
+            "arg": 1,
+            "bit": 0
+          }
+        },
+        {
+          "op": "or",
+          "left": {
+            "op": "get",
+            "arg": 0,
+            "bit": 1
+          },
+          "right": {
+            "op": "get",
+            "arg": 1,
+            "bit": 1
+          }
+        }
+      ],
+      "disjunction": [
+        {
+          "op": "or",
+          "left": {
+            "op": "get",
+            "arg": 0,
+            "bit": 0
+          },
+          "right": {
+            "op": "get",
+            "arg": 1,
+            "bit": 0
+          }
+        },
+        {
+          "op": "and",
+          "left": {
+            "op": "get",
+            "arg": 0,
+            "bit": 1
+          },
+          "right": {
+            "op": "get",
+            "arg": 1,
+            "bit": 1
+          }
+        }
+      ],
+      "fold": {
+        "negate_child": true,
+        "conjunction": {
+          "operation": "conjunction",
+          "first_is_right": false,
+          "second_is_right": true
+        },
+        "disjunction": {
+          "operation": "disjunction",
+          "first_is_right": false,
+          "second_is_right": true
+        }
+      }
+    },
+    "formal_module": "Nabt.ComputedFDEPython",
+    "formal_theorem": "Nabt.ComputedFDEPython.python_evaluate_refines_fde",
+    "scope": "accepted pure Python subset; arbitrary finite well-formed formulas; trusted extractor and CPython",
+    "full_python_plumbing_refinement": false
+  },
+  "timeline": [
+    {
+      "action": {
+        "action": "initial",
+        "witnesses": [
+          "surface",
+          "convention",
+          "designation"
+        ]
+      },
+      "judgment": "N",
+      "ledger_version": 36,
+      "previous_receipts_valid": []
+    },
+    {
+      "action": {
+        "action": "submit",
+        "witness": "usage_original"
+      },
+      "judgment": "N",
+      "ledger_version": 37,
+      "previous_receipts_valid": [
+        false
+      ]
+    },
+    {
+      "action": {
+        "action": "approve",
+        "expected_revision": 1,
+        "witness": "usage_original"
+      },
+      "judgment": "T",
+      "ledger_version": 38,
+      "previous_receipts_valid": [
+        false,
+        false
+      ]
+    },
+    {
+      "action": {
+        "action": "withdraw",
+        "witness": "usage_original"
+      },
+      "judgment": "N",
+      "ledger_version": 39,
+      "previous_receipts_valid": [
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "action": {
+        "action": "restore",
+        "witness": "usage_original"
+      },
+      "judgment": "N",
+      "ledger_version": 40,
+      "previous_receipts_valid": [
+        false,
+        false,
+        false,
+        false
+      ]
+    },
+    {
+      "action": {
+        "action": "approve",
+        "expected_revision": 3,
+        "witness": "usage_original"
+      },
+      "judgment": "T",
+      "ledger_version": 41,
+      "previous_receipts_valid": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  ],
+  "make_test": {
+    "completed": false,
+    "exit_code": 130,
+    "passed": false,
+    "summary": "INTERRUPTED_AFTER_CONFIRMED_MISSING_BASELINE_PREREQUISITES",
+    "log": "evidence/fde_native_v0_3/make_test.log",
+    "observed_result_lines": {
+      "ok": 725,
+      "FAIL": 51,
+      "ERROR": 149,
+      "skipped": 88
+    },
+    "no_claim_of_full_suite_completion": true
+  },
+  "make_conformance": {
+    "ok": true,
+    "table_sha256": "14e32ae208ac5ed2f754e83506e72133d0962756ef0c944d12370746febddcdd",
+    "primitive_transitions_checked": 11252,
+    "lean_sources_guarded": 152,
+    "fresh_lean_export_compared": true,
+    "governor_table_sha256": "708eebc31f9600fded7a7dd33e89d77170c451c1fe2779740178b52fe50382e0",
+    "governor_inventory_rows": 100,
+    "governor_source_policy_sha256": "26fdd34913ccca180bb1bf19bd58d725881117c0d01027f51374fd29d578dfa6",
+    "word_table_sha256": "e3e796e849386dedd6abc3a473cb15dcece2e7b35583c45d16139d3c183dbcc3",
+    "word_declension_classes": 15,
+    "word_class_case_rows": 60,
+    "word_source_policy_sha256": "c03134674fb8702af2d0ff4ce91c06d6b6b2f1422373da52e6449f24d1efd5f1",
+    "word_lexical_entries": 16,
+    "morphology_qualified_cause_rows": 2048,
+    "morphology_source_rules": 7,
+    "text_evidence_kind_rows": 8,
+    "text_evidence_activation_rows": 64,
+    "derivation_patterns": 71,
+    "verb_paradigm_rows": 64,
+    "nominal_profiles": 22,
+    "nominal_receipt_rows": 128,
+    "cardinal_rules": 202,
+    "weak_root_masks": 8,
+    "manqus_rows": 32,
+    "pronoun_projection_rows": 14,
+    "inflection_sign_rows": 45,
+    "inflection_conditional_relations": 11,
+    "inflection_grammar_sha256": "87d28b0d9a23ea3300f033aeef38884132d4863f4906e57dda1ee490c1365f09",
+    "person_law_id": "nabt.person-evidence.v1",
+    "discourse_law_id": "nabt.discourse-evidence.v1",
+    "discourse_reference_rows": 2304,
+    "discourse_assertion_rows": 576,
+    "discourse_grammar_rules": 24,
+    "discourse_grammar_sha256": "584dce90517121ba5e1fad8015f50e14b1adad437c6af879753038703222b3b7",
+    "construction_law_id": "nabt.construction-evidence.v3",
+    "construction_table_sha256": "0d846cea228391001dfb9667dbd7358e994b012ee80fd35835ba85c2af8cd9ad",
+    "construction_operator_rows": 4,
+    "construction_role_rows": 68,
+    "construction_agreement_rows": 81,
+    "construction_predicate_agreement_rows": 18,
+    "construction_idafa_rows": 256,
+    "construction_an_rows": 7,
+    "construction_activation_rows": 256,
+    "construction_identity_rows": 16,
+    "construction_scope_rows": 88,
+    "construction_grammar_rules": 25,
+    "construction_grammar_sha256": "2faa90be033475c458eeabe61cda472c7856a0342803325bef6474c6c88b13f5",
+    "scope": "Lean kernel build and complete table conformance; not a full Python refinement proof",
+    "kernel_build_checked": true
+  },
+  "map_validation": {
+    "schema": "nabt.fde.map-dom-validation.v1",
+    "javascript_runtime": "Node vm with minimal DOM; not a visual browser test",
+    "event_count": 6,
+    "states": [
+      "قيمة الحكم: N · نسخة سجل الشواهد: 36",
+      "قيمة الحكم: N · نسخة سجل الشواهد: 37",
+      "قيمة الحكم: T · نسخة سجل الشواهد: 38",
+      "قيمة الحكم: N · نسخة سجل الشواهد: 39",
+      "قيمة الحكم: N · نسخة سجل الشواهد: 40",
+      "قيمة الحكم: T · نسخة سجل الشواهد: 41"
+    ],
+    "columns": 4,
+    "relation_cards": 15,
+    "node_click_supports": true,
+    "initial_residual_present": true,
+    "page_has_external_resources": false
+  },
+  "full_python_runtime_refinement": false,
+  "unrestricted_arabic_truth_complete": false,
+  "weights_promoted": false,
+  "release_gate_passed": false,
+  "open_obligations": [
+    "General Arabic text to source-bound FDE graph bridge",
+    "Full Python graph, ledger, antichain and minimum-gap algorithm refinement",
+    "Independent actual mental-intent and world-truth evidence",
+    "Restore original missing repository fixtures and pass complete release gate"
+  ],
+  "baseline_test_assessment": {
+    "schema": "nabt.fde.baseline-test-assessment.v1",
+    "status": "BLOCKED",
+    "execution_status": "INTERRUPTED_AFTER_MISSING_PREREQUISITES",
+    "full_suite_completed": false,
+    "full_suite_passed": false,
+    "exit_code": 130,
+    "exit_code_source": "Parent executor reported Ctrl-C termination; this observer did not poll or control the parent session.",
+    "log": {
+      "path": "/workspace/scratch/cb8542933701/fde_native_make_test.log",
+      "bytes": 180650,
+      "sha256": "ea6e67ad8f8bfed4b75b4f57e899579096d3740066d2f2982ea2fe56148d9fcc",
+      "unittest_final_summary_present": false
+    },
+    "native_prerequisite_build": {
+      "passed": true,
+      "jobs": 135
+    },
+    "observed_completed_status_records": {
+      "ok": 725,
+      "ERROR": 149,
+      "skipped": 88,
+      "FAIL": 51
+    },
+    "observed_nonindented_status_records": {
+      "ok": 725,
+      "ERROR": 125,
+      "skipped": 88,
+      "FAIL": 15
+    },
+    "observed_subtest_status_records": {
+      "ERROR": 24,
+      "FAIL": 36
+    },
+    "count_interpretation": "Counts are completed unittest verbose output records, not an authoritative number of executed tests. They include class setup/import failures and separately reported subtests. Interrupted pending lines are excluded; no final unittest summary was emitted.",
+    "confirmed_inherited_failure_record_count": 15,
+    "unclassified_failure_record_count": 185,
+    "classification_limit": "Only sampled missing-input mechanisms were checked. Unclassified errors and failures must not be claimed to be baseline defects, FDE regressions, or passing checks. The full run stopped before the FDE test modules; separate focused FDE receipts are the relevant evidence.",
+    "sampled_missing_input_pairs": [
+      {
+        "relative_path": "examples/io_gateway/report_rank.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/examples/io_gateway/report_rank.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/examples/io_gateway/report_rank.json",
+        "current_exists": false
+      },
+      {
+        "relative_path": "evidence/aligned_acquisition_v1/integration/cases.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/aligned_acquisition_v1/integration/cases.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/aligned_acquisition_v1/integration/cases.json",
+        "current_exists": false
+      },
+      {
+        "relative_path": "evidence/classical_language/catalog_v2.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/classical_language/catalog_v2.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/classical_language/catalog_v2.json",
+        "current_exists": false
+      },
+      {
+        "relative_path": "evidence/interpretive_links_v1/code_freeze_v1.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/interpretive_links_v1/code_freeze_v1.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/interpretive_links_v1/code_freeze_v1.json",
+        "current_exists": false
+      },
+      {
+        "relative_path": "evidence/arabic_syntax/independent",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/arabic_syntax/independent",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/arabic_syntax/independent",
+        "current_exists": false
+      },
+      {
+        "relative_path": "evidence/licensed_inference_v1/source_links.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/licensed_inference_v1/source_links.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/licensed_inference_v1/source_links.json",
+        "current_exists": false
+      },
+      {
+        "relative_path": "vendor/mashru/lean-toolchain",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/vendor/mashru/lean-toolchain",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/vendor/mashru/lean-toolchain",
+        "current_exists": false
+      }
+    ],
+    "selected_reference_missing_pairs": [
+      {
+        "artifact": "licensed_proof_links.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/morphology_concepts_v1/integration/licensed_proof_links.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/fde_native_v1/integration/licensed_proof_links.json",
+        "current_exists": false
+      },
+      {
+        "artifact": "article_proof_links.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/morphology_concepts_v1/integration/article_proof_links.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/fde_native_v1/integration/article_proof_links.json",
+        "current_exists": false
+      },
+      {
+        "artifact": "sourced_proof_links.json",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/morphology_concepts_v1/integration/sourced_proof_links.json",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/fde_native_v1/integration/sourced_proof_links.json",
+        "current_exists": false
+      },
+      {
+        "artifact": "mashru_proofs.json.gz",
+        "baseline_path": "/workspace/scratch/9a1203a39b29/upstream/engine/evidence/morphology_concepts_v1/integration/mashru_proofs.json.gz",
+        "baseline_exists": false,
+        "current_path": "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/evidence/fde_native_v1/integration/mashru_proofs.json.gz",
+        "current_exists": false
+      }
+    ],
+    "sampled_identical_sources": [
+      {
+        "path": "tests/post_segmentation_routing/test_report_rank.py",
+        "baseline_sha256": "3fae9befdb064feaca8fa70d76e48d3e402e6207b32a7a0215eb3aa07d7bfd0a",
+        "current_sha256": "3fae9befdb064feaca8fa70d76e48d3e402e6207b32a7a0215eb3aa07d7bfd0a",
+        "byte_identical": true
+      },
+      {
+        "path": "tests/test_acquired_inference.py",
+        "baseline_sha256": "b4b7e66ed570c12c11a4ffe9a1328bef2f20026b7935c97d5bd84c1940c9ea1c",
+        "current_sha256": "b4b7e66ed570c12c11a4ffe9a1328bef2f20026b7935c97d5bd84c1940c9ea1c",
+        "byte_identical": true
+      },
+      {
+        "path": "tests/test_classical_language_evidence.py",
+        "baseline_sha256": "23a06db4b6dabd758855bbadac79703f0be34f7de724df26daa24d3676b5606d",
+        "current_sha256": "23a06db4b6dabd758855bbadac79703f0be34f7de724df26daa24d3676b5606d",
+        "byte_identical": true
+      },
+      {
+        "path": "tools/classical_language_evidence.py",
+        "baseline_sha256": "a2d66c6bcc6ae20eb960b2dcd8ef07f53c347132e9c76cf5069ba4ea62a64193",
+        "current_sha256": "a2d66c6bcc6ae20eb960b2dcd8ef07f53c347132e9c76cf5069ba4ea62a64193",
+        "byte_identical": true
+      },
+      {
+        "path": "tests/test_arabic_evaluation.py",
+        "baseline_sha256": "1561d522e7639196bba7fe845f9c77991b73e5efd0610440a474d9c7ed543ea7",
+        "current_sha256": "1561d522e7639196bba7fe845f9c77991b73e5efd0610440a474d9c7ed543ea7",
+        "byte_identical": true
+      },
+      {
+        "path": "tools/arabic_syntax_evaluation.py",
+        "baseline_sha256": "3282a7d62d799ff4e3cb778f67803f6fac86e15a4ad8077abdd8241afa8d8343",
+        "current_sha256": "3282a7d62d799ff4e3cb778f67803f6fac86e15a4ad8077abdd8241afa8d8343",
+        "byte_identical": true
+      },
+      {
+        "path": "tests/test_current_proof_references.py",
+        "baseline_sha256": "08ae90729333067e462fdb7248baee8dd55171fc466f88828609d547e77644fb",
+        "current_sha256": "08ae90729333067e462fdb7248baee8dd55171fc466f88828609d547e77644fb",
+        "byte_identical": true
+      },
+      {
+        "path": "tests/test_licensed_inference_sources.py",
+        "baseline_sha256": "1ade9fc8141c4266a73bd69ea998f2d3e857f21937427157e28b18e1d0673d81",
+        "current_sha256": "1ade9fc8141c4266a73bd69ea998f2d3e857f21937427157e28b18e1d0673d81",
+        "byte_identical": true
+      },
+      {
+        "path": "tools/licensed_inference/sources.py",
+        "baseline_sha256": "1b732f6a85ba6c95c4e8e64740305d3187a7083aa954231aee7cff6091d48364",
+        "current_sha256": "1b732f6a85ba6c95c4e8e64740305d3187a7083aa954231aee7cff6091d48364",
+        "byte_identical": true
+      },
+      {
+        "path": "tests/test_mashru_transfer.py",
+        "baseline_sha256": "d59f982013408902658d2c6c0437cff60b8c1061099b81db8de90f05ba80968c",
+        "current_sha256": "d59f982013408902658d2c6c0437cff60b8c1061099b81db8de90f05ba80968c",
+        "byte_identical": true
+      },
+      {
+        "path": "tools/mashru_transfer.py",
+        "baseline_sha256": "9d0aa336229ff7ef3e326f6f0e70f9b9eccde93f8e3fc3bfb1efcc86628ad4f6",
+        "current_sha256": "9d0aa336229ff7ef3e326f6f0e70f9b9eccde93f8e3fc3bfb1efcc86628ad4f6",
+        "byte_identical": true
+      }
+    ],
+    "read_only_direct_probe": {
+      "function": "tools.classical_language_evidence.audit_catalog(root=...)",
+      "baseline_status": "DEFER",
+      "current_status": "DEFER",
+      "shared_reason": "installed catalog unavailable: evidence/classical_language/catalog_v2.json",
+      "source_byte_identical": true
+    },
+    "fde_specific_failure_records_observed_in_this_run": [],
+    "full_suite_reached_fde_modules": false,
+    "recommended_followup": "Restore authentic pinned missing fixtures/review metadata and regenerate dependent official proof references before rerunning affected modules or make test. Do not invent fixture contents or reinterpret interrupted output as release success.",
+    "sources_or_receipts_modified_by_assessment": false,
+    "unclassified_failures_by_module": [
+      {
+        "module": "",
+        "status_record_counts": {
+          "ERROR": 13
+        },
+        "log_lines": [
+          167,
+          170,
+          171,
+          196,
+          204,
+          341,
+          342,
+          369,
+          441,
+          731,
+          756,
+          817,
+          898
+        ]
+      },
+      {
+        "module": "test_arabic_completion_finalizer",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          168
+        ]
+      },
+      {
+        "module": "test_arabic_completion_finalizer_v2",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          169
+        ]
+      },
+      {
+        "module": "test_arabic_coverage_package_verifier",
+        "status_record_counts": {
+          "ERROR": 6
+        },
+        "log_lines": [
+          172,
+          175,
+          177,
+          178,
+          179,
+          180
+        ]
+      },
+      {
+        "module": "test_arabic_evaluation",
+        "status_record_counts": {
+          "ERROR": 4,
+          "FAIL": 2
+        },
+        "log_lines": [
+          197,
+          198,
+          199,
+          200,
+          201,
+          203
+        ]
+      },
+      {
+        "module": "test_arabic_replay_contract",
+        "status_record_counts": {
+          "ERROR": 3
+        },
+        "log_lines": [
+          245,
+          249,
+          250
+        ]
+      },
+      {
+        "module": "test_arabic_science_lessons",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          255
+        ]
+      },
+      {
+        "module": "test_attested_lexical_loader",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          339
+        ]
+      },
+      {
+        "module": "test_awamil_occurrence",
+        "status_record_counts": {
+          "ERROR": 5
+        },
+        "log_lines": [
+          343,
+          344,
+          345,
+          346,
+          347
+        ]
+      },
+      {
+        "module": "test_bootstrap_lean",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          375
+        ]
+      },
+      {
+        "module": "test_case_application",
+        "status_record_counts": {
+          "ERROR": 8
+        },
+        "log_lines": [
+          397,
+          398,
+          399,
+          400,
+          401,
+          402,
+          403,
+          404
+        ]
+      },
+      {
+        "module": "test_certificate_ranker_v2",
+        "status_record_counts": {
+          "ERROR": 2
+        },
+        "log_lines": [
+          422,
+          424
+        ]
+      },
+      {
+        "module": "test_ci_runtime_budget",
+        "status_record_counts": {
+          "ERROR": 2
+        },
+        "log_lines": [
+          437,
+          438
+        ]
+      },
+      {
+        "module": "test_ci_runtime_extension",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          440
+        ]
+      },
+      {
+        "module": "test_classical_hamza",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          500
+        ]
+      },
+      {
+        "module": "test_classical_language_evidence",
+        "status_record_counts": {
+          "FAIL": 47,
+          "ERROR": 12
+        },
+        "log_lines": [
+          516,
+          517,
+          519,
+          520,
+          522,
+          523,
+          524,
+          525,
+          526,
+          527,
+          528,
+          529,
+          531,
+          532,
+          533,
+          534,
+          535,
+          536,
+          537,
+          538,
+          539,
+          540,
+          541,
+          543,
+          544,
+          545,
+          546,
+          548,
+          549,
+          550,
+          551,
+          552,
+          553,
+          554,
+          555,
+          557,
+          558,
+          560,
+          561,
+          563,
+          564,
+          565,
+          566,
+          568,
+          569,
+          571,
+          572,
+          573,
+          574,
+          575,
+          576,
+          577,
+          578,
+          579,
+          580,
+          581,
+          582,
+          584,
+          587
+        ]
+      },
+      {
+        "module": "test_classical_law_receipts",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          590
+        ]
+      },
+      {
+        "module": "test_classical_laws_independent",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          619
+        ]
+      },
+      {
+        "module": "test_classical_role_attention",
+        "status_record_counts": {
+          "ERROR": 5
+        },
+        "log_lines": [
+          641,
+          642,
+          643,
+          644,
+          645
+        ]
+      },
+      {
+        "module": "test_cognitive_graph",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          719
+        ]
+      },
+      {
+        "module": "test_cognitive_training",
+        "status_record_counts": {
+          "ERROR": 2
+        },
+        "log_lines": [
+          754,
+          755
+        ]
+      },
+      {
+        "module": "test_comparison_simulation",
+        "status_record_counts": {
+          "ERROR": 3
+        },
+        "log_lines": [
+          758,
+          759,
+          760
+        ]
+      },
+      {
+        "module": "test_completeness_review",
+        "status_record_counts": {
+          "FAIL": 1
+        },
+        "log_lines": [
+          776
+        ]
+      },
+      {
+        "module": "test_completion_semantic_integration",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          777
+        ]
+      },
+      {
+        "module": "test_completion_v4_gate",
+        "status_record_counts": {
+          "ERROR": 3
+        },
+        "log_lines": [
+          778,
+          779,
+          780
+        ]
+      },
+      {
+        "module": "test_completion_v5_gate",
+        "status_record_counts": {
+          "ERROR": 3
+        },
+        "log_lines": [
+          781,
+          782,
+          783
+        ]
+      },
+      {
+        "module": "test_completion_v6_gate",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          784
+        ]
+      },
+      {
+        "module": "test_construction_coverage_composition",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          818
+        ]
+      },
+      {
+        "module": "test_construction_evaluator",
+        "status_record_counts": {
+          "ERROR": 15
+        },
+        "log_lines": [
+          819,
+          825,
+          830,
+          831,
+          836,
+          837,
+          838,
+          839,
+          840,
+          860,
+          861,
+          862,
+          863,
+          864,
+          865
+        ]
+      },
+      {
+        "module": "test_construction_package_verifier",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          886
+        ]
+      },
+      {
+        "module": "test_construction_reader",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          889
+        ]
+      },
+      {
+        "module": "test_construction_review",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          890
+        ]
+      },
+      {
+        "module": "test_construction_scoped_time_review",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          891
+        ]
+      },
+      {
+        "module": "test_context_name_agreement",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          899
+        ]
+      },
+      {
+        "module": "test_contextual_alignment",
+        "status_record_counts": {
+          "ERROR": 5
+        },
+        "log_lines": [
+          905,
+          910,
+          912,
+          913,
+          920
+        ]
+      },
+      {
+        "module": "test_counting_review_fixes",
+        "status_record_counts": {
+          "ERROR": 2
+        },
+        "log_lines": [
+          946,
+          947
+        ]
+      },
+      {
+        "module": "test_definition_network",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          982
+        ]
+      },
+      {
+        "module": "test_derivation_review",
+        "status_record_counts": {
+          "ERROR": 3
+        },
+        "log_lines": [
+          1012,
+          1015,
+          1016
+        ]
+      },
+      {
+        "module": "test_derivation_surface_bridge",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          1031
+        ]
+      },
+      {
+        "module": "test_derivation_surface_decimal",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          1040
+        ]
+      },
+      {
+        "module": "test_derivation_surface_evidence_harness",
+        "status_record_counts": {
+          "ERROR": 16
+        },
+        "log_lines": [
+          1041,
+          1043,
+          1044,
+          1045,
+          1047,
+          1048,
+          1049,
+          1050,
+          1052,
+          1053,
+          1055,
+          1056,
+          1057,
+          1058,
+          1059,
+          1060
+        ]
+      },
+      {
+        "module": "test_derivation_surface_review",
+        "status_record_counts": {
+          "ERROR": 2
+        },
+        "log_lines": [
+          1063,
+          1064
+        ]
+      }
+    ],
+    "confirmed_inherited_groups": [
+      {
+        "basis": "Shared setUp reads examples/io_gateway/report_rank.json, absent in original and current trees.",
+        "status_record_counts": {
+          "ERROR": 9
+        },
+        "log_lines": [
+          52,
+          53,
+          54,
+          55,
+          56,
+          57,
+          58,
+          59,
+          60
+        ]
+      },
+      {
+        "basis": "The preserved test reads evidence/aligned_acquisition_v1/integration/cases.json, absent in both trees.",
+        "status_record_counts": {
+          "ERROR": 1
+        },
+        "log_lines": [
+          61
+        ]
+      },
+      {
+        "basis": "Read-only audit_catalog invoked with each tree returned DEFER for the same absent installed catalog; test requires VERIFIED.",
+        "status_record_counts": {
+          "FAIL": 1
+        },
+        "log_lines": [
+          562
+        ]
+      },
+      {
+        "basis": "Current licensed/article/sourced link snapshots are absent; corresponding prior selected snapshots were also absent in original. Main and grammar/mantuq/linguistic references were rebuilt successfully. This is an incomplete supplied proof-reference bundle, not an observed FDE evaluator mismatch.",
+        "status_record_counts": {
+          "ERROR": 4
+        },
+        "log_lines": [
+          949,
+          950,
+          951,
+          952
+        ]
+      }
+    ]
+  }
+}

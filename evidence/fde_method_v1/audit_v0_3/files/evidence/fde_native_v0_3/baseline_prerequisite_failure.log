@@ -1,0 +1,21 @@
+test_alternatives_preserve_unknowns_and_mass_type (test_report_rank.ScopedRanks.test_alternatives_preserve_unknowns_and_mass_type) ... ERROR
+
+======================================================================
+ERROR: test_alternatives_preserve_unknowns_and_mass_type (test_report_rank.ScopedRanks.test_alternatives_preserve_unknowns_and_mass_type)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/tests/post_segmentation_routing/test_report_rank.py", line 13, in setUp
+    self.request = json.loads(fixture.read_bytes())
+                              ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1019, in read_bytes
+    with self.open(mode='rb') as f:
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/pathlib.py", line 1013, in open
+    return io.open(self, mode, buffering, encoding, errors, newline)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: '/workspace/scratch/cb8542933701/nabt_fde_native_v0_3/examples/io_gateway/report_rank.json'
+
+----------------------------------------------------------------------
+Ran 1 test in 0.003s
+
+FAILED (errors=1)

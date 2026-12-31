@@ -60,7 +60,9 @@ def main():
             result = gateway.run(req)
         # Consumers still need independent verification of run/read/forward.
     raw = json.dumps(result, ensure_ascii=False, sort_keys=True) + '\n'
-    if args.output: args.output.write_text(raw)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(raw, encoding='utf-8')
     else: print(raw, end='')
     if args.action == 'verify': return 0 if result['valid'] else 2
     return 0 if result.get('status', 'EXECUTED') == 'EXECUTED' else 3

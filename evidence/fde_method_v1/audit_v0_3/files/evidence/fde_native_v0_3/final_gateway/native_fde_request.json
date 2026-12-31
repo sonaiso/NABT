@@ -1,0 +1,40 @@
+{
+  "schema": "nabt.io.request.v1",
+  "route": "ntp",
+  "payload": {
+    "operation": "cognitive.fde",
+    "input": {
+      "schema": "nabt.cognitive-fde.request.v1",
+      "profile": "linguistic.asad.literal.v1",
+      "initial": [
+        "surface",
+        "convention",
+        "designation"
+      ],
+      "events": [
+        {
+          "action": "submit",
+          "witness": "usage_original"
+        },
+        {
+          "action": "approve",
+          "witness": "usage_original",
+          "expected_revision": 1
+        },
+        {
+          "action": "withdraw",
+          "witness": "usage_original"
+        },
+        {
+          "action": "restore",
+          "witness": "usage_original"
+        },
+        {
+          "action": "approve",
+          "witness": "usage_original",
+          "expected_revision": 3
+        }
+      ]
+    }
+  }
+}

@@ -85,3 +85,9 @@ import Nabt.GroundedPassage
 
 import Nabt.TemporalContext
 import Nabt.ConceptContinuity
+
+import Nabt.ComputedFDE
+import Nabt.ComputedFDEPythonSemantics
+import Nabt.ComputedFDEPythonSource
+import Nabt.ComputedFDEPython
+import Nabt.ComputedGoalContract
