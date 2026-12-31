@@ -1,0 +1,44 @@
+{
+  "schema": "nabt.ci-native-prerequisite-migration.v1",
+  "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
+  "previous_migration_sha256": "f66d6541576723dda590f477cb3b578535de4b7dca63801ed78a05a596496ae3",
+  "previous_dependency_freeze_sha256": "bccecb4681f61e7dfc4249793f9b98d2eb578e28e3e091d37a110254097a8789",
+  "archive_filename": "runtime_prerequisite_before_v0_6_1.tar.gz",
+  "archive_sha256": "694050db327bc7fa8007d00365787921d02b75f6606b726431d88dabf113f665",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "before": {
+        "bytes": 27313,
+        "sha256": "e7e47e9d9b5d0652c6a5fd03b6a0d39ef3fa9eecf47750b303b6862c9d4ef9f5"
+      },
+      "after": {
+        "bytes": 27940,
+        "sha256": "62c0c9211d4763c8e99bb9084b3faae6f1b34c0513d2ef21e4f91ea81acf2108"
+      }
+    },
+    {
+      "path": "tools/fde_runtime_migration.py",
+      "before": {
+        "bytes": 4779,
+        "sha256": "61d8f9fb276ea03140cf03ddc114640f6ddf158fe07c0e67baadfdc8000c0def"
+      },
+      "after": {
+        "bytes": 5143,
+        "sha256": "ff2b87b4797f0d312fa14196a9c06e2d1f00f702b45ec94e810e2f28f314a44a"
+      }
+    },
+    {
+      "path": "tools/interpretive_links_regression.py",
+      "before": {
+        "bytes": 42132,
+        "sha256": "f94942b9bea6b240dbc825032f26bd952637daa06879cabc3b000fdfad722c13"
+      },
+      "after": {
+        "bytes": 42745,
+        "sha256": "7a30439f4cce5d6c66977ac9d3c71eab6d1cbffbad8a6f84038e3507ecb43488"
+      }
+    }
+  ],
+  "scope": "Exact native prerequisite insertion and reviewed migration adapters only; all predecessor oracle inputs, expectations, commands, permissions and budgets retained."
+}

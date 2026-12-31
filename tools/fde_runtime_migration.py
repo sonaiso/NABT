@@ -7,6 +7,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import tarfile
+try:
+    from tools import ci_prerequisite_migration as prerequisite
+except ModuleNotFoundError:
+    import ci_prerequisite_migration as prerequisite
 
 ROOT = Path(__file__).resolve().parents[1]
 MIGRATION = ROOT / "evidence/fde_sufficiency_v0_6/runtime_migration_v0_6.json"
@@ -26,6 +30,7 @@ def require(condition, message):
 
 def restore_workflow(raw):
     """Undo only the two current selectors; then require all v4 bytes exactly."""
+    raw = prerequisite.normalize_workflow(raw)
     if NEW_PATH not in raw and NEW_VERSION not in raw:
         return raw
     require(raw.count(NEW_PATH) == raw.count(NEW_VERSION) == 1,
@@ -68,13 +73,15 @@ def _historical_bytes(value):
 
 def validate_migration(root=ROOT):
     value = _manifest()
+    prerequisite.validate(root)
     before = _historical_bytes(value)
     root = Path(root).resolve()
     for row in value["files"]:
         path = (root / row["path"]).resolve()
         require(path.is_relative_to(root) and not Path(row["path"]).is_absolute(),
                 "Runtime migration path leaves repository")
-        require(_record(path.read_bytes()) == row["after"], "Unapproved migrated source: " + row["path"])
+        raw = prerequisite.predecessor_bytes(row["path"], path.read_bytes())
+        require(_record(raw) == row["after"], "Unapproved migrated source: " + row["path"])
     require(restore_workflow((root / ".github/workflows/ci.yml").read_bytes())
             == before[".github/workflows/ci.yml"], "Workflow inverse differs from historical bytes")
     require((root / "Makefile").read_bytes() == before["Makefile"], "Historical Makefile changed")
@@ -87,7 +94,7 @@ def previous_file_row(path):
     name = str(path.relative_to(ROOT))
     value = _manifest()
     row = next((r for r in value["files"] if r["path"] == name), None)
-    raw = path.read_bytes()
+    raw = prerequisite.predecessor_bytes(name, path.read_bytes())
     if row is None:
         return {"path": name, **_record(raw)}
     require(_record(raw) == row["after"], "Unapproved migrated source: " + name)
@@ -96,7 +103,7 @@ def previous_file_row(path):
 
 def dependency_paths():
     value = _manifest()
-    return {row["path"] for row in value["files"]} | {
+    return prerequisite.dependency_paths() | {row["path"] for row in value["files"]} | {
         "tools/fde_runtime_migration.py", "tests/test_fde_runtime_migration.py",
         "integrations/current_runtime_freeze.mk",
         str(MIGRATION.relative_to(ROOT)),
