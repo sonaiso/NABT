@@ -33,6 +33,18 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: ${{ matrix.python }}
+      - name: Install decompressor for the native runtime prerequisite
+        run: |
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y zstd
+      - name: Install hash-verified Lean 4.34.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: python tools/bootstrap_lean.py --destination "${{ runner.temp }}/nabt-tools"
+      - name: Build the linguistic truth owner required by runtime discovery
+        run: |
+          "${{ runner.temp }}/nabt-tools/lean-4.34.1-linux/bin/lake" --dir formal build linguisticTruth
+          test -x formal/.lake/build/bin/linguisticTruth
       - name: Independent runtime tests
         env:
           PYTHONPATH: src
