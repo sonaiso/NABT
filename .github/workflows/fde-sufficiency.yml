@@ -26,3 +26,21 @@ jobs:
         run: make proof-catalog fde-sufficiency-test fde-sufficiency-native EVIDENCE_DIR=artifacts/local/fde-sufficiency
       - name: Reject a semantic kernel mutation
         run: PYTHONPATH=src:. python -m tools.check_fde_refinement --check-goal-mutation --output artifacts/local/fde-sufficiency/mutation.json
+  parser-compatibility:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11', '3.12', '3.13']
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Preserve parser rejection across supported Python versions
+        env:
+          PYTHONPATH: src:.
+        run: python -m unittest tests.test_fde_refinement -v

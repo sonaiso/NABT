@@ -26,6 +26,24 @@ class FDERefinementTests(unittest.TestCase):
         source=binding.KERNEL.read_text().replace('def neg(value):','def neg[T](value):')
         with self.assertRaises(binding.BindingError): binding.extract(source)
 
+    def test_parser_invalid_source_has_the_same_rejection_contract(self):
+        source=binding.KERNEL.read_text()
+        malformed=(source.replace('def neg(value):','def neg(value)',1),
+                   source+'\n"unterminated\n', source+'\x00')
+        for invalid in malformed:
+            with self.subTest(source=repr(invalid[-40:])), self.assertRaises(binding.BindingError) as rejected:
+                binding.extract(invalid)
+            self.assertIsInstance(rejected.exception.__cause__,SyntaxError)
+
+    def test_generic_parameters_rejected_under_python311_grammar(self):
+        source=binding.KERNEL.read_text().replace('def neg(value):','def neg[T](value):')
+        parse=binding.ast.parse
+        with self.assertRaises(SyntaxError): parse(source,feature_version=(3,11))
+        # Exercise the real older grammar, including on newer CI interpreters.
+        with patch.object(binding.ast,'parse',side_effect=lambda text: parse(text,feature_version=(3,11))):
+            with self.assertRaises(binding.BindingError) as rejected: binding.extract(source)
+        self.assertIsInstance(rejected.exception.__cause__,SyntaxError)
+
     def test_top_level_effect_rejected(self):
         source=binding.KERNEL.read_text()+'\nprint("effect")\n'
         with self.assertRaises(binding.BindingError): binding.extract(source)
