@@ -82,7 +82,12 @@ def fold_code(fn):
     return {'negate_child':negate,'conjunction':binary(branches['and']),'disjunction':binary(branches['or'])}
 
 def extract(source):
-    module=ast.parse(source); body=module.body
+    """Reject parser-invalid syntax and unsupported ASTs as BindingError."""
+    try:
+        module=ast.parse(source)
+    except SyntaxError as error:
+        raise BindingError('source syntax is outside the supported Python grammar') from error
+    body=module.body
     if body and isinstance(body[0],ast.Expr) and isinstance(body[0].value,ast.Constant) and isinstance(body[0].value.value,str): body=body[1:]
     require(all(isinstance(x,ast.FunctionDef) for x in body),'only pure functions at top level')
     require([x.name for x in body]==list(FUNCTIONS),'exact function set/order required')
