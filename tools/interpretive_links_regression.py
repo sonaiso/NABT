@@ -38,11 +38,13 @@ INSTALLER_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v3.json"
 INSTALLER_DEPENDENCIES_SHA = "691cf4b5890da266f022f5e5c7dc14f5a3020f691cfe9fbd33ac3f1053acd744"
 HISTORICAL_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v4.json"
 HISTORICAL_DEPENDENCIES_SHA = "882b10ae74aa5af0dd7fcaa62499521a783fbad9f72f07fae388e5ccd5a0cff7"
-DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v5.json"
+SUFFICIENCY_DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v5.json"
+SUFFICIENCY_DEPENDENCIES_SHA = "bccecb4681f61e7dfc4249793f9b98d2eb578e28e3e091d37a110254097a8789"
+DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v6.json"
 PREVIOUS_DEPENDENCIES_SHA = "6e8dde893aa919dec0dd23e37a7882b228d45d977743526ef2178483599fabb3"
 BASELINE_SHA = "1ca1469c18749b3ba7160c54029bfd449621ffdb97782a832325bdbf6a885080"
 VERSION = "nabt.interpretive-links-oracle-regression.v1"
-FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v5"
+FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v6"
 try:
     from tools import fde_runtime_migration as runtime_migration
 except ModuleNotFoundError:  # Retain direct script execution.
@@ -215,6 +217,12 @@ def dependency_paths():
     paths.update(row["path"] for row in historical["files"])
     paths.add(str(HISTORICAL_DEPENDENCIES.relative_to(ROOT)))
     paths.update(runtime_migration.dependency_paths())
+    sufficiency = json.loads(pinned(SUFFICIENCY_DEPENDENCIES, SUFFICIENCY_DEPENDENCIES_SHA))
+    for row in sufficiency["files"]:
+        require(runtime_migration.prerequisite.previous_file_row(ROOT / row["path"]) == row,
+                "Retained v5 dependency changed: " + row["path"])
+    paths.update(row["path"] for row in sufficiency["files"])
+    paths.add(str(SUFFICIENCY_DEPENDENCIES.relative_to(ROOT)))
     return paths
 
 
@@ -228,7 +236,7 @@ def freeze_dependencies():
         runtime_paths = {row["path"] for row in json.loads(RUNTIME.read_bytes())["files"]}
         paths = dependency_paths() | {row["path"] for row in snapshot["files"] if row["path"] not in runtime_paths}
         value = {"schema": FREEZE_VERSION, "runtime_freeze_sha256": RUNTIME_SHA,
-            "previous_dependency_freeze_sha256": HISTORICAL_DEPENDENCIES_SHA,
+            "previous_dependency_freeze_sha256": SUFFICIENCY_DEPENDENCIES_SHA,
             "original_dependency_freeze_sha256": PRIOR_DEPENDENCIES_SHA,
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
@@ -243,7 +251,7 @@ def check_dependencies():
     raw = DEPENDENCIES.read_bytes()
     value = json.loads(raw)
     require(value["schema"] == FREEZE_VERSION and value["runtime_freeze_sha256"] == RUNTIME_SHA
-            and value["previous_dependency_freeze_sha256"] == HISTORICAL_DEPENDENCIES_SHA
+            and value["previous_dependency_freeze_sha256"] == SUFFICIENCY_DEPENDENCIES_SHA
             and value["original_dependency_freeze_sha256"] == PRIOR_DEPENDENCIES_SHA
             and value["phase"] == "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
             "Unapproved current oracle dependency profile")
