@@ -4,7 +4,8 @@ import argparse
 import json
 from pathlib import Path
 
-from nabt.cognitive_fde import owner, evidence_sufficiency as es
+from tools.cognitive_fde import owner
+from nabt.cognitive_fde import evidence_sufficiency as es
 from tools.grammar_catalog import gateway
 from tools.grammar_catalog.ntp import request
 

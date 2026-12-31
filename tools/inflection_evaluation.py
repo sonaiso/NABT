@@ -28,6 +28,7 @@ VERSION = "nabt.inflection.independent-evaluation.v1"
 FREEZE_SHA256 = "25b8b89e48c2403b1fa47055045d2bdd4d738dc86493398369da5749131d23db"
 RUNTIME_FREEZE_SHA256 = "fe93f8ebebb21078113462244052da93c102f4d5a673c2636c0cab27e0ffa103"
 PINNED_RUNTIME_FREEZES = {
+    '6ba9349ed99cac81360dcc61014a40c4926fa5b4d9badd976cc2d718ff23f94b': {'snapshot_sha256': '079e26271517e1dccf468a4955363755413454928fe22221adbb9e2de7c1c157', 'archive_sha256': '38465cf20d2e61d29d3fb1bfaf029d5a614d87f4b4a97bb3e8a3ba4f3d7c33fb', 'file_count': 110},
     '1d709c94842776699056c63969d62e8b3bb9a58af339cb8676b8091b27a37eda': {'snapshot_sha256': 'b084bc16aa0b6dcb4d17f9b149345f99995e63f52207c2b8307a146501cfd70d', 'archive_sha256': 'abf2e4f92eac94b4c6557a35af35c97a0ed17963443879b01f4f4d56c338f6be', 'file_count': 99},
     '31bd37d919364742033a08ab4cb557e93b92280539dd7a55364763cae236dfec': {'snapshot_sha256': '8d2e24747ee0a4ba454c1eaeb4936ba510945a24992653a47db9664348029d23', 'archive_sha256': '15bfc5ffdd08667cb79bf530d3b5baecd49f1c0493b8bf252f934b5fea55a922', 'file_count': 99},
     '06f4f774c5637936b41be95360b07ad6cfe8aaeaa9fee1514396db501112ce57': {'snapshot_sha256': '1ad20efd09752b7f66aae30ceeac1b442c5b520bcf494e528f8a9097bd5de68c', 'archive_sha256': 'a377cba60bfd1491351322b6543678e023ac83b18ec0cb2543f181f046d318ed', 'file_count': 94},
@@ -945,7 +946,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--qac", type=Path, help="Pinned original QAC .txt or .txt.gz (required for the original 74 cases)")
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--runtime-freeze", type=Path, default=ROOT / "evidence/interpretive_links_v1/code_freeze_v1.json")
+    parser.add_argument("--runtime-freeze", type=Path, default=ROOT / "evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json")
     parser.add_argument("--runtime-root", type=Path, default=ROOT,
                         help="Measured source checkout or extracted pinned archive; verified against the selected freeze")
     parser.add_argument("--allow-documented-boundaries", action="store_true",

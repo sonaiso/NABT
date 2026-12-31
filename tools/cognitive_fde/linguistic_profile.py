@@ -9,8 +9,8 @@ from copy import deepcopy
 from hashlib import sha256
 import json
 
-from .core import Atom, Ledger, Node, ReviewPolicy, Stage, node_data, Rejected
-from .fde import FDEEngine, FDERule, Ref, Not, And, Or, formula_data
+from nabt.cognitive_fde.core import Atom, Ledger, Node, ReviewPolicy, Stage, node_data, Rejected
+from nabt.cognitive_fde.fde import FDEEngine, FDERule, Ref, Not, And, Or, formula_data
 from tools.linguistic_truth.sources import build_inventory, INVENTORY_SHA256
 from tools.linguistic_truth.runtime import acquire
 

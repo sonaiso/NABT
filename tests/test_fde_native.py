@@ -5,7 +5,7 @@ import os
 from pathlib import Path
 import unittest
 from unittest.mock import patch
-from nabt.cognitive_fde import owner
+from tools.cognitive_fde import owner
 from tools.evidence_lifecycle_v1 import ResourceLimit
 from tools.grammar_catalog import gateway,gateway_routes
 ROOT=Path(__file__).resolve().parents[1]
@@ -71,10 +71,10 @@ class FDENativeOwner(unittest.TestCase):
     def test_stale_approval_is_rejected_even_when_source_verifier_unavailable(self):
         p=payload([{'action':'submit','witness':'usage_original'},
                    {'action':'approve','witness':'usage_original','expected_revision':3}])
-        with patch('nabt.cognitive_fde.linguistic_profile.check_witness',return_value=False):
+        with patch('tools.cognitive_fde.linguistic_profile.check_witness',return_value=False):
             with self.assertRaises(ValueError): owner.run(p)
     def test_unavailable_verifier_never_approves_a_witness(self):
-        with patch('nabt.cognitive_fde.linguistic_profile.check_witness',return_value=False):
+        with patch('tools.cognitive_fde.linguistic_profile.check_witness',return_value=False):
             r=owner.run(lifecycle())
         self.assertEqual(r['status'],'UNVERIFIED')
         self.assertTrue(r['review_deferrals'])

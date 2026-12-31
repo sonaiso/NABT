@@ -2,8 +2,8 @@
 from __future__ import annotations
 from copy import deepcopy
 from tools.evidence_lifecycle_v1 import ResourceLimit as BoundaryResourceLimit
-from .core import Ledger, Rejected, ResourceLimit, EvidenceRef, node_data
-from .fde import FDEEngine, receipt_data
+from nabt.cognitive_fde.core import Ledger, Rejected, ResourceLimit, EvidenceRef, node_data
+from nabt.cognitive_fde.fde import FDEEngine, receipt_data
 
 SCHEMA='nabt.cognitive-fde.request.v1'
 RESULT='nabt.cognitive-fde.result.v1'
@@ -58,7 +58,7 @@ def run(payload):
     target=nodes[target_id];timeline=[];deferred=[];prior=[]
     projection=None
     if 'support_token_families' in profile['metadata']:
-        from .support_matrix import SupportMatrix, IncrementalProjection
+        from nabt.cognitive_fde.support_matrix import SupportMatrix, IncrementalProjection
         projection=IncrementalProjection(SupportMatrix.compile(profile['metadata']['support_token_families']))
     def submit(identity):
         s=witnesses[identity]

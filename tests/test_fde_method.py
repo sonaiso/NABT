@@ -12,7 +12,7 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
-from nabt.cognitive_fde import owner, method_profile
+from tools.cognitive_fde import owner, method_profile
 from nabt.cognitive_fde.core import EvidenceRef, Ledger, Rejected, Stage
 from nabt.cognitive_fde.fde import FDEEngine, Ref
 
@@ -384,7 +384,7 @@ class MethodAuditOwnerBoundary(unittest.TestCase):
         self.assertEqual(result['timeline'][-1]['nodes']['full_runtime_refinement']['value']['name'], 'N')
 
     def test_unverified_source_defers_without_approving_or_negating(self):
-        with patch('nabt.cognitive_fde.method_profile.check_witness', return_value=False):
+        with patch('tools.cognitive_fde.method_profile.check_witness', return_value=False):
             result = owner.run(request(WITNESSES, target='kernel_refinement'))
         self.assertEqual(result['target']['value']['name'], 'N')
         self.assertEqual(result['status'], 'UNVERIFIED')

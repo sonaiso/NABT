@@ -5,12 +5,12 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import re
-from .core import Atom, Ledger, Node, ReviewPolicy, Stage, Rejected, node_data
-from .fde import FDEEngine, FDERule, Ref, Not, And, formula_data
+from nabt.cognitive_fde.core import Atom, Ledger, Node, ReviewPolicy, Stage, Rejected, node_data
+from nabt.cognitive_fde.fde import FDEEngine, FDERule, Ref, Not, And, formula_data
 
 PROFILE_ID='method.nabt-fde.v0_3.audit.v1'
 SCHEMA='nabt.method-audit.profile.v1'
-ROOT=Path(__file__).resolve().parents[3]
+ROOT=Path(__file__).resolve().parents[2]
 AUDIT_ROOT=ROOT/'evidence/fde_method_v1/audit_v0_3'
 MANIFEST_SHA256='0b043485bda96600f3e26a4e14ccd021a28d993831b0d95bc87e68831fb57c5f'
 THEOREM='Nabt.ComputedFDEPython.python_evaluate_refines_fde'
@@ -97,8 +97,8 @@ def _check_catalogue(manifest):
 
 def _check_source_binding(manifest):
  # Reuse a fixed installed extractor on data; never import sealed or caller code.
- from tools.check_fde_refinement import generated_source
- if sha256((ROOT/'tools/check_fde_refinement.py').read_bytes()).hexdigest()!=manifest['files']['extractor']['sha256']:
+ from tools.check_fde_refinement_v0_3 import generated_source
+ if sha256((ROOT/'tools/check_fde_refinement_v0_3.py').read_bytes()).hexdigest()!=manifest['files']['extractor']['sha256']:
   return False
  generated,binding=generated_source(_asset('python_kernel',manifest).decode())
  recorded=_json('source_binding',manifest)

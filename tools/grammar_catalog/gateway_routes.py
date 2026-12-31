@@ -73,7 +73,7 @@ def validate(route, payload):
         from nabt.cognitive_fde.language_analysis import validate as validate_language
         return validate_language(payload)
     if route == "cognitive.fde":
-        from nabt.cognitive_fde.owner import validate as validate_fde
+        from tools.cognitive_fde.owner import validate as validate_fde
         return validate_fde(payload)
     if route == "ntp":
         from .ntp import validate as validate_ntp
@@ -187,7 +187,7 @@ def _execute_owner(route, payload, *, inside_worker=False):
         from nabt.cognitive_fde.language_analysis import run as run_language
         return run_language(p)
     if route == "cognitive.fde":
-        from nabt.cognitive_fde.owner import run as run_fde
+        from tools.cognitive_fde.owner import run as run_fde
         return run_fde(p)
     if route == "ayat.read":
         from .ayat_al_dayn import analyze

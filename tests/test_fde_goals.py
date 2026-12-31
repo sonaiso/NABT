@@ -7,7 +7,7 @@ from unittest.mock import patch
 from nabt.errors import NabtError
 from nabt.cognitive_fde import goals_profile as gp, goals_contract as gc
 from nabt.cognitive_fde.core import EvidenceRef, Rejected
-from nabt.cognitive_fde.owner import run,validate,SCHEMA
+from tools.cognitive_fde.owner import run,validate,SCHEMA
 
 
 def activate(p,ids):

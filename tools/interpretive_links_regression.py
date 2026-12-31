@@ -28,19 +28,25 @@ ROOT = Path(__file__).resolve().parents[1]
 ORACLE = ROOT / "evidence/arabic_completion_v3/independent_oracle"
 LEGACY = ORACLE / "continuation_v6_review2"
 CURRENT = ROOT / "evidence/interpretive_links_v1"
-RUNTIME = CURRENT / "code_freeze_v1.json"
-RUNTIME_SHA = "1d709c94842776699056c63969d62e8b3bb9a58af339cb8676b8091b27a37eda"
+RUNTIME = ROOT / "evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json"
+RUNTIME_SHA = "6ba9349ed99cac81360dcc61014a40c4926fa5b4d9badd976cc2d718ff23f94b"
 PRIOR_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v1.json"
 PRIOR_DEPENDENCIES_SHA = "ddfd3329295e196dd96c68d3bb507a0c791cff1a621045f9524f0a65fc0a155e"
 BUDGET_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v2.json"
 BUDGET_DEPENDENCIES_SHA = "2b30c98ea45c7a3eb5fb6ebf891a83d39bdc37759fa7716ea18076fded79e95f"
 INSTALLER_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v3.json"
 INSTALLER_DEPENDENCIES_SHA = "691cf4b5890da266f022f5e5c7dc14f5a3020f691cfe9fbd33ac3f1053acd744"
-DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v4.json"
+HISTORICAL_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v4.json"
+HISTORICAL_DEPENDENCIES_SHA = "882b10ae74aa5af0dd7fcaa62499521a783fbad9f72f07fae388e5ccd5a0cff7"
+DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v5.json"
 PREVIOUS_DEPENDENCIES_SHA = "6e8dde893aa919dec0dd23e37a7882b228d45d977743526ef2178483599fabb3"
 BASELINE_SHA = "1ca1469c18749b3ba7160c54029bfd449621ffdb97782a832325bdbf6a885080"
 VERSION = "nabt.interpretive-links-oracle-regression.v1"
-FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v4"
+FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v5"
+try:
+    from tools import fde_runtime_migration as runtime_migration
+except ModuleNotFoundError:  # Retain direct script execution.
+    import fde_runtime_migration as runtime_migration
 _CHECKED_SOURCES = None
 REPORT_KEYS = frozenset("authority claims clauses construction_law_id construction_law_sha256 construction_policy_sha256 "
     "context derived_readings language_id law_id law_sha256 lexical_model occurrences partition policy_sha256 "
@@ -139,6 +145,7 @@ RUNTIME_60 = (b"  runtime:\n    runs-on: ubuntu-24.04\n"
 
 def restore_v3_workflow(raw):
     """Undo exactly the v4 budget edit before checking the earlier workflow."""
+    raw = runtime_migration.restore_workflow(raw)
     require(raw.count(RUNTIME_60) == 1, "Expected exactly one 60-minute runtime budget")
     return raw.replace(RUNTIME_60, RUNTIME_40, 1)
 
@@ -149,6 +156,7 @@ def check_runtime_budget(raw, previous_sha):
     Reverse that exact edit and verify the original frozen bytes. Commands,
     cases, matrix versions, permissions and acceptance thresholds cannot drift.
     """
+    raw = runtime_migration.restore_workflow(raw)
     if RUNTIME_60 in raw:
         raw = restore_v3_workflow(raw)
     current = RUNTIME_40
@@ -165,6 +173,7 @@ def check_runtime_budget(raw, previous_sha):
 
 
 def dependency_paths():
+    runtime_migration.validate_migration(ROOT)
     old = json.loads(pinned(LEGACY / "runner_freeze_v6.json", PREVIOUS_DEPENDENCIES_SHA))
     material = json.loads((ORACLE / "freeze.json").read_bytes())
     paths = {row["path"] for row in old["files"]}
@@ -176,18 +185,18 @@ def dependency_paths():
         "tools/interpretive_links_regression.py", "tests/test_interpretive_links_regression.py",
         "tools/evaluate_aligned_acquisition.py", "evidence/interpretive_links_v1/regression_policy_v1.json"})
     prior = json.loads(pinned(PRIOR_DEPENDENCIES, PRIOR_DEPENDENCIES_SHA))
-    # Retain the observed v1 freeze and every unchanged dependency. Only this
-    # versioned dependency selector/guard and the exact CI budget edit migrate.
+    # Retain each historical freeze. New selector/pin edits must invert to
+    # its exact source row through the separately pinned migration archive.
     for row in prior["files"]:
         if row["path"] == ".github/workflows/ci.yml":
             check_runtime_budget((ROOT / row["path"]).read_bytes(), row["sha256"])
         elif row["path"] != "tools/interpretive_links_regression.py":
-            require(file_row(ROOT / row["path"]) == row, "Retained v1 dependency changed: " + row["path"])
+            require(runtime_migration.previous_file_row(ROOT / row["path"]) == row, "Retained v1 dependency changed: " + row["path"])
     paths.update(row["path"] for row in prior["files"])
     budget = json.loads(pinned(BUDGET_DEPENDENCIES, BUDGET_DEPENDENCIES_SHA))
     for row in budget["files"]:
         if row["path"] not in {".github/workflows/ci.yml", "tools/interpretive_links_regression.py"}:
-            require(file_row(ROOT / row["path"]) == row, "Retained v2 dependency changed: " + row["path"])
+            require(runtime_migration.previous_file_row(ROOT / row["path"]) == row, "Retained v2 dependency changed: " + row["path"])
     paths.update({str(PRIOR_DEPENDENCIES.relative_to(ROOT)), str(BUDGET_DEPENDENCIES.relative_to(ROOT)),
                   "tests/test_ci_runtime_budget.py", "tests/test_bootstrap_lean.py"})
     installer = json.loads(pinned(INSTALLER_DEPENDENCIES, INSTALLER_DEPENDENCIES_SHA))
@@ -196,9 +205,16 @@ def dependency_paths():
             original = restore_v3_workflow((ROOT / row["path"]).read_bytes())
             require(sha256(original).hexdigest() == row["sha256"], "Runtime budget edit changed the v3 workflow")
         elif row["path"] != "tools/interpretive_links_regression.py":
-            require(file_row(ROOT / row["path"]) == row, "Retained v3 dependency changed: " + row["path"])
+            require(runtime_migration.previous_file_row(ROOT / row["path"]) == row, "Retained v3 dependency changed: " + row["path"])
     paths.update(row["path"] for row in installer["files"])
     paths.update({str(INSTALLER_DEPENDENCIES.relative_to(ROOT)), "tests/test_ci_runtime_extension.py"})
+    historical = json.loads(pinned(HISTORICAL_DEPENDENCIES, HISTORICAL_DEPENDENCIES_SHA))
+    for row in historical["files"]:
+        require(runtime_migration.previous_file_row(ROOT / row["path"]) == row,
+                "Retained v4 dependency changed: " + row["path"])
+    paths.update(row["path"] for row in historical["files"])
+    paths.add(str(HISTORICAL_DEPENDENCIES.relative_to(ROOT)))
+    paths.update(runtime_migration.dependency_paths())
     return paths
 
 
@@ -212,7 +228,7 @@ def freeze_dependencies():
         runtime_paths = {row["path"] for row in json.loads(RUNTIME.read_bytes())["files"]}
         paths = dependency_paths() | {row["path"] for row in snapshot["files"] if row["path"] not in runtime_paths}
         value = {"schema": FREEZE_VERSION, "runtime_freeze_sha256": RUNTIME_SHA,
-            "previous_dependency_freeze_sha256": INSTALLER_DEPENDENCIES_SHA,
+            "previous_dependency_freeze_sha256": HISTORICAL_DEPENDENCIES_SHA,
             "original_dependency_freeze_sha256": PRIOR_DEPENDENCIES_SHA,
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
@@ -227,7 +243,7 @@ def check_dependencies():
     raw = DEPENDENCIES.read_bytes()
     value = json.loads(raw)
     require(value["schema"] == FREEZE_VERSION and value["runtime_freeze_sha256"] == RUNTIME_SHA
-            and value["previous_dependency_freeze_sha256"] == INSTALLER_DEPENDENCIES_SHA
+            and value["previous_dependency_freeze_sha256"] == HISTORICAL_DEPENDENCIES_SHA
             and value["original_dependency_freeze_sha256"] == PRIOR_DEPENDENCIES_SHA
             and value["phase"] == "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
             "Unapproved current oracle dependency profile")

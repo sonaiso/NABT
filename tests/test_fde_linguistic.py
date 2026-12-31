@@ -4,7 +4,7 @@ import unittest
 
 from nabt.cognitive_fde.core import Rejected, Stage, Ledger
 from nabt.cognitive_fde.fde import FDEEngine
-from nabt.cognitive_fde.linguistic_profile import (
+from tools.cognitive_fde.linguistic_profile import (
     build_profile, check_witness, profile_ids, describe_profile,
     algebraic_residual, concept_map,
 )

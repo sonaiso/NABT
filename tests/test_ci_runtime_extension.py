@@ -19,4 +19,5 @@ class RuntimeExtensionTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 runner.restore_v3_workflow(changed)
         other_job = raw.replace(b"timeout-minutes: 20", b"timeout-minutes: 60")
-        self.assertNotEqual(sha256(runner.restore_v3_workflow(other_job)).hexdigest(), row["sha256"])
+        with self.assertRaises(ValueError):
+            runner.restore_v3_workflow(other_job)

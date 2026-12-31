@@ -4,6 +4,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 from itertools import product
+import hashlib
+import json
 from tools import check_fde_refinement as binding
 from nabt.cognitive_fde import verified_kernel as kernel
 
@@ -86,5 +88,37 @@ class FDERefinementTests(unittest.TestCase):
         source=binding.KERNEL.read_text()
         changed=source.replace('return value[0] and not value[1]','return value[0] or not value[1]')
         self.assertNotEqual(binding.extract(source)['goal_clean'],binding.extract(changed)['goal_clean'])
+
+    def test_historical_binding_replays_with_its_exact_installed_extractor(self):
+        from tools import check_fde_refinement_v0_3 as historical
+        archive=binding.ROOT/'evidence/fde_method_v1/audit_v0_3'
+        manifest=json.loads((archive/'manifest.json').read_text())
+        def asset(key):
+            record=manifest['files'][key]
+            raw=(archive/record['path']).read_bytes()
+            self.assertEqual(hashlib.sha256(raw).hexdigest(),record['sha256'])
+            return raw
+        installed=Path(historical.__file__).read_bytes()
+        self.assertEqual(hashlib.sha256(installed).hexdigest(),manifest['files']['extractor']['sha256'])
+        source=asset('python_kernel').decode()
+        generated,receipt=historical.generated_source(source)
+        self.assertEqual(generated,asset('source_lean').decode())
+        recorded=json.loads(asset('source_binding'))
+        self.assertTrue(all(recorded[key]==value for key,value in receipt.items()))
+        with self.assertRaises(binding.BindingError):
+            binding.extract(source)
+
+    def test_changed_installed_historical_extractor_cannot_grant_binding(self):
+        from tools.cognitive_fde import method_profile
+        from tools import check_fde_refinement_v0_3 as historical
+        manifest=method_profile._manifest()
+        self.assertTrue(method_profile._check_source_binding(manifest))
+        with tempfile.TemporaryDirectory() as temporary:
+            root=Path(temporary)
+            (root/'tools').mkdir()
+            (root/'tools/check_fde_refinement_v0_3.py').write_bytes(
+                Path(historical.__file__).read_bytes()+b'\n# changed installed checker\n')
+            with patch.object(method_profile,'ROOT',root):
+                self.assertFalse(method_profile._check_source_binding(manifest))
 
 if __name__=='__main__': unittest.main()
