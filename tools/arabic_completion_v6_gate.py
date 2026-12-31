@@ -19,6 +19,7 @@ POLICY_SHA256 = '5e73cfdae07cdb60a2f93c8cc9961a9ee283d85471f24b5b61eabcb3c364765
 # Preserve the historical default; current runtime revisions register a distinct
 # immutable policy here and reuse these same complete-inventory safety checks.
 POLICIES = {
+    '6ba9349ed99cac81360dcc61014a40c4926fa5b4d9badd976cc2d718ff23f94b': (ROOT / 'evidence/fde_sufficiency_v0_6/regression_policy_v0_6.json', '356aaa55b39acfdaecb1f7e674bbee779619c919704bedb1286f7dd82d1b1726'),
     RUNTIME_SHA256: (POLICY_PATH, POLICY_SHA256),
     '1d709c94842776699056c63969d62e8b3bb9a58af339cb8676b8091b27a37eda': (ROOT / 'evidence/interpretive_links_v1/regression_policy_v1.json', '4467ec654f37f41fc78bb2a43522e000872216a798a6a859b252788a75236e0d'),
 }

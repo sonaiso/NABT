@@ -1,0 +1,118 @@
+{
+  "schema": "nabt.fde.python-binding.v1",
+  "status": "SOURCE_AST_BOUND",
+  "source_sha256": "6d95e0f50a182f52ec4c744adf6c4108a853c31411453c1b922fabb617ba0bb5",
+  "ast_sha256": "f02b810c12829f048d3d1311ba87999fe8dca7268fe2ae3e2047cc88380675fa",
+  "extracted_program": {
+    "negation": [
+      {
+        "op": "get",
+        "arg": 0,
+        "bit": 1
+      },
+      {
+        "op": "get",
+        "arg": 0,
+        "bit": 0
+      }
+    ],
+    "conjunction": [
+      {
+        "op": "and",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 0
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 0
+        }
+      },
+      {
+        "op": "or",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 1
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 1
+        }
+      }
+    ],
+    "disjunction": [
+      {
+        "op": "or",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 0
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 0
+        }
+      },
+      {
+        "op": "and",
+        "left": {
+          "op": "get",
+          "arg": 0,
+          "bit": 1
+        },
+        "right": {
+          "op": "get",
+          "arg": 1,
+          "bit": 1
+        }
+      }
+    ],
+    "fold": {
+      "negate_child": true,
+      "conjunction": {
+        "operation": "conjunction",
+        "first_is_right": false,
+        "second_is_right": true
+      },
+      "disjunction": {
+        "operation": "disjunction",
+        "first_is_right": false,
+        "second_is_right": true
+      }
+    },
+    "goal_clean": {
+      "op": "and",
+      "left": {
+        "op": "get",
+        "arg": 0,
+        "bit": 0
+      },
+      "right": {
+        "op": "not",
+        "value": {
+          "op": "get",
+          "arg": 0,
+          "bit": 1
+        }
+      }
+    }
+  },
+  "formal_module": "Nabt.ComputedFDEPython",
+  "formal_theorem": "Nabt.ComputedFDEPython.python_evaluate_refines_fde",
+  "goal_formal_theorem": "Nabt.ComputedFDEPython.python_goal_complete_exact",
+  "goal_scope": "finite alternative prerequisite plans, strict Boolean pairs and current/verified guards; receipt assembly is external",
+  "scope": "accepted pure Python subset; arbitrary finite well-formed formulas; trusted extractor and CPython",
+  "full_python_plumbing_refinement": false,
+  "goal_mutation_gate": {
+    "status": "REJECTED_BY_LEAN_REFINEMENT",
+    "mutation": "goal clean AND changed to OR",
+    "accepted_mutant_ast_compiled": true,
+    "proof_exit_code": 1,
+    "diagnostics": "Nabt/ComputedFDEPython.lean:93:15: error: Tactic `rfl` failed: The left-hand side\n  evalBit [{ pos := pos\u271d, neg := neg\u271d }] extractedKernel.goalClean\nis not definitionally equal to the right-hand side\n  uncontested { pos := pos\u271d, neg := neg\u271d }\n\ncase mk\npos\u271d neg\u271d : Bool\n\u22a2 evalBit [{ pos := pos\u271d, neg := neg\u271d }] extractedKernel.goalClean = uncontested { pos := pos\u271d, neg := neg\u271d }\n"
+  }
+}

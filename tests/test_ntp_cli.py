@@ -1,5 +1,8 @@
 """The external CLI retains exact source bytes and bounds reads before dispatch."""
 import io
+import json
+from pathlib import Path
+import tempfile
 import unittest
 from unittest.mock import patch
 
@@ -7,6 +10,16 @@ from tools import ntp as cli
 
 
 class NTPCLI(unittest.TestCase):
+    def test_receipt_is_written_to_a_new_nested_evidence_directory(self):
+        with tempfile.TemporaryDirectory() as directory:
+            output = Path(directory) / 'fresh' / 'nested' / 'receipt.json'
+            receipt = {'status': 'EXECUTED', 'text': 'شاهد'}
+            with patch('sys.argv', ['ntp', 'forward', '--text', 'كَ', '--output', str(output)]), \
+                    patch.object(cli.gateway, 'run', return_value=receipt) as run:
+                self.assertEqual(cli.main(), 0)
+            self.assertEqual(json.loads(output.read_text(encoding='utf-8')), receipt)
+            run.assert_called_once()
+
     def invoke(self, action, raw):
         stream = io.TextIOWrapper(io.BytesIO(raw), encoding="utf-8", newline=None)
         output = io.StringIO()
