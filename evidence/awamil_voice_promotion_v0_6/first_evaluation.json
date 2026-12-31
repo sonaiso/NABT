@@ -1,0 +1,2762 @@
+{
+  "schema": "nabt.awamil-voice-promotion.v0_6",
+  "accepted": true,
+  "reasons": [],
+  "acceptance_scope": "NUMERIC_QUALITY_GATE_ONLY_OWNER_REPLAY_REQUIRED_BEFORE_ACTIVATION",
+  "deployment_admitted_by_this_report": false,
+  "scope": "WRITTEN_FRAME_PROPOSAL_ONLY",
+  "parent_sha256": "c19312d9c43783d60932a225fdc5930f16e4e1154ecefe05ec0bbdaedac4e706",
+  "candidate_sha256": "de953d700ad11f5b83cc7d93ed1b4205ae5eea8086aead3c63c2c11bc38ed194",
+  "protocol_sha256": "8abeca4280033bff936b2cab4114653b46f97b14186c1f9c30c5aa6370615321",
+  "heldout_sha256": "dca6c7b4351d89ed687ecc75bd739c920201cc510751a9ed8c91bd85f5c254c6",
+  "training_sha256": "3a6e85bfea480b80f8198c905f846aece1ad1839f671e034624155fda6b52e7a",
+  "training_examples": 40,
+  "training_unique_feature_signatures": 8,
+  "training_iterations": 300,
+  "parameter_group_updates": 500,
+  "parameter_count": 18,
+  "changed_values": 15,
+  "changed_over_tolerance": 13,
+  "weight_delta_l2": 0.34469670506295225,
+  "training_reproduction_max_abs_error": 0.0,
+  "reload_exact": true,
+  "sets": {
+    "published_regression": {
+      "baseline": {
+        "n": 10,
+        "joint": 10,
+        "mean_brier": 0.0005202517930398567,
+        "strata": {
+          "seen_signature": {
+            "n": 7,
+            "joint": 7,
+            "mean_brier": 0.0007408753552394751
+          },
+          "unseen_signature": {
+            "n": 3,
+            "joint": 3,
+            "mean_brier": 5.463481240747074e-06
+          }
+        },
+        "cases": [
+          {
+            "id": "كَسَرَ الطَّالِبُ الْقَلَمَ",
+            "text": "كَسَرَ الطَّالِبُ الْقَلَمَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "c1f92ea3e3d85cba0fb3fc6bf1b15473dc6d87c1dc1769fbaece0203bdce4a4e",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الْقَلَمَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00156832
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99843168
+                }
+              ]
+            }
+          },
+          {
+            "id": "كُسِرَ الْقَلَمُ",
+            "text": "كُسِرَ الْقَلَمُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0016341465341879623,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "d459f18e244a9f36c8e8d7b6012047349e6c39c02d65e931af2230a672761a36",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْقَلَمُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يَكْسِرْ الطَّالِبُ الْقَلَمَ",
+            "text": "لَمْ يَكْسِرْ الطَّالِبُ الْقَلَمَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463480822022511e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "a86c697a55341d17222ef33e18f8ccaa2891f4c104f3ee0f3a481d73ae4e805d",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الْقَلَمَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00156963
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99843037
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يُكْسَرْ الْقَلَمُ",
+            "text": "لَمْ يُكْسَرْ الْقَلَمُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.000896922425165232,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "2e18751aa05818bd0ff293c1f4532694ad4945561aba8355cd39d2b3840604ff",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْقَلَمُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "رَسَمَ الطِّفْلُ الشَّكْلَ",
+            "text": "رَسَمَ الطِّفْلُ الشَّكْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "03e6799f6c6594a9d0ac28020626a4b1d93e9163fd8330035b8d67ad87960c37",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                32,
+                50
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.00156832
+                },
+                {
+                  "span": [
+                    32,
+                    50
+                  ],
+                  "weight": 0.99843168
+                }
+              ]
+            }
+          },
+          {
+            "id": "رَسَمَ الشَّكْلَ الطِّفْلُ",
+            "text": "رَسَمَ الشَّكْلَ الطِّفْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "eb579b2fa9a21f2bbfd348bec04ccffc982c4f6cb32131afdcb5a339efe641c7",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99843168
+                },
+                {
+                  "span": [
+                    32,
+                    50
+                  ],
+                  "weight": 0.00156832
+                }
+              ]
+            }
+          },
+          {
+            "id": "رُسِمَ الشَّكْلُ",
+            "text": "رُسِمَ الشَّكْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0016341465341879623,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "e087fcc4bc69cb0d3166ece1e6d508784ccc4b5b35b201c18c937213e9db54e6",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الشَّكْلُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يَرْسُمْ الطِّفْلُ الشَّكْلَ",
+            "text": "لَمْ يَرْسُمْ الطِّفْلُ الشَّكْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463481450109356e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "710d67c679eb364d8702d32d09bc5db3e8d9c8d5ba01b207f6fbda245a68c39a",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                45,
+                63
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.00156963
+                },
+                {
+                  "span": [
+                    45,
+                    63
+                  ],
+                  "weight": 0.99843037
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يَرْسُمْ الشَّكْلَ الطِّفْلُ",
+            "text": "لَمْ يَرْسُمْ الشَّكْلَ الطِّفْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463481450109356e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1610f19cff6bf6c95230f4981da305aee0ea38a65a085443ec41bbe8ba25484d",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99843037
+                },
+                {
+                  "span": [
+                    45,
+                    63
+                  ],
+                  "weight": 0.00156963
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يُرْسَمْ الشَّكْلُ",
+            "text": "لَمْ يُرْسَمْ الشَّكْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.000896922425165232,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "9d30d2ad5d4efb476520029a987ef3e5becf41bbac8271d919bfefdb235d2528",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الشَّكْلُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "n": 10,
+        "joint": 10,
+        "mean_brier": 0.0004436872925830728,
+        "strata": {
+          "seen_signature": {
+            "n": 7,
+            "joint": 7,
+            "mean_brier": 0.0006318224937829633
+          },
+          "unseen_signature": {
+            "n": 3,
+            "joint": 3,
+            "mean_brier": 4.705156449994612e-06
+          }
+        },
+        "cases": [
+          {
+            "id": "كَسَرَ الطَّالِبُ الْقَلَمَ",
+            "text": "كَسَرَ الطَّالِبُ الْقَلَمَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "c1f92ea3e3d85cba0fb3fc6bf1b15473dc6d87c1dc1769fbaece0203bdce4a4e",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الْقَلَمَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00147598
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99852402
+                }
+              ]
+            }
+          },
+          {
+            "id": "كُسِرَ الْقَلَمُ",
+            "text": "كُسِرَ الْقَلَمُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0013928848144677368,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "d459f18e244a9f36c8e8d7b6012047349e6c39c02d65e931af2230a672761a36",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْقَلَمُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يَكْسِرْ الطَّالِبُ الْقَلَمَ",
+            "text": "لَمْ يَكْسِرْ الطَّالِبُ الْقَلَمَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156284550787e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "a86c697a55341d17222ef33e18f8ccaa2891f4c104f3ee0f3a481d73ae4e805d",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الْقَلَمَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00147713
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99852287
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يُكْسَرْ الْقَلَمُ",
+            "text": "لَمْ يُكْسَرْ الْقَلَمُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0007655160145847107,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "2e18751aa05818bd0ff293c1f4532694ad4945561aba8355cd39d2b3840604ff",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْقَلَمُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "رَسَمَ الطِّفْلُ الشَّكْلَ",
+            "text": "رَسَمَ الطِّفْلُ الشَّكْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "03e6799f6c6594a9d0ac28020626a4b1d93e9163fd8330035b8d67ad87960c37",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                32,
+                50
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.00147598
+                },
+                {
+                  "span": [
+                    32,
+                    50
+                  ],
+                  "weight": 0.99852402
+                }
+              ]
+            }
+          },
+          {
+            "id": "رَسَمَ الشَّكْلَ الطِّفْلُ",
+            "text": "رَسَمَ الشَّكْلَ الطِّفْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "eb579b2fa9a21f2bbfd348bec04ccffc982c4f6cb32131afdcb5a339efe641c7",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99852402
+                },
+                {
+                  "span": [
+                    32,
+                    50
+                  ],
+                  "weight": 0.00147598
+                }
+              ]
+            }
+          },
+          {
+            "id": "رُسِمَ الشَّكْلُ",
+            "text": "رُسِمَ الشَّكْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0013928848144677368,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "e087fcc4bc69cb0d3166ece1e6d508784ccc4b5b35b201c18c937213e9db54e6",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الشَّكْلُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يَرْسُمْ الطِّفْلُ الشَّكْلَ",
+            "text": "لَمْ يَرْسُمْ الطِّفْلُ الشَّكْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156532716524e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "710d67c679eb364d8702d32d09bc5db3e8d9c8d5ba01b207f6fbda245a68c39a",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                45,
+                63
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.00147713
+                },
+                {
+                  "span": [
+                    45,
+                    63
+                  ],
+                  "weight": 0.99852287
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يَرْسُمْ الشَّكْلَ الطِّفْلُ",
+            "text": "لَمْ يَرْسُمْ الشَّكْلَ الطِّفْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156532716524e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1610f19cff6bf6c95230f4981da305aee0ea38a65a085443ec41bbe8ba25484d",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الشَّكْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99852287
+                },
+                {
+                  "span": [
+                    45,
+                    63
+                  ],
+                  "weight": 0.00147713
+                }
+              ]
+            }
+          },
+          {
+            "id": "لَمْ يُرْسَمْ الشَّكْلُ",
+            "text": "لَمْ يُرْسَمْ الشَّكْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0007655160145847107,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "9d30d2ad5d4efb476520029a987ef3e5becf41bbac8271d919bfefdb235d2528",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الشَّكْلُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lost_components": []
+    },
+    "frozen_authored_transfer": {
+      "baseline": {
+        "n": 24,
+        "joint": 24,
+        "mean_brier": 0.0004374426516960531,
+        "strata": {
+          "seen_signature": {
+            "n": 20,
+            "joint": 20,
+            "mean_brier": 0.0005238384858708592
+          },
+          "unseen_signature": {
+            "n": 4,
+            "joint": 4,
+            "mean_brier": 5.463480822022511e-06
+          }
+        },
+        "cases": [
+          {
+            "id": "carry:active",
+            "text": "حَمَلَ الْعَامِلُ الْحِمْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1b21d695471751638a1a04d81744b27f88ccb77c79e6836b87224c89bddbdd19",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00156832
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99843168
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:active_reordered",
+            "text": "حَمَلَ الْحِمْلَ الْعَامِلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "8245297c53564ca1027a184c603835a79349fcf238a19097eaac885468c643bb",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99843168
+                },
+                {
+                  "span": [
+                    32,
+                    52
+                  ],
+                  "weight": 0.00156832
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:passive",
+            "text": "حُمِلَ الْحِمْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0016341465341879623,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "9ca2a3a6d0ed6d20d6a7800b48d7a1c7d0eb773beadf12b138f82294ef067907",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْحِمْلُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:negative_active",
+            "text": "لَمْ يَحْمِلْ الْعَامِلُ الْحِمْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463480822022511e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "97b4f5be5d81b7e52b8c62f8ea39e68a39ad8dd2b856b93df7338d37da17ffc3",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00156963
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99843037
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:negative_reordered",
+            "text": "لَمْ يَحْمِلْ الْحِمْلَ الْعَامِلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463480822022511e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1fd2e708caf1d71f7092cdb178529cb1ef8f647d1009fe24db7b1edcbc057ea4",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99843037
+                },
+                {
+                  "span": [
+                    45,
+                    65
+                  ],
+                  "weight": 0.00156963
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:negative_passive",
+            "text": "لَمْ يُحْمَلْ الْحِمْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.000896922425165232,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "242fceafdf9baca0b95373179c5d5757821dc0ada83bc91c72a1a5571339a463",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْحِمْلُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:active",
+            "text": "غَسَلَ الطَّبِيبُ الثَّوْبَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "3c1cbce3a7e756df72598a45c12a9664282947345e35629f0231bfb3dda16d68",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00156832
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99843168
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:active_reordered",
+            "text": "غَسَلَ الثَّوْبَ الطَّبِيبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "adb46faef259078040e68ef83c75150f0613d7a27a06a2fb30e5f68bc2b37dae",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99843168
+                },
+                {
+                  "span": [
+                    32,
+                    52
+                  ],
+                  "weight": 0.00156832
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:passive",
+            "text": "غُسِلَ الثَّوْبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0016341465341879623,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1ad1de21100c7354d4a6bbbc511ae80046bd27a7e907ae4f03a7fa8eba43e118",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الثَّوْبُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:negative_active",
+            "text": "لَمْ يَغْسِلْ الطَّبِيبُ الثَّوْبَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463480822022511e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "86f63fc1b8b9acafae843ae1f8984ec5e016843be97a0c147c2b21592c1679a1",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00156963
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99843037
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:negative_reordered",
+            "text": "لَمْ يَغْسِلْ الثَّوْبَ الطَّبِيبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463480822022511e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "00990092ec87f97dc1e4f7519708b571ba7063f9f90feab1e71927bad4a70d18",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99843037
+                },
+                {
+                  "span": [
+                    45,
+                    65
+                  ],
+                  "weight": 0.00156963
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:negative_passive",
+            "text": "لَمْ يُغْسَلْ الثَّوْبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.000896922425165232,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "2afbde214e2e4d30bf89b74defb2c53330bce681b29dfe58c264a075cb7b3ecb",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الثَّوْبُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:active",
+            "text": "قَطَعَ الْفَلَّاحُ الْغُصْنَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "cf06df97fdb44c036bb0a55063cddd26a55e43560e457b2130b7e880b8eedf63",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                36,
+                54
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    35
+                  ],
+                  "weight": 0.00156832
+                },
+                {
+                  "span": [
+                    36,
+                    54
+                  ],
+                  "weight": 0.99843168
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:active_reordered",
+            "text": "قَطَعَ الْغُصْنَ الْفَلَّاحُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "22230fef8bc80407bbbc4d00b273c6601d5df0e257c819d3678f4326d36cc8d3",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99843168
+                },
+                {
+                  "span": [
+                    32,
+                    54
+                  ],
+                  "weight": 0.00156832
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:passive",
+            "text": "قُطِعَ الْغُصْنُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0016341465341879623,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "ef8eb68089a8caf83ac9d5955def4423e7111ad60dc77e1e8864765a96c8b31a",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْغُصْنُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:negative_active",
+            "text": "لَمْ يَقْطَعْ الْفَلَّاحُ الْغُصْنَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463758021143488e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "6af4f55c72c0d21c02517105c467fa05277b7e21a4b6cd7684953b34b2666539",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                49,
+                67
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    48
+                  ],
+                  "weight": 0.00156963
+                },
+                {
+                  "span": [
+                    49,
+                    67
+                  ],
+                  "weight": 0.99843037
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:negative_reordered",
+            "text": "لَمْ يَقْطَعْ الْغُصْنَ الْفَلَّاحُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463758021143488e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "915b0875a091c0d3a137aa989e175803b520158272a05dca65cbd0429d31bf61",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99843037
+                },
+                {
+                  "span": [
+                    45,
+                    67
+                  ],
+                  "weight": 0.00156963
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:negative_passive",
+            "text": "لَمْ يُقْطَعْ الْغُصْنُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.000896922425165232,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "e10e5eb100f8bf889e76199c3a57a431cf46ee9b77f22c2b748ec5b9d5776695",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْغُصْنُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:active",
+            "text": "جَمَعَ الْبَاحِثُ الْوَرَقَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "46d7ff2b936ead5bb1119251d289de19fd99fd92daf08e6a0f107e6893908242",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00156832
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99843168
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:active_reordered",
+            "text": "جَمَعَ الْوَرَقَ الْبَاحِثُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.132985598997906e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "b6dd791f34dc235d2209e8ebca7ab13f5667dadd2fe9234c1f457f61c1770cf2",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99843168
+                },
+                {
+                  "span": [
+                    32,
+                    52
+                  ],
+                  "weight": 0.00156832
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:passive",
+            "text": "جُمِعَ الْوَرَقُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0016341465341879623,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "d9b7b068ff74421e319d3999bab207d5378f654a4c9f84cbe2b962ed3a047b9e",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْوَرَقُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:negative_active",
+            "text": "لَمْ يَجْمَعْ الْبَاحِثُ الْوَرَقَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463758021143488e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "4c093b149566a32fcd924af8d4f59c24b79efa17a0556a8585287fccf0e485f3",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00156963
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99843037
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:negative_reordered",
+            "text": "لَمْ يَجْمَعْ الْوَرَقَ الْبَاحِثُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 5.463758021143488e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "4e58ee9ee1992e871f8b25a226bf5f2941ea44c0c1eae50030191ac2a846491d",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99843037
+                },
+                {
+                  "span": [
+                    45,
+                    65
+                  ],
+                  "weight": 0.00156963
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:negative_passive",
+            "text": "لَمْ يُجْمَعْ الْوَرَقُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.000896922425165232,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "17bb02f480dd7113af0be29d1f3844cb8d8f6ee440e90181e4d22cc36cc020c9",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْوَرَقُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "candidate": {
+        "n": 24,
+        "joint": 24,
+        "mean_brier": 0.00037307475143680144,
+        "strata": {
+          "seen_signature": {
+            "n": 20,
+            "joint": 20,
+            "mean_brier": 0.0004467486704672516
+          },
+          "unseen_signature": {
+            "n": 4,
+            "joint": 4,
+            "mean_brier": 4.705156284550787e-06
+          }
+        },
+        "cases": [
+          {
+            "id": "carry:active",
+            "text": "حَمَلَ الْعَامِلُ الْحِمْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1b21d695471751638a1a04d81744b27f88ccb77c79e6836b87224c89bddbdd19",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00147598
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99852402
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:active_reordered",
+            "text": "حَمَلَ الْحِمْلَ الْعَامِلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "8245297c53564ca1027a184c603835a79349fcf238a19097eaac885468c643bb",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99852402
+                },
+                {
+                  "span": [
+                    32,
+                    52
+                  ],
+                  "weight": 0.00147598
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:passive",
+            "text": "حُمِلَ الْحِمْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0013928848144677368,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "9ca2a3a6d0ed6d20d6a7800b48d7a1c7d0eb773beadf12b138f82294ef067907",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْحِمْلُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:negative_active",
+            "text": "لَمْ يَحْمِلْ الْعَامِلُ الْحِمْلَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156284550787e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "97b4f5be5d81b7e52b8c62f8ea39e68a39ad8dd2b856b93df7338d37da17ffc3",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00147713
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99852287
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:negative_reordered",
+            "text": "لَمْ يَحْمِلْ الْحِمْلَ الْعَامِلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156284550787e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1fd2e708caf1d71f7092cdb178529cb1ef8f647d1009fe24db7b1edcbc057ea4",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْحِمْلَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99852287
+                },
+                {
+                  "span": [
+                    45,
+                    65
+                  ],
+                  "weight": 0.00147713
+                }
+              ]
+            }
+          },
+          {
+            "id": "carry:negative_passive",
+            "text": "لَمْ يُحْمَلْ الْحِمْلُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0007655160145847107,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "242fceafdf9baca0b95373179c5d5757821dc0ada83bc91c72a1a5571339a463",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْحِمْلُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:active",
+            "text": "غَسَلَ الطَّبِيبُ الثَّوْبَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "3c1cbce3a7e756df72598a45c12a9664282947345e35629f0231bfb3dda16d68",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00147598
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99852402
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:active_reordered",
+            "text": "غَسَلَ الثَّوْبَ الطَّبِيبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "adb46faef259078040e68ef83c75150f0613d7a27a06a2fb30e5f68bc2b37dae",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99852402
+                },
+                {
+                  "span": [
+                    32,
+                    52
+                  ],
+                  "weight": 0.00147598
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:passive",
+            "text": "غُسِلَ الثَّوْبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0013928848144677368,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "1ad1de21100c7354d4a6bbbc511ae80046bd27a7e907ae4f03a7fa8eba43e118",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الثَّوْبُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:negative_active",
+            "text": "لَمْ يَغْسِلْ الطَّبِيبُ الثَّوْبَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156284550787e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "86f63fc1b8b9acafae843ae1f8984ec5e016843be97a0c147c2b21592c1679a1",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00147713
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99852287
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:negative_reordered",
+            "text": "لَمْ يَغْسِلْ الثَّوْبَ الطَّبِيبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705156284550787e-06,
+            "training_feature_signature_seen": false,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "00990092ec87f97dc1e4f7519708b571ba7063f9f90feab1e71927bad4a70d18",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الثَّوْبَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99852287
+                },
+                {
+                  "span": [
+                    45,
+                    65
+                  ],
+                  "weight": 0.00147713
+                }
+              ]
+            }
+          },
+          {
+            "id": "wash:negative_passive",
+            "text": "لَمْ يُغْسَلْ الثَّوْبُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0007655160145847107,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "2afbde214e2e4d30bf89b74defb2c53330bce681b29dfe58c264a075cb7b3ecb",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الثَّوْبُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:active",
+            "text": "قَطَعَ الْفَلَّاحُ الْغُصْنَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "cf06df97fdb44c036bb0a55063cddd26a55e43560e457b2130b7e880b8eedf63",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                36,
+                54
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    35
+                  ],
+                  "weight": 0.00147598
+                },
+                {
+                  "span": [
+                    36,
+                    54
+                  ],
+                  "weight": 0.99852402
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:active_reordered",
+            "text": "قَطَعَ الْغُصْنَ الْفَلَّاحُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "22230fef8bc80407bbbc4d00b273c6601d5df0e257c819d3678f4326d36cc8d3",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99852402
+                },
+                {
+                  "span": [
+                    32,
+                    54
+                  ],
+                  "weight": 0.00147598
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:passive",
+            "text": "قُطِعَ الْغُصْنُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0013928848144677368,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "ef8eb68089a8caf83ac9d5955def4423e7111ad60dc77e1e8864765a96c8b31a",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْغُصْنُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:negative_active",
+            "text": "لَمْ يَقْطَعْ الْفَلَّاحُ الْغُصْنَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705324366577984e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "6af4f55c72c0d21c02517105c467fa05277b7e21a4b6cd7684953b34b2666539",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                49,
+                67
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    48
+                  ],
+                  "weight": 0.00147713
+                },
+                {
+                  "span": [
+                    49,
+                    67
+                  ],
+                  "weight": 0.99852287
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:negative_reordered",
+            "text": "لَمْ يَقْطَعْ الْغُصْنَ الْفَلَّاحُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705324366577984e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "915b0875a091c0d3a137aa989e175803b520158272a05dca65cbd0429d31bf61",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْغُصْنَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99852287
+                },
+                {
+                  "span": [
+                    45,
+                    67
+                  ],
+                  "weight": 0.00147713
+                }
+              ]
+            }
+          },
+          {
+            "id": "cut:negative_passive",
+            "text": "لَمْ يُقْطَعْ الْغُصْنُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0007655160145847107,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "e10e5eb100f8bf889e76199c3a57a431cf46ee9b77f22c2b748ec5b9d5776695",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْغُصْنُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:active",
+            "text": "جَمَعَ الْبَاحِثُ الْوَرَقَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "46d7ff2b936ead5bb1119251d289de19fd99fd92daf08e6a0f107e6893908242",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                34,
+                52
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    33
+                  ],
+                  "weight": 0.00147598
+                },
+                {
+                  "span": [
+                    34,
+                    52
+                  ],
+                  "weight": 0.99852402
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:active_reordered",
+            "text": "جَمَعَ الْوَرَقَ الْبَاحِثُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 3.5318599458616247e-05,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "b6dd791f34dc235d2209e8ebca7ab13f5667dadd2fe9234c1f457f61c1770cf2",
+              "voice": "active",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 0.99852402
+                },
+                {
+                  "span": [
+                    32,
+                    52
+                  ],
+                  "weight": 0.00147598
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:passive",
+            "text": "جُمِعَ الْوَرَقُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0013928848144677368,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "d9b7b068ff74421e319d3999bab207d5378f654a4c9f84cbe2b962ed3a047b9e",
+              "voice": "passive",
+              "polarity": "assert",
+              "patient_span": [
+                13,
+                31
+              ],
+              "patient_surface": "الْوَرَقُ",
+              "attention": [
+                {
+                  "span": [
+                    13,
+                    31
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:negative_active",
+            "text": "لَمْ يَجْمَعْ الْبَاحِثُ الْوَرَقَ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705324366577984e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "4c093b149566a32fcd924af8d4f59c24b79efa17a0556a8585287fccf0e485f3",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                47,
+                65
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    46
+                  ],
+                  "weight": 0.00147713
+                },
+                {
+                  "span": [
+                    47,
+                    65
+                  ],
+                  "weight": 0.99852287
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:negative_reordered",
+            "text": "لَمْ يَجْمَعْ الْوَرَقَ الْبَاحِثُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 4.705324366577984e-06,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "4e58ee9ee1992e871f8b25a226bf5f2941ea44c0c1eae50030191ac2a846491d",
+              "voice": "active",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْوَرَقَ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 0.99852287
+                },
+                {
+                  "span": [
+                    45,
+                    65
+                  ],
+                  "weight": 0.00147713
+                }
+              ]
+            }
+          },
+          {
+            "id": "gather:negative_passive",
+            "text": "لَمْ يُجْمَعْ الْوَرَقُ",
+            "correct": {
+              "voice": true,
+              "polarity": true,
+              "patient_surface": true
+            },
+            "joint": true,
+            "brier": 0.0007655160145847107,
+            "training_feature_signature_seen": true,
+            "prediction": {
+              "status": "PROPOSED",
+              "authority": "NONE",
+              "source_sha256": "17bb02f480dd7113af0be29d1f3844cb8d8f6ee440e90181e4d22cc36cc020c9",
+              "voice": "passive",
+              "polarity": "deny",
+              "patient_span": [
+                26,
+                44
+              ],
+              "patient_surface": "الْوَرَقُ",
+              "attention": [
+                {
+                  "span": [
+                    26,
+                    44
+                  ],
+                  "weight": 1.0
+                }
+              ]
+            }
+          }
+        ]
+      },
+      "lost_components": []
+    }
+  },
+  "outside_frame": [
+    {
+      "text": "حمل العامل الحمل",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "حَمَلَ  الْعَامِلُ الْحِمْلَ",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "حَمَلَ الْعَامِلُ حِمْلًا",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "هل حَمَلَ الْعَامِلُ الْحِمْلَ؟",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "«حَمَلَ الْعَامِلُ الْحِمْلَ»",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "إِنْ يَحْمِلْ الْعَامِلُ الْحِمْلَ",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "حَمَلَ",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    },
+    {
+      "text": "",
+      "passed": true,
+      "baseline": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      },
+      "candidate": {
+        "status": "OUTSIDE_WRITTEN_FRAME",
+        "authority": "NONE"
+      }
+    }
+  ],
+  "independent_population_calibration": false,
+  "external_semantic_adjudication": false,
+  "general_arabic_proved": false,
+  "general_fde_neural_admission": false,
+  "inference_authority": "NONE"
+}

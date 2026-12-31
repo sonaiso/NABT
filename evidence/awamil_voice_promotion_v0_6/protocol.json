@@ -1,0 +1,30 @@
+{
+  "schema": "nabt.awamil-voice-promotion-protocol.v0_6",
+  "parent_path": "evidence/awamil_occurrence_v1/voice_weights.json",
+  "parent_sha256": "c19312d9c43783d60932a225fdc5930f16e4e1154ecefe05ec0bbdaedac4e706",
+  "selection": "FIXED_PROTOCOL_NO_HELDOUT_SELECTION",
+  "training": "ORIGINAL_40_OPEN_CLOSE_EVENT_ROWS_ONLY",
+  "voice_scope_iterations": 200,
+  "patient_iterations": 100,
+  "learning_rate": 0.25,
+  "threads": 1,
+  "gate": [
+    "ACTUAL_PARAMETER_UPDATE",
+    "EXACT_RELOAD_PARITY",
+    "ZERO_LOST_PARENT_CORRECT_COMPONENTS_PER_CASE",
+    "NO_WORSE_BRIER_PER_SET",
+    "STRICT_BRIER_IMPROVEMENT_ON_FROZEN_TRANSFER",
+    "SOURCE_AUTHORITY_UNCHANGED",
+    "WITHDRAW_RESTORE_OWNER_REPLAY"
+  ],
+  "scope": "WRITTEN_FRAME_PROPOSAL_ONLY",
+  "external_semantic_adjudication": false,
+  "general_fde_neural_admission": false,
+  "score": {
+    "name": "AUTHORED_FIXTURE_BRIER_NOT_POPULATION_CALIBRATION",
+    "per_case": "((p_voice-y_voice)^2+(p_deny-y_deny)^2+sum_i(p_patient_i-y_patient_i)^2)/3",
+    "per_set": "ARITHMETIC_MEAN_OVER_ALL_POSITIVE_CASES",
+    "tolerance": 1e-12,
+    "outside_frame": "ALL_8_CONTROLS_RETAINED_AND_COMPARE_STATUS_AND_AUTHORITY; NO_NUMERIC_BRIER"
+  }
+}
