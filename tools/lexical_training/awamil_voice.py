@@ -6,8 +6,8 @@ import math
 from nabt.corpus_evidence import lookup_clusters, lookup_key
 from tools.grammar_catalog.operations import ROOT, exact_terms
 
-PATH="evidence/awamil_occurrence_v1/voice_weights.json"
-MODEL_SHA="c19312d9c43783d60932a225fdc5930f16e4e1154ecefe05ec0bbdaedac4e706"
+PATH="evidence/awamil_voice_promotion_v0_6/voice_weights.json"
+MODEL_SHA="de953d700ad11f5b83cc7d93ed1b4205ae5eea8086aead3c63c2c11bc38ed194"
 
 
 def evidence(text):
