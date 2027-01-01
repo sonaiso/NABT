@@ -1867,7 +1867,31 @@ def theoremManifest : List Name := [
   ``Nabt.A116Packing.arithmetic_push_byte_safe,
   ``Nabt.A116Packing.arithmetic_run_byte_safe,
   ``Nabt.A116Packing.padding_byte_bound,
-  ``Nabt.A116PackingPython.payload_bytes_valid
+  ``Nabt.A116PackingPython.payload_bytes_valid,
+  ``Nabt.MaterialClosure.block_recovery,
+  ``Nabt.MaterialClosure.block_no_weaker,
+  ``Nabt.MaterialClosure.blocks_recovery,
+  ``Nabt.MaterialClosure.partition_recovery,
+  ``Nabt.MaterialClosure.partition_no_weaker,
+  ``Nabt.MaterialClosure.candidates_complete,
+  ``Nabt.MaterialClosure.candidates_sound,
+  ``Nabt.MaterialClosure.bound_preserves_material,
+  ``Nabt.MaterialClosure.withdrawn_blocks,
+  ``Nabt.MaterialClosure.missing_reference_blocks,
+  ``Nabt.MaterialClosure.foreign_target_blocks,
+  ``Nabt.MaterialClosure.same_shape_not_same_material,
+  ``Nabt.AcousticAlignment.inside_group_unresolved,
+  ``Nabt.AcousticAlignment.certify_exact,
+  ``Nabt.AcousticAlignment.receipt_no_weaker,
+  ``Nabt.AcousticAlignment.missing_witness_blocks,
+  ``Nabt.AcousticAlignment.foreign_revision_blocks,
+  ``Nabt.AcousticAlignment.certificate_kept,
+  ``Nabt.AcousticAlignment.sample_certified_transport,
+  ``Nabt.AcousticAlignment.sample_no_inner_time,
+  ``Nabt.AcousticAlignment.sample_withdrawal,
+  ``Nabt.AcousticAlignment.sample_restore,
+  ``Nabt.AcousticAlignment.altered_time_rejected,
+  ``Nabt.AcousticAlignment.altered_quantity_rejected
 ]
 
 run_cmd do

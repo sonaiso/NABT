@@ -72,6 +72,9 @@ def validate(payload):
     elif op == routes.TAKMIL_OPERATION:
         from .document116.takmil import validate as validate_takmil
         validate_takmil(payload["input"])
+    elif op == routes.ACOUSTIC_ALIGNMENT_OPERATION:
+        from .acoustic_alignment import validate as validate_acoustic
+        validate_acoustic(payload["input"])
     elif op == routes.LAFZ_CELLS_OPERATION:
         from .lafz_cells import validate as validate_lafz_cells
         validate_lafz_cells(payload['input'])
@@ -401,6 +404,8 @@ def execute(route, payload, *, inside_worker=False):
         raise ValueError('Fiber116 requires the NTP envelope')
     elif route == routes.TAKMIL_OPERATION:
         raise ValueError("Takmil requires the NTP envelope")
+    elif route == routes.ACOUSTIC_ALIGNMENT_OPERATION:
+        raise ValueError("Acoustic alignment requires the NTP envelope")
     elif route == routes.LAFZ_CELLS_OPERATION:
         raise ValueError('Lafz cells requires the NTP envelope')
     elif route == routes.DOCUMENT_OPERATION:
@@ -427,6 +432,11 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.ACOUSTIC_ALIGNMENT_OPERATION:
+        result.update(representation_source="PINNED_AUDIO_AND_ANNOTATION",
+                      authority=owner["authority"],
+                      observation_coverage="NOT_REQUESTED_PHONEMIC_ONLY")
+        return result
     if operation == routes.LAFZ_CELLS_OPERATION:
         result.update(representation_source='EXACT_UTF8_BYTES_WITH_DECLARED_OCCURRENCES',
                       authority='ENCODING_ONLY',

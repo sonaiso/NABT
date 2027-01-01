@@ -50,3 +50,10 @@ evidence/licensed_inference_v1/independent_initial.json linguist-generated=true
 evidence/licensed_inference_v1/independent_final.json linguist-generated=true
 evidence/licensed_inference_v1/independent_pre_transport_review.json linguist-generated=true
 evidence/licensed_inference_v1/independent_intermediate_transport_review.json linguist-generated=true
+
+# Independent acoustic source: preserve published byte identity (including CRLF).
+src/nabt/data/acoustic/altamimi_v1/*.TextGrid -text -whitespace
+src/nabt/data/acoustic/altamimi_v1/*.wav -text
+src/nabt/data/acoustic/altamimi_v1/README.md -text -whitespace
+src/nabt/data/acoustic/altamimi_v1/LICENSE -text -whitespace
+evidence/phonemic_acoustic_v1/integration/** linguist-generated=true

@@ -173,3 +173,6 @@ lean_lib ScopedQuantifier
 
 lean_exe scopedCompositionProbe where
   root := `ScopedCompositionProbe
+
+lean_exe acousticAlignmentProbe where
+  root := `AcousticAlignmentProbe
