@@ -2,8 +2,9 @@
 
 The closed before/after inventory maps current bytes back to PR176's 03fb
 tree once. Older successor owners then apply their own unchanged inverses.
-The v11 inventory binds this storage-only v6 successor. v10 remains a local
-checked checkpoint; its exact bytes are reconstructible without release approval.
+The v12 inventory binds this v7 successor with all six layer indices and catalogue.
+The exact v11 inputs and its bounded local successes remain independently retained;
+its missing-index CI failure is an integration failure, not a proof failure.
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -14,8 +15,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / 'evidence/computed_bridge_v1'
-MIGRATION = DIRECTORY / 'runtime_migration_v6.json'
-MIGRATION_SHA256 = '66db86d06bf3eec9e40b4167017462c1a7eb9c26d6a4ad5879d680e6e677dcb4'
+MIGRATION = DIRECTORY / 'runtime_migration_v7.json'
+MIGRATION_SHA256 = 'e604d5bf75fb750462f033e9f89d9448a59719b49ef88f90089b85e5e1582b87'
 ARCHIVE_SHA256 = '06d54d5ea05e2a646f52eca72c931b7db4145122aedcbe2e51c4f42c2f4a381d'
 FAILED_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v9.json'
 FAILED_FREEZE_SHA256 = 'a80bcff9700802f9521e15b19dfc03b33fcfa2d1cd3665a8dff40aa50ea4aac0'
@@ -31,6 +32,10 @@ STORAGE_PARTS = tuple(FAILED_ARCHIVE + '.part%02d' % index for index in (1, 2))
 STORAGE_SOURCE_PATHS = frozenset((
     'tools/computed_bridge_successor.py', 'tools/interpretive_links_regression.py',
     'tests/test_computed_bridge_successor.py', 'docs/COMPUTED_KNOWLEDGE_INTEGRATION_AR.md'))
+LAYER_DESCRIPTOR = 'evidence/computed_bridge_v1/layer_indices_v7.json'
+LAYER_DESCRIPTOR_SHA256 = '9d6e82a073195a2b9b6be61a4c8c758ea335316b72926dc72762ebfb02a31b31'
+LAYER_PREVIOUS_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v11.json'
+LAYER_PREVIOUS_FREEZE_SHA256 = '11be377833a2a7400fe94e1f95bbc06252342d6dbf0921b737f02af76e661ce2'
 BASE_HEAD = '03fb7faa14a46d7ec9ef3591f60e43c1deaf1193'
 BASE_TREE = 'c06a2976146005f23879374a7e38eb6ffe26927b'
 PREVIOUS_DEPENDENCIES = 'evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json'
@@ -44,7 +49,8 @@ PATHS = frozenset((
 ))
 ASSETS = frozenset('evidence/computed_bridge_v1/integration/' + name for name in (
     'proof_catalog.json', 'grammar_link_summary.json', 'mantuq_proof_links.json',
-    'linguistic_proof_links.json', 'licensed_proof_links.json'))
+    'linguistic_proof_links.json', 'licensed_proof_links.json',
+    'article_proof_links.json', 'sourced_proof_links.json'))
 
 def require(condition, message):
     if not condition:
@@ -67,7 +73,7 @@ def manifest():
     raw = MIGRATION.read_bytes()
     require(sha256(raw).hexdigest() == MIGRATION_SHA256, 'Unapproved computed bridge migration')
     value = json.loads(raw)
-    require(value['schema'] == 'nabt.computed-bridge-source-migration.v6'
+    require(value['schema'] == 'nabt.computed-bridge-source-migration.v7'
             and value['base_head'] == BASE_HEAD and value['base_tree'] == BASE_TREE
             and value['previous_dependency_freeze_sha256'] == PREVIOUS_DEPENDENCIES_SHA256
             and value['runtime_freeze_sha256'] == RUNTIME_SHA256
@@ -86,6 +92,10 @@ def manifest():
         'status': 'LOCAL_CHECKED_STORAGE_REPACK', 'release_approval': False,
         'checked_freeze_sha256': CHECKED_FREEZE_SHA256,
         'descriptor_sha256': STORAGE_DESCRIPTOR_SHA256}, 'Computed storage lineage differs')
+    require(value['layer_indices_repair'] == {
+        'reason': 'MISSING_CURRENT_LAYER_INDICES', 'previous_status': 'CI_FAILED_MISSING_LAYER_INDICES',
+        'release_approval': False, 'previous_freeze_sha256': LAYER_PREVIOUS_FREEZE_SHA256,
+        'descriptor_sha256': LAYER_DESCRIPTOR_SHA256}, 'Computed layer-index lineage differs')
     return value
 
 @lru_cache(maxsize=4)
@@ -227,6 +237,58 @@ def checked_v10_bytes(root=ROOT):
         rows[name] = raw
     return rows
 
+def layer_manifest(root=ROOT):
+    raw = local(Path(root).resolve(), LAYER_DESCRIPTOR).read_bytes()
+    require(sha256(raw).hexdigest() == LAYER_DESCRIPTOR_SHA256, 'Layer-index descriptor changed')
+    value = json.loads(raw)
+    require(value['schema'] == 'nabt.computed-bridge-layer-indices.v7'
+            and value['reason'] == 'MISSING_CURRENT_LAYER_INDICES'
+            and value['previous_status'] == 'CI_FAILED_MISSING_LAYER_INDICES'
+            and value['proof_failure'] is False and value['semantic_change'] is False
+            and value['release_approval'] is False, 'Layer-index repair authority changed')
+    require(len(value['required_assets']) == 7
+            and set(value['required_assets']) == {Path(name).name for name in ASSETS},
+            'Layer-index closed inventory differs')
+    return value
+
+def layer_source_bytes(root=ROOT):
+    root = Path(root).resolve()
+    value = layer_manifest(root)['source_archive']
+    raw = local(root, value['path']).read_bytes()
+    require(record(raw) == {'bytes': value['bytes'], 'sha256': value['sha256']},
+            'Layer-index predecessor source archive changed')
+    require(set(value['files']) == STORAGE_SOURCE_PATHS, 'Layer-index predecessor inventory differs')
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as saved:
+        members = saved.getmembers()
+        require(len(members) == len(STORAGE_SOURCE_PATHS)
+                and {m.name for m in members} == STORAGE_SOURCE_PATHS
+                and all(m.isfile() for m in members), 'Layer-index source archive inventory differs')
+        rows = {m.name: saved.extractfile(m).read() for m in members}
+    for name, content in rows.items():
+        require(record(content) == value['files'][name], 'Layer-index predecessor source differs: ' + name)
+    return rows
+
+def retained_v11_bytes(root=ROOT):
+    """Reconstruct 821 exact inputs; preserve local PASS separately from failed CI."""
+    root = Path(root).resolve()
+    descriptor = layer_manifest(root)
+    freeze = local(root, LAYER_PREVIOUS_FREEZE).read_bytes()
+    require(sha256(freeze).hexdigest() == LAYER_PREVIOUS_FREEZE_SHA256,
+            'Retained v11 dependency freeze changed')
+    previous = descriptor['previous_migration']
+    require(record(local(root, previous['path']).read_bytes()) ==
+            {'bytes': previous['bytes'], 'sha256': previous['sha256']}, 'Retained v6 migration changed')
+    frozen = json.loads(freeze)
+    expected = {row['path']: {'bytes': row['bytes'], 'sha256': row['sha256']} for row in frozen['files']}
+    require(len(expected) == len(frozen['files']) == 821, 'Retained v11 inventory differs')
+    before = layer_source_bytes(root)
+    rows = {}
+    for name, wanted in expected.items():
+        raw = before[name] if name in before else local(root, name).read_bytes()
+        require(record(raw) == wanted, 'Retained v11 source differs: ' + name)
+        rows[name] = raw
+    return rows
+
 def failed_candidate_bytes(root=ROOT):
     """Reconstruct the complete failed candidate without declaring it accepted."""
     root = Path(root).resolve()
@@ -254,12 +316,16 @@ def dependency_paths():
         'tools/computed_bridge_successor.py', 'tests/test_computed_bridge_successor.py',
         'evidence/computed_bridge_v1/runtime_migration_v5.json',
         'evidence/computed_bridge_v1/runtime_migration_v6.json',
+        'evidence/computed_bridge_v1/runtime_migration_v7.json',
         'evidence/computed_bridge_v1/runtime_migration_before_v5.tar.gz',
         'evidence/computed_bridge_v1/storage_repack_before_v6.tar.gz',
+        'evidence/computed_bridge_v1/layer_indices_before_v7.tar.gz',
+        LAYER_DESCRIPTOR, LAYER_PREVIOUS_FREEZE,
         PREVIOUS_DEPENDENCIES, FAILED_FREEZE, FAILED_DESCRIPTOR, STORAGE_DESCRIPTOR, CHECKED_FREEZE,
         *STORAGE_PARTS, *STORAGE_SOURCE_PATHS,
     }
     checked_v10_bytes()
+    retained_v11_bytes()
     paths.update(failed_candidate_bytes())
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'tools').rglob('*.py')
                  if '__pycache__' not in p.parts)

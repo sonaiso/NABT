@@ -1,7 +1,9 @@
 """Exact identity successor and unchanged historical evidence boundaries."""
 from copy import deepcopy
+import ast
 from hashlib import sha256
 import json
+import re
 from pathlib import Path
 import shutil
 import tempfile
@@ -86,10 +88,10 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             elsewhere=root/'elsewhere';elsewhere.write_bytes(raw);target.symlink_to(elsewhere)
             with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
 
-    def test_v11_retains_historical_rows_and_dynamic_current_sources(self):
+    def test_v12_retains_historical_rows_and_dynamic_current_sources(self):
         checked=oracle.check_dependencies()
         value=json.loads(oracle.DEPENDENCIES.read_bytes())
-        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v11')
+        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v12')
         self.assertEqual(value['storage_repack']['status'],'LOCAL_CHECKED_STORAGE_REPACK')
         self.assertIs(value['storage_repack']['release_approval'],False)
         self.assertEqual(value['supersedes_failed_candidate_v9'],migration.FAILED_FREEZE_SHA256)
@@ -102,7 +104,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertIn('tools/cognitive_fde/signed_support.py',paths)
         self.assertIn('formal/Nabt/SignedSupportCertificate.lean',paths)
 
-    def test_v11_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
+    def test_v12_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
         current=json.loads(oracle.DEPENDENCIES.read_bytes())
         for mode in ('omission','lineage','unlisted-byte'):
             value=deepcopy(current)
@@ -233,5 +235,63 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             path=root/descriptor['source_archive']['path'];path.write_bytes(path.read_bytes()+b' ')
             with self.assertRaisesRegex(ValueError,'Storage predecessor source archive changed'):
                 migration.storage_source_bytes(root)
+
+    def test_assets_are_exactly_catalogue_and_all_six_required_layer_indices(self):
+        expected={'proof_catalog.json','grammar_link_summary.json','mantuq_proof_links.json',
+                  'linguistic_proof_links.json','licensed_proof_links.json',
+                  'article_proof_links.json','sourced_proof_links.json'}
+        self.assertEqual({Path(name).name for name in migration.ASSETS},expected)
+        source=ast.parse((migration.ROOT/'tests/test_current_proof_references.py').read_text())
+        dictionaries=[node.value for node in ast.walk(source) if isinstance(node,ast.Assign)
+                      and any(isinstance(target,ast.Name) and target.id=='fields' for target in node.targets)]
+        self.assertEqual(len(dictionaries),1)
+        self.assertEqual({name+'.json' for name in ast.literal_eval(dictionaries[0])}|{'proof_catalog.json'},expected)
+        selector=(migration.ROOT/'integrations/current_proof_references.mk').read_text()
+        selected=set(re.findall(r'\$\(NABT_PROOF_REFERENCE_DIR\)/([^\s]+\.json)',selector))
+        self.assertTrue(selected<=expected)
+        self.assertEqual({path.name for path in (migration.DIRECTORY/'integration').glob('*.json')},expected)
+
+    def test_v11_all_821_inputs_are_restored_without_relabeling_its_local_checks(self):
+        restored=migration.retained_v11_bytes()
+        frozen=json.loads((migration.ROOT/migration.LAYER_PREVIOUS_FREEZE).read_bytes())
+        self.assertEqual(len(restored),821)
+        self.assertEqual(set(restored),{row['path'] for row in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(restored[row['path']])},row)
+        descriptor=migration.layer_manifest()
+        self.assertEqual(descriptor['previous_status'],'CI_FAILED_MISSING_LAYER_INDICES')
+        self.assertEqual(descriptor['reason'],'MISSING_CURRENT_LAYER_INDICES')
+        self.assertIs(descriptor['proof_failure'],False)
+        self.assertIs(descriptor['release_approval'],False)
+        self.assertEqual(descriptor['retained_local_checks']['pass_events'],72)
+        self.assertFalse(any('evidence/computed_bridge_v1/integration/'+name in restored
+                             for name in descriptor['missing_assets']))
+
+    def test_v11_restoration_rejects_changed_descriptor_freeze_migration_and_archive(self):
+        migration.retained_v11_bytes()
+        descriptor=migration.layer_manifest()
+        names=[migration.LAYER_DESCRIPTOR,migration.LAYER_PREVIOUS_FREEZE,
+               descriptor['previous_migration']['path'],descriptor['source_archive']['path']]
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in names:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            for name in names:
+                path=root/name;raw=path.read_bytes();path.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'changed'):
+                    migration.retained_v11_bytes(root)
+                path.write_bytes(raw)
+
+    def test_v6_v11_preserved_and_only_changed_sources_are_archived(self):
+        descriptor=migration.layer_manifest()
+        self.assertEqual(set(migration.layer_source_bytes()),migration.STORAGE_SOURCE_PATHS)
+        for key in ('previous_dependencies','previous_migration'):
+            row=descriptor[key]
+            self.assertEqual(migration.record((migration.ROOT/row['path']).read_bytes()),
+                             {'bytes':row['bytes'],'sha256':row['sha256']})
+        self.assertEqual(migration.manifest()['base_head'],migration.BASE_HEAD)
+        self.assertEqual(migration.manifest()['previous_dependency_freeze_sha256'],
+                         migration.PREVIOUS_DEPENDENCIES_SHA256)
 
 if __name__=='__main__':unittest.main()
