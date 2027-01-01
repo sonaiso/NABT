@@ -177,3 +177,7 @@ lean_exe scopedCompositionProbe where
 lean_lib SignedSupportProtocol
 
 lean_lib LinguisticTruthProtocol
+
+-- Exact known-target arithmetic; no witness/meaning admission.
+lean_exe d30Completion where
+  root := `D30CompletionMain

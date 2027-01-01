@@ -7,7 +7,7 @@ theorem extracted_append_exact (s : State) (byte : Fin 256) :
     (extractedMachine extractedCode).append s byte = arithmeticMachine.append s byte := by
   change ⟨(s.buffer <<< 8) ||| byte.val,s.width+8,s.cells⟩ =
     (⟨s.buffer*256+byte.val,s.width+8,s.cells⟩ : State)
-  rw [← Nat.shiftLeft_add_eq_or_of_lt (by simpa using byte.isLt),Nat.shiftLeft_eq]
+  rw [← Nat.shiftLeft_add_eq_or_of_lt (show byte.val < 2 ^ 8 from byte.isLt),Nat.shiftLeft_eq]
 
 theorem mask_seven (n : Nat) : n &&& 127 = n % 128 := by
   simpa using A116Packing.low_bits_are_remainder n 7

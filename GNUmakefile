@@ -10,3 +10,4 @@ include integrations/mashru_transfer.mk
 
 include integrations/fde_goals.mk
 include integrations/lafz_binary_bridge.mk
+include integrations/d30_completion.mk

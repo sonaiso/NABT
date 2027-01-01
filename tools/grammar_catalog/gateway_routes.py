@@ -15,6 +15,8 @@ TAKMIL_OPERATION = "takmil.evaluate"
 TAKMIL_FAMILIES = ("identity", "progressive-units", "lexical-denotation", "linguistic-truth")
 LAFZ_CELLS_OPERATION = "lafz.cells"
 LAFZ_CELLS_FAMILIES = ("identity",)
+D30_COMPLETION_OPERATION = "d30.complete"
+D30_COMPLETION_FAMILIES = ("numeric-program",)
 DOCUMENT_OPERATION = "document.compose"
 DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
                      "construction", "lexical-denotation") + RELATIONAL_FAMILIES
@@ -172,6 +174,9 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == D30_COMPLETION_OPERATION:
+        from .d30_completion import evaluate
+        return evaluate(payload, inside_worker=inside_worker)
     if route == LAFZ_CELLS_OPERATION:
         from .lafz_cells import evaluate
         return evaluate(payload)

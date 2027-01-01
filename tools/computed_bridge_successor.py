@@ -2,7 +2,8 @@
 
 The closed before/after inventory maps current bytes back to PR176's 03fb
 tree once. Older successor owners then apply their own unchanged inverses.
-The v14 inventory binds this v9 successor and a bounded cognitive.lesson budget repair.
+The v15 inventory adds a source-only D30 registration successor.
+The immutable v14 inventory retains the bounded cognitive.lesson budget repair.
 The exact v13 identities, successful CI and failed local make remain separate observations.
 The exact v12 inputs, CLI import failure and interrupted make remain retained;
 restoring their source identities does not promote them to successful qualification.
@@ -16,8 +17,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / 'evidence/computed_bridge_v1'
-MIGRATION = DIRECTORY / 'runtime_migration_v9.json'
-MIGRATION_SHA256 = '7abb803c80a02731319075cbb7b2a33c384c6b68fc19b4a8dbfa78cbe7ad6e72'
+MIGRATION = DIRECTORY / 'runtime_migration_v10.json'
+MIGRATION_SHA256 = 'a52d12cae56da46b7ca8b57e9d0f82f0545e83b0dced345911d497577b32a6ac'  # Materialized only after the closed final source inventory is stable.
 ARCHIVE_SHA256 = '06d54d5ea05e2a646f52eca72c931b7db4145122aedcbe2e51c4f42c2f4a381d'
 FAILED_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v9.json'
 FAILED_FREEZE_SHA256 = 'a80bcff9700802f9521e15b19dfc03b33fcfa2d1cd3665a8dff40aa50ea4aac0'
@@ -123,10 +124,41 @@ PATHS = frozenset((
     'tools/ci_budget_successor.py',
     'tools/interpretive_links_regression.py',
 ))
-ASSETS = frozenset('evidence/computed_bridge_v1/integration/' + name for name in (
+PREVIOUS_ASSETS = frozenset('evidence/computed_bridge_v1/integration/' + name for name in (
     'proof_catalog.json', 'grammar_link_summary.json', 'mantuq_proof_links.json',
     'linguistic_proof_links.json', 'licensed_proof_links.json',
     'article_proof_links.json', 'sourced_proof_links.json'))
+
+ASSETS = frozenset('evidence/d30_patterns_v1/integration/' + Path(name).name for name in PREVIOUS_ASSETS)
+D30_DESCRIPTOR = 'evidence/computed_bridge_v1/d30_registration_v10.json'
+D30_DESCRIPTOR_SHA256 = 'e21c116f29bb3e479f1328b2953843231755624dd3ae7590d400e82b4192d0e8'  # Not an invented future hash; unmaterialized staging fails closed.
+D30_ARCHIVE = 'evidence/computed_bridge_v1/d30_registration_before_v10.tar.gz'
+D30_PREVIOUS_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v14.json'
+D30_PREVIOUS_FREEZE_SHA256 = '57752e3cded88bfff03827056e61705ac59f84ae5e81c5c67be4974b3818526d'
+D30_PREVIOUS_MIGRATION = 'evidence/computed_bridge_v1/runtime_migration_v9.json'
+D30_PREVIOUS_MIGRATION_SHA256 = '7abb803c80a02731319075cbb7b2a33c384c6b68fc19b4a8dbfa78cbe7ad6e72'
+D30_BASE_HEAD = 'e5a4fc4e3fbfd97c01da53f18b6dcd00f3bb00ac'
+D30_BASE_TREE = '837a8756d22b6042efaa2a342851db835148d4cc'
+D30_SELF_PATHS = frozenset(('tools/computed_bridge_successor.py',))
+D30_SOURCE_PATHS = frozenset((
+    'formal/Audit.lean', 'formal/Nabt.lean', 'formal/lakefile.lean', 'formal/theorems.json',
+    'formal/Nabt/A116UnpackProof.lean',
+    'tools/entropy_framework/registry.json', 'integrations/current_proof_references.mk',
+    'tools/computed_bridge_successor.py', 'tools/interpretive_links_regression.py',
+    'tests/test_computed_bridge_successor.py', 'docs/COMPUTED_KNOWLEDGE_INTEGRATION_AR.md',
+    'GNUmakefile', 'tools/grammar_catalog/gateway_routes.py', 'tools/grammar_catalog/ntp.py',
+    'tools/grammar_catalog/gateway.py',
+))
+D30_ADDED_PATHS = frozenset((
+    'formal/Nabt/D30WitnessLedgerDraft.lean', 'formal/Nabt/PatternCompletion.lean',
+    'formal/Nabt/CompletionMask.lean', 'formal/Nabt/D30CompletionRefinement.lean',
+    'formal/Nabt/PatternDictionary.lean', 'formal/Nabt/CanonicalLegacy.lean',
+    'formal/Nabt/PatternMinimalCover.lean', 'formal/Nabt/CertifiedPatternBoundary.lean',
+    'formal/D30CompletionMain.lean', 'tools/grammar_catalog/d30_completion.py',
+    'tests/test_ntp_d30_completion.py', 'integrations/d30_completion.mk',
+    'docs/D30_COMPLETION_NTP_AR.md', 'examples/io_gateway/d30_completion.json',
+    '.github/workflows/d30-completion.yml',
+)) | ASSETS
 
 def require(condition, message):
     if not condition:
@@ -149,7 +181,7 @@ def manifest():
     raw = MIGRATION.read_bytes()
     require(sha256(raw).hexdigest() == MIGRATION_SHA256, 'Unapproved computed bridge migration')
     value = json.loads(raw)
-    require(value['schema'] == 'nabt.computed-bridge-source-migration.v9'
+    require(value['schema'] == 'nabt.computed-bridge-source-migration.v10'
             and value['base_head'] == BASE_HEAD and value['base_tree'] == BASE_TREE
             and value['previous_dependency_freeze_sha256'] == PREVIOUS_DEPENDENCIES_SHA256
             and value['runtime_freeze_sha256'] == RUNTIME_SHA256
@@ -177,6 +209,7 @@ def manifest():
         'previous_status': 'CI_FAILED_DIRECT_SCRIPT_IMPORT', 'release_approval': False,
         'previous_freeze_sha256': DIRECT_PREVIOUS_FREEZE_SHA256,
         'descriptor_sha256': DIRECT_DESCRIPTOR_SHA256}, 'Computed direct-entry lineage differs')
+    require(value.get('d30_registration') == d30_lineage(), 'D30 identity lineage differs')
     return value
 
 @lru_cache(maxsize=4)
@@ -205,7 +238,9 @@ def predecessor_bytes(name, raw):
     """One inverse only. Unlisted bytes remain their historical owner's duty."""
     require(type(raw) is bytes, 'Computed predecessor input must be bytes')
     if name not in PATHS:
-        return raw
+        # A closed later delta (notably GNUmakefile) precedes the older owners.
+        # The three PATHS go directly current -> 03fb below, never via e5.
+        return d30_predecessor_bytes(name, raw)
     value = manifest()
     row = next(r for r in value['files'] if r['path'] == name)
     require(record(raw) == row['after'], 'Unapproved computed successor source or rollback: ' + name)
@@ -229,6 +264,7 @@ def validate(root=ROOT):
     for name, expected in value['assets'].items():
         require(record(local(root, name).read_bytes()) == expected,
                 'Computed bridge asset changed: ' + name)
+    validate_d30_current(root)
     return value
 
 @lru_cache(maxsize=2)
@@ -514,7 +550,7 @@ def historical_v13_source(root, name, layer_before):
         return layer_before[name]
     if name in BUDGET_SOURCE_PATHS:
         return budget_source_bytes(root)[name]
-    return local(root, name).read_bytes()
+    return historical_v14_source(root, name)
 
 def retained_v13_bytes(root=ROOT):
     """Restore all 840 inputs without erasing the failed local make4 observation."""
@@ -530,7 +566,7 @@ def retained_v13_bytes(root=ROOT):
     require(len(expected) == len(frozen['files']) == 840, 'Retained v13 inventory differs')
     before = budget_source_bytes(root); rows = {}
     for name, wanted in expected.items():
-        raw = before[name] if name in before else local(root, name).read_bytes()
+        raw = before[name] if name in before else historical_v14_source(root, name)
         require(record(raw) == wanted, 'Retained v13 source differs: ' + name); rows[name] = raw
     return rows
 
@@ -608,9 +644,13 @@ def dependency_paths():
     """Dynamic current source inventory; compiled native bytes are environment-specific."""
     from tools.entropy_framework.reuse import current_catalog
     _, selected, _, inputs = current_catalog(ROOT)
-    require(selected == 'evidence/computed_bridge_v1/integration/proof_catalog.json',
+    require(selected == 'evidence/d30_patterns_v1/integration/proof_catalog.json',
             'Computed bridge proof selector differs')
-    paths = set(PATHS) | ASSETS | set(inputs) | {
+    paths = set(PATHS) | ASSETS | PREVIOUS_ASSETS | set(inputs) | {
+        D30_DESCRIPTOR, D30_ARCHIVE, D30_PREVIOUS_FREEZE, D30_PREVIOUS_MIGRATION,
+        *D30_SOURCE_PATHS, *D30_ADDED_PATHS,
+        'tools/entropy_framework/registry.json', 'tests/test_current_proof_references.py',
+        'evidence/computed_bridge_v1/runtime_migration_v10.json',
         'tools/computed_bridge_successor.py', 'tests/test_computed_bridge_successor.py',
         'evidence/computed_bridge_v1/runtime_migration_v5.json',
         'evidence/computed_bridge_v1/runtime_migration_v6.json',
@@ -629,6 +669,8 @@ def dependency_paths():
         *BUDGET_SOURCE_PATHS, *BUDGET_ADDED_PATHS, *BUDGET_FAILURE_RECORDS,
         UPSTREAM_DESCRIPTOR, *UPSTREAM_PATHS,
     }
+    retained_v14_bytes()
+    validate_d30_current()
     checked_v10_bytes()
     retained_v11_bytes()
     retained_v12_bytes()
@@ -643,3 +685,110 @@ def dependency_paths():
     for pattern in ('test_a116*.py', 'test_signed_support*.py', 'test_fde_typed_support.py'):
         paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'tests').glob(pattern))
     return paths
+
+
+def d30_lineage():
+    return {'authority': 'SOURCE_IDENTITY_ONLY', 'release_approval': False,
+            'base_head': D30_BASE_HEAD, 'base_tree': D30_BASE_TREE,
+            'previous_freeze_sha256': D30_PREVIOUS_FREEZE_SHA256,
+            'previous_migration_sha256': D30_PREVIOUS_MIGRATION_SHA256,
+            'descriptor_sha256': D30_DESCRIPTOR_SHA256}
+
+
+def d30_manifest(root=ROOT):
+    root = Path(root).resolve()
+    raw = local(root, D30_DESCRIPTOR).read_bytes()
+    require(type(D30_DESCRIPTOR_SHA256) is str and len(D30_DESCRIPTOR_SHA256) == 64
+            and sha256(raw).hexdigest() == D30_DESCRIPTOR_SHA256,
+            'Unapproved or unmaterialized D30 descriptor')
+    value = json.loads(raw)
+    fields = {'schema', 'authority', 'release_approval', 'semantic_license', 'base_head', 'base_tree',
+              'previous_dependencies', 'previous_migration', 'source_archive', 'current_files',
+              'added_files', 'self_pinned_by_current_freeze'}
+    require(type(value) is dict and set(value) == fields
+            and value['schema'] == 'nabt.d30-source-registration-migration.v10'
+            and value['authority'] == 'SOURCE_IDENTITY_ONLY'
+            and value['release_approval'] is False and value['semantic_license'] is False
+            and value['base_head'] == D30_BASE_HEAD and value['base_tree'] == D30_BASE_TREE,
+            'D30 descriptor authority or lineage differs')
+    require(set(value['source_archive']) == {'path', 'bytes', 'sha256', 'files'}
+            and value['source_archive']['path'] == D30_ARCHIVE
+            and set(value['source_archive']['files']) == D30_SOURCE_PATHS
+            and set(value['current_files']) == D30_SOURCE_PATHS - D30_SELF_PATHS
+            and set(value['added_files']) == D30_ADDED_PATHS
+            and value['self_pinned_by_current_freeze'] == sorted(D30_SELF_PATHS),
+            'D30 closed source inventory differs')
+    for name, digest, key in ((D30_PREVIOUS_FREEZE, D30_PREVIOUS_FREEZE_SHA256, 'previous_dependencies'),
+                              (D30_PREVIOUS_MIGRATION, D30_PREVIOUS_MIGRATION_SHA256, 'previous_migration')):
+        expected = value[key]
+        require(set(expected) == {'path', 'bytes', 'sha256'} and expected['path'] == name
+                and expected['sha256'] == digest
+                and record(local(root, name).read_bytes()) == {k: expected[k] for k in ('bytes', 'sha256')},
+                'D30 historical freeze or migration changed')
+    return value
+
+
+def _d30_archive_rows(raw, expected):
+    """Closed regular-file archive parser; no extraction, execution, or mutable cache."""
+    require(type(expected) is dict and set(expected) == D30_SOURCE_PATHS,
+            'D30 predecessor expected inventory differs')
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as archive:
+        members = archive.getmembers()
+        require(len(members) == len(expected) and {m.name for m in members} == set(expected)
+                and all(m.isfile() and not m.linkname for m in members),
+                'D30 predecessor archive inventory differs')
+        rows = {m.name: archive.extractfile(m).read() for m in members}
+    for name, content in rows.items():
+        require(record(content) == expected[name], 'D30 archived source changed: ' + name)
+    return rows
+
+
+def d30_source_bytes(root=ROOT):
+    root = Path(root).resolve(); value = d30_manifest(root)['source_archive']
+    raw = local(root, D30_ARCHIVE).read_bytes()
+    require(record(raw) == {k: value[k] for k in ('bytes', 'sha256')}, 'D30 predecessor archive changed')
+    return _d30_archive_rows(raw, value['files'])
+
+
+def d30_predecessor_bytes(name, raw, root=ROOT):
+    require(type(raw) is bytes, 'D30 predecessor input must be bytes')
+    if name not in D30_SOURCE_PATHS or name in PATHS:
+        return raw
+    # The helper has no older runtime inverse. Its current bytes are bound by v15,
+    # avoiding a descriptor-hash cycle; its before-image is available only via
+    # the explicitly historical APIs, never this current-source admission API.
+    require(name not in D30_SELF_PATHS, 'D30 self-source requires current dependency freeze')
+    value = d30_manifest(root)
+    require(record(raw) == value['current_files'][name], 'Unapproved D30 source or rollback: ' + name)
+    return d30_source_bytes(root)[name]
+
+
+def historical_v14_source(root, name):
+    if name in D30_SOURCE_PATHS:
+        return d30_source_bytes(root)[name]
+    return local(Path(root).resolve(), name).read_bytes()
+
+
+def retained_v14_bytes(root=ROOT):
+    """Rebuild exactly 881 historical rows; identity does not imply qualification."""
+    root = Path(root).resolve(); d30_manifest(root)
+    freeze = local(root, D30_PREVIOUS_FREEZE).read_bytes()
+    frozen = json.loads(freeze)
+    expected = {r['path']: {'bytes': r['bytes'], 'sha256': r['sha256']} for r in frozen['files']}
+    require(len(expected) == len(frozen['files']) == 881, 'Retained v14 inventory differs')
+    before = d30_source_bytes(root); rows = {}
+    for name, wanted in expected.items():
+        raw = before[name] if name in before else local(root, name).read_bytes()
+        require(record(raw) == wanted, 'Retained v14 source differs: ' + name)
+        rows[name] = raw
+    return rows
+
+
+def validate_d30_current(root=ROOT):
+    root = Path(root).resolve(); value = d30_manifest(root)
+    d30_source_bytes(root)
+    for section in ('current_files', 'added_files'):
+        for name, expected in value[section].items():
+            require(record(local(root, name).read_bytes()) == expected,
+                    'Unapproved D30 source, addition or rollback: ' + name)
+    return value

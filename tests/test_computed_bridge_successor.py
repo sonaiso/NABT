@@ -75,7 +75,11 @@ class ComputedBridgeSuccessor(unittest.TestCase):
     def test_live_inputs_and_assets_reject_missing_symlink_and_tamper(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder)
-            for name in migration.PATHS | migration.ASSETS | {migration.PREVIOUS_DEPENDENCIES,migration.RUNTIME}:
+            descriptor=migration.d30_manifest()
+            d30_paths={migration.D30_DESCRIPTOR,migration.D30_ARCHIVE,
+                       migration.D30_PREVIOUS_FREEZE,migration.D30_PREVIOUS_MIGRATION,
+                       *descriptor['current_files'],*descriptor['added_files']}
+            for name in migration.PATHS | migration.ASSETS | d30_paths | {migration.PREVIOUS_DEPENDENCIES,migration.RUNTIME}:
                 target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(migration.ROOT/name,target)
             migration.validate(root)
@@ -88,10 +92,10 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             elsewhere=root/'elsewhere';elsewhere.write_bytes(raw);target.symlink_to(elsewhere)
             with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
 
-    def test_v14_retains_historical_rows_and_dynamic_current_sources(self):
+    def test_v15_retains_historical_rows_and_dynamic_current_sources(self):
         checked=oracle.check_dependencies()
         value=json.loads(oracle.DEPENDENCIES.read_bytes())
-        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v14')
+        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v15')
         self.assertEqual(value['storage_repack']['status'],'LOCAL_CHECKED_STORAGE_REPACK')
         self.assertIs(value['storage_repack']['release_approval'],False)
         self.assertEqual(value['supersedes_failed_candidate_v9'],migration.FAILED_FREEZE_SHA256)
@@ -104,7 +108,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertIn('tools/cognitive_fde/signed_support.py',paths)
         self.assertIn('formal/Nabt/SignedSupportCertificate.lean',paths)
 
-    def test_v14_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
+    def test_v15_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
         current=json.loads(oracle.DEPENDENCIES.read_bytes())
         for mode in ('omission','lineage','unlisted-byte'):
             value=deepcopy(current)
@@ -304,7 +308,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertNotIn(migration.DIRECT_TEST,restored)
         self.assertEqual(set(migration.direct_entry_source_bytes()),migration.STORAGE_SOURCE_PATHS)
 
-    def test_v14_inventory_keeps_cli_regression_and_retained_failure_records(self):
+    def test_v15_inventory_keeps_cli_regression_and_retained_failure_records(self):
         paths=migration.dependency_paths()
         self.assertIn(migration.DIRECT_TEST,paths)
         self.assertTrue(migration.DIRECT_FAILURE_RECORDS <= paths)
@@ -469,5 +473,94 @@ class ComputedBridgeSuccessor(unittest.TestCase):
                 with self.subTest(path=name),self.assertRaises(ValueError):migration.validate_upstream(root)
                 target.write_bytes(raw)
 
+
+
+
+    def test_v14_all_881_inputs_are_retained_without_relabeling_qualification(self):
+        restored=migration.retained_v14_bytes()
+        raw=(migration.ROOT/migration.D30_PREVIOUS_FREEZE).read_bytes()
+        self.assertEqual(sha256(raw).hexdigest(),migration.D30_PREVIOUS_FREEZE_SHA256)
+        frozen=json.loads(raw)
+        self.assertEqual(len(restored),881)
+        self.assertEqual(set(restored),{row['path'] for row in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(restored[row['path']])},row)
+        self.assertEqual(migration.d30_manifest()['authority'],'SOURCE_IDENTITY_ONLY')
+        self.assertIs(migration.d30_manifest()['release_approval'],False)
+        self.assertIs(migration.d30_manifest()['semantic_license'],False)
+
+    def test_d30_historical_fallback_preserves_formal_inputs_in_all_older_views(self):
+        before=migration.d30_source_bytes()
+        names=('formal/Audit.lean','formal/Nabt.lean','formal/lakefile.lean','formal/theorems.json')
+        for loader,count in ((migration.checked_v10_bytes,815),(migration.retained_v11_bytes,821),
+                             (migration.retained_v12_bytes,827),(migration.retained_v13_bytes,840),
+                             (migration.retained_v14_bytes,881)):
+            restored=loader();self.assertEqual(len(restored),count)
+            for name in names:
+                self.assertEqual(restored[name],before[name])
+                self.assertNotEqual(restored[name],(migration.ROOT/name).read_bytes())
+        older={'formal/Nabt.lean':b'older layer owns its exact bytes'}
+        with patch.object(migration,'d30_source_bytes',side_effect=AssertionError('double inverse')):
+            self.assertEqual(migration.historical_v13_source(migration.ROOT,'formal/Nabt.lean',older),
+                             older['formal/Nabt.lean'])
+
+    def test_d30_gnumakefile_inverse_precedes_old_owner_and_rejects_rollback(self):
+        name='GNUmakefile';current=(migration.ROOT/name).read_bytes()
+        before=migration.d30_source_bytes()[name]
+        self.assertNotIn(name,migration.PATHS)
+        self.assertEqual(migration.predecessor_bytes(name,current),before)
+        for bad in (before,current+b' ',current[:-1]):
+            with self.assertRaisesRegex(ValueError,'rollback'):
+                migration.predecessor_bytes(name,bad)
+        self.assertEqual(migration.d30_predecessor_bytes('unowned.py',b'any'),b'any')
+        for name in migration.PATHS:
+            # The direct current-to-03fb mapping must not pass through e5 first.
+            with patch.object(migration,'d30_predecessor_bytes',side_effect=AssertionError('double inverse')):
+                self.assertEqual(migration.predecessor_bytes(name,(migration.ROOT/name).read_bytes()),
+                                 migration.historical_bytes()[name])
+
+    def test_d30_descriptors_and_cached_archive_cannot_be_replaced(self):
+        migration.d30_source_bytes()
+        names=(migration.D30_DESCRIPTOR,migration.D30_ARCHIVE,
+               migration.D30_PREVIOUS_FREEZE,migration.D30_PREVIOUS_MIGRATION)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in names:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            for name in names:
+                target=root/name;original=target.read_bytes();target.write_bytes(original+b' ')
+                with self.subTest(path=name),self.assertRaises(ValueError):migration.d30_source_bytes(root)
+                target.write_bytes(original)
+            self.assertEqual(migration.d30_source_bytes(root),migration.d30_source_bytes())
+
+    def test_d30_current_inventory_includes_route_registry_and_ci(self):
+        value=migration.validate_d30_current()
+        paths=migration.dependency_paths()
+        for name in ('tools/entropy_framework/registry.json','tests/test_current_proof_references.py',
+                     '.github/workflows/d30-completion.yml','tests/test_ntp_d30_completion.py',
+                     'tools/grammar_catalog/d30_completion.py'):
+            self.assertIn(name,paths)
+        self.assertTrue(migration.ASSETS<=paths)
+        self.assertTrue(migration.PREVIOUS_ASSETS<=paths)
+        self.assertEqual(set(value['current_files']),migration.D30_SOURCE_PATHS-migration.D30_SELF_PATHS)
+        self.assertEqual(value['self_pinned_by_current_freeze'],sorted(migration.D30_SELF_PATHS))
+        checked={row['path']:row for row in oracle.check_dependencies()['files']}
+        for name in migration.D30_SELF_PATHS:
+            self.assertEqual(checked[name],{'path':name,**migration.record((migration.ROOT/name).read_bytes())})
+            with self.assertRaisesRegex(ValueError,'self-source'):
+                migration.d30_predecessor_bytes(name,(migration.ROOT/name).read_bytes())
+
+    def test_d30_identity_lineage_cannot_be_promoted_or_removed(self):
+        current=json.loads(oracle.DEPENDENCIES.read_bytes())
+        self.assertEqual(current['d30_registration'],migration.d30_lineage())
+        for changed in (None,{**migration.d30_lineage(),'release_approval':True}):
+            forged=deepcopy(current)
+            if changed is None:del forged['d30_registration']
+            else:forged['d30_registration']=changed
+            with tempfile.TemporaryDirectory() as folder:
+                target=Path(folder)/'forged.json';target.write_text(json.dumps(forged))
+                with patch.object(oracle,'DEPENDENCIES',target),self.assertRaises((ValueError,KeyError)):
+                    oracle.check_dependencies()
 
 if __name__=='__main__':unittest.main()
