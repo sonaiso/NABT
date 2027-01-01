@@ -3,6 +3,7 @@
 These checks do not prove all CPython inputs or replace the unbounded Lean theorem.
 """
 import json
+from hashlib import sha256
 import random
 import tempfile
 from types import SimpleNamespace
@@ -10,6 +11,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from tools import check_a116_unpack_refinement as E
+from tools import computed_bridge_successor as S
 from nabt.codec import unpack_cells, MAGIC, HEADER_SIZE
 from nabt.alphabet import MAX_CELLS
 from nabt.errors import NabtError
@@ -125,7 +127,28 @@ class DecoderTests(unittest.TestCase):
   self.assertEqual(len(set(names)),56)
   self.assertTrue(set(names)<=set(manifest))
   for row in imported['files']:
-   self.assertEqual(E.sha(root/row['installed_path']),row['installed_sha256'])
+   name=row['installed_path']
+   current=(root/name).read_bytes()
+   # The import record is immutable provenance. Admit only the exact registered
+   # successor bytes before comparing its retained predecessor with that record.
+   retained=S.d30_predecessor_bytes(name,current,root)
+   self.assertEqual(sha256(retained).hexdigest(),row['installed_sha256'])
+
+ def test_recovered_source_rejects_unregistered_current_proof_bytes(self):
+  root=Path(__file__).resolve().parents[1]
+  name='formal/Nabt/A116UnpackProof.lean'
+  current=(root/name).read_bytes()
+  with self.assertRaisesRegex(ValueError,'Unapproved D30 source or rollback'):
+   S.d30_predecessor_bytes(name,current+b' ',root)
+
+ def test_recovered_source_rejects_predecessor_bytes_as_current(self):
+  root=Path(__file__).resolve().parents[1]
+  name='formal/Nabt/A116UnpackProof.lean'
+  current=(root/name).read_bytes()
+  predecessor=S.d30_source_bytes(root)[name]
+  self.assertNotEqual(current,predecessor)
+  with self.assertRaisesRegex(ValueError,'Unapproved D30 source or rollback'):
+   S.d30_predecessor_bytes(name,predecessor,root)
 
  def test_comparison_inventory_preserves_invalid_digits_and_zero_inputs(self):
   unpack,roundtrip=E.comparison_inputs()

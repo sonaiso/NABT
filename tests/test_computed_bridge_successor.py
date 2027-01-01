@@ -79,7 +79,10 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             d30_paths={migration.D30_DESCRIPTOR,migration.D30_ARCHIVE,
                        migration.D30_PREVIOUS_FREEZE,migration.D30_PREVIOUS_MIGRATION,
                        *descriptor['current_files'],*descriptor['added_files']}
-            for name in migration.PATHS | migration.ASSETS | d30_paths | {migration.PREVIOUS_DEPENDENCIES,migration.RUNTIME}:
+            repair_paths={migration.REPAIR_DESCRIPTOR,migration.REPAIR_ARCHIVE,
+                          migration.REPAIR_PREVIOUS_FREEZE,migration.REPAIR_PREVIOUS_MIGRATION,
+                          *migration.REPAIR_SOURCE_PATHS,*migration.REPAIR_FAILURE_PATHS}
+            for name in migration.PATHS | migration.ASSETS | d30_paths | repair_paths | {migration.PREVIOUS_DEPENDENCIES,migration.RUNTIME}:
                 target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
                 shutil.copyfile(migration.ROOT/name,target)
             migration.validate(root)
@@ -92,10 +95,10 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             elsewhere=root/'elsewhere';elsewhere.write_bytes(raw);target.symlink_to(elsewhere)
             with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
 
-    def test_v15_retains_historical_rows_and_dynamic_current_sources(self):
+    def test_v16_retains_historical_rows_and_dynamic_current_sources(self):
         checked=oracle.check_dependencies()
         value=json.loads(oracle.DEPENDENCIES.read_bytes())
-        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v15')
+        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v16')
         self.assertEqual(value['storage_repack']['status'],'LOCAL_CHECKED_STORAGE_REPACK')
         self.assertIs(value['storage_repack']['release_approval'],False)
         self.assertEqual(value['supersedes_failed_candidate_v9'],migration.FAILED_FREEZE_SHA256)
@@ -108,7 +111,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertIn('tools/cognitive_fde/signed_support.py',paths)
         self.assertIn('formal/Nabt/SignedSupportCertificate.lean',paths)
 
-    def test_v15_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
+    def test_v16_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
         current=json.loads(oracle.DEPENDENCIES.read_bytes())
         for mode in ('omission','lineage','unlisted-byte'):
             value=deepcopy(current)
@@ -308,7 +311,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertNotIn(migration.DIRECT_TEST,restored)
         self.assertEqual(set(migration.direct_entry_source_bytes()),migration.STORAGE_SOURCE_PATHS)
 
-    def test_v15_inventory_keeps_cli_regression_and_retained_failure_records(self):
+    def test_v16_inventory_keeps_cli_regression_and_retained_failure_records(self):
         paths=migration.dependency_paths()
         self.assertIn(migration.DIRECT_TEST,paths)
         self.assertTrue(migration.DIRECT_FAILURE_RECORDS <= paths)
@@ -558,6 +561,117 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             forged=deepcopy(current)
             if changed is None:del forged['d30_registration']
             else:forged['d30_registration']=changed
+            with tempfile.TemporaryDirectory() as folder:
+                target=Path(folder)/'forged.json';target.write_text(json.dumps(forged))
+                with patch.object(oracle,'DEPENDENCIES',target),self.assertRaises((ValueError,KeyError)):
+                    oracle.check_dependencies()
+
+
+    def test_v15_all_909_sources_and_failed_admission_are_retained(self):
+        restored=migration.retained_v15_bytes()
+        frozen=json.loads((migration.ROOT/migration.REPAIR_PREVIOUS_FREEZE).read_bytes())
+        self.assertEqual(len(restored),909)
+        self.assertEqual(set(restored),{row['path'] for row in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(restored[row['path']])},row)
+        failures=migration.repair_failure_bytes()
+        record=json.loads(failures['evidence/computed_bridge_v1/a116_import_failures_v11/failure_record.json'])
+        self.assertEqual(record['status'],'FAILED')
+        self.assertEqual((record['passed'],record['skipped'],record['failures']),(663,5,1))
+        self.assertIs(record['release_approval'],False)
+        self.assertIs(record['whole_runtime_refinement'],False)
+
+    def test_a116_test_before_image_survives_all_previous_views(self):
+        name='tests/test_a116_unpack_refinement.py'
+        original=migration.repair_source_bytes()[name]
+        self.assertNotEqual(original,(migration.ROOT/name).read_bytes())
+        for loader,count in ((migration.checked_v10_bytes,815),
+                             (migration.retained_v11_bytes,821),
+                             (migration.retained_v12_bytes,827),
+                             (migration.retained_v13_bytes,840),
+                             (migration.retained_v14_bytes,881),
+                             (migration.retained_v15_bytes,909)):
+            with self.subTest(loader=loader.__name__):
+                restored=loader()
+                self.assertEqual(len(restored),count)
+                self.assertEqual(restored[name],original)
+
+    def test_repair_exact_inverse_rejects_rollbacks_and_unlisted_bytes(self):
+        previous=migration.repair_source_bytes()
+        for name in migration.REPAIR_SOURCE_PATHS-migration.REPAIR_SELF_PATHS:
+            current=(migration.ROOT/name).read_bytes()
+            self.assertEqual(migration.repair_predecessor_bytes(name,current),previous[name])
+            for bad in (previous[name],current+b' ',current[:-1]):
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'rollback'):
+                    migration.repair_predecessor_bytes(name,bad)
+        self.assertEqual(migration.repair_predecessor_bytes('unowned.py',b'unchanged'),b'unchanged')
+        self.assertEqual(migration.d30_predecessor_bytes('unowned.py',b'unchanged'),b'unchanged')
+        with patch.object(migration,'repair_predecessor_bytes',side_effect=AssertionError('double inverse')):
+            for name in migration.PATHS:
+                self.assertEqual(migration.predecessor_bytes(name,(migration.ROOT/name).read_bytes()),
+                                 migration.historical_bytes()[name])
+        name='tests/test_computed_bridge_successor.py'
+        self.assertEqual(migration.d30_predecessor_bytes(name,(migration.ROOT/name).read_bytes()),
+                         migration.d30_source_bytes()[name])
+        name='tests/test_a116_unpack_refinement.py'
+        self.assertEqual(migration.d30_predecessor_bytes(name,(migration.ROOT/name).read_bytes()),
+                         previous[name])
+
+    def test_repair_oldest_archive_keeps_priority(self):
+        name='tools/interpretive_links_regression.py'
+        oldest=migration.d30_source_bytes()[name]
+        with patch.object(migration,'historical_v15_source',side_effect=AssertionError('older owner already selected')):
+            self.assertEqual(migration.historical_v14_source(migration.ROOT,name),oldest)
+
+    def test_repair_descriptor_archive_failures_and_pins_reject_tampering(self):
+        value=migration.validate_repair_current()
+        paths={migration.REPAIR_DESCRIPTOR,migration.REPAIR_ARCHIVE,
+               migration.REPAIR_PREVIOUS_FREEZE,migration.REPAIR_PREVIOUS_MIGRATION,
+               *migration.REPAIR_FAILURE_PATHS,*migration.REPAIR_SOURCE_PATHS}
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in paths:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            migration.validate_repair_current(root)
+            for name in sorted(paths-migration.REPAIR_SELF_PATHS):
+                target=root/name;raw=target.read_bytes()
+                target.write_bytes(raw+b' ')
+                with self.subTest(path=name,mutation='bytes'),self.assertRaises(ValueError):
+                    migration.validate_repair_current(root)
+                target.write_bytes(raw)
+                target.unlink()
+                with self.subTest(path=name,mutation='missing'),self.assertRaisesRegex(ValueError,'Missing or symlink'):
+                    migration.validate_repair_current(root)
+                target.write_bytes(raw)
+                elsewhere=root/'same-bytes-outside-selected-path'
+                elsewhere.write_bytes(raw)
+                target.unlink();target.symlink_to(elsewhere)
+                with self.subTest(path=name,mutation='same-bytes-symlink'),self.assertRaisesRegex(ValueError,'Missing or symlink'):
+                    migration.validate_repair_current(root)
+                target.unlink();target.write_bytes(raw);elsewhere.unlink()
+            migration.validate_repair_current(root)
+            self.assertEqual(migration.repair_manifest(root),value)
+
+    def test_repair_lineage_and_self_source_cannot_promote_authority(self):
+        descriptor=migration.validate_repair_current()
+        self.assertEqual(descriptor['authority'],'SOURCE_IDENTITY_ONLY')
+        for field in ('release_approval','semantic_license','whole_runtime_refinement'):
+            self.assertIs(descriptor[field],False)
+        self.assertEqual(set(descriptor['current_files']),
+                         migration.REPAIR_SOURCE_PATHS-migration.REPAIR_SELF_PATHS)
+        self.assertEqual(descriptor['self_pinned_by_current_freeze'],sorted(migration.REPAIR_SELF_PATHS))
+        current=json.loads(oracle.DEPENDENCIES.read_bytes())
+        self.assertEqual(current['a116_import_repair'],migration.a116_import_lineage())
+        checked={row['path']:row for row in oracle.check_dependencies()['files']}
+        for name in migration.REPAIR_SELF_PATHS:
+            self.assertEqual(checked[name],{'path':name,**migration.record((migration.ROOT/name).read_bytes())})
+            with self.assertRaisesRegex(ValueError,'self-source'):
+                migration.repair_predecessor_bytes(name,(migration.ROOT/name).read_bytes())
+        for changed in (None,{**migration.a116_import_lineage(),'release_approval':True}):
+            forged=deepcopy(current)
+            if changed is None:del forged['a116_import_repair']
+            else:forged['a116_import_repair']=changed
             with tempfile.TemporaryDirectory() as folder:
                 target=Path(folder)/'forged.json';target.write_text(json.dumps(forged))
                 with patch.object(oracle,'DEPENDENCIES',target),self.assertRaises((ValueError,KeyError)):
