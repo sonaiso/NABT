@@ -54,6 +54,13 @@ class LafzBuildContract(unittest.TestCase):
         self.assertLess(position('tools.check_lafz_raw_cells --lake'),position('tools/check_axioms.py'))
         self.assertLess(position('tools/check_axioms.py'),position('-m unittest'))
         self.assertNotIn('--write-source','\n'.join(lines))
+    def test_native_semantic_gate_builds_original_owners_and_requires_execution(self):
+        for target in ('check', 'io-gateway-native', 'lafz-semantic-native'):
+            lines = self.dry_recipe(target)
+            build = next(i for i, line in enumerate(lines) if 'build linguisticTruth lexicalDenotation' in line)
+            run = next(i for i, line in enumerate(lines) if 'NABT_RUN_RESIDUALS_NATIVE=1' in line)
+            self.assertLess(build, run)
+            self.assertIn('tests.test_semantic_projection_residuals.NativeSemanticResiduals', lines[run])
     def test_every_configured_test_module_exists(self):
         lines=self.dry_recipe('lafz-binary-test')
         modules=re.findall(r'\btests\.[A-Za-z_0-9]+','\n'.join(lines))

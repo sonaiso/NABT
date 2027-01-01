@@ -116,6 +116,45 @@ def known_from_ledger(ledger, atom_bindings):
         raise ValueError('LEDGER_CHANGED_DURING_PROJECTION')
     return known
 
+def _occurrence_residuals(projected, *, occurrence_ref, trace_ref):
+    """Occurrence-local diagnostics; a refuted rival is not a global gap.
+
+    Keep each original candidate row, including duplicates. A conflicting guard
+    remains reportable even when a clean local claim exists in the same trace.
+    """
+    residuals = []
+    unresolved = not projected['sense_claims']
+    binding = projected['binding']
+    for ci, candidate in enumerate(projected['candidate_traces']):
+        conflicts = [g['atom'] for g in candidate['guards'] if g['fde'] == 'B']
+        if not conflicts and (not unresolved or candidate['ready']):
+            continue
+        missing, blocked = candidate['missing_atoms'], candidate['blocked_atoms']
+        if not missing and not blocked:
+            continue
+        reason = ('CONFLICTING_SIGNED_PREMISES' if conflicts else
+                  'REFUTED_SIGNED_PREMISES' if blocked else 'MISSING_SIGNED_PREMISES')
+        residuals.append({'reason': reason, 'occurrence_ref': occurrence_ref,
+            'trace_ref': trace_ref+'/candidate_traces/'+str(ci),
+            'sense_id': candidate['candidate']['intended_sense'],
+            'source_id': binding['source'], 'source_sha256': binding['revision'],
+            'scope': binding['context'], 'byte_span': list(binding['span']),
+            'missing_atoms': deepcopy(missing), 'blocked_atoms': deepcopy(blocked),
+            'conflicted_atoms': deepcopy(conflicts),
+            'add_only_minimal_completion': deepcopy(candidate['add_only_minimal_completion']),
+            'completion_scope': candidate['completion_scope'],
+            'diagnostic_scope': 'THIS_OCCURRENCE_AND_FIXED_CANDIDATE_ONLY',
+            'grammar_license_inferred': False})
+    if unresolved and not projected['candidate_traces']:
+        residuals.append({'reason': 'OWNER_OCCURRENCE_NOT_READY',
+            'projection_status': projected['status'], 'occurrence_ref': occurrence_ref,
+            'trace_ref': trace_ref, 'source_id': binding['source'],
+            'source_sha256': binding['revision'], 'scope': binding['context'],
+            'byte_span': list(binding['span']),
+            'diagnostic_scope': 'THIS_OCCURRENCE_ONLY', 'grammar_license_inferred': False})
+    return residuals
+
+
 def assess_from_owner(raw_utf8, source_id, usage_result, *, raw_projection=None, projection_request=None):
     """Internal adapter after fresh owner execution, not report authentication.
 
@@ -171,17 +210,41 @@ def assess_from_owner(raw_utf8, source_id, usage_result, *, raw_projection=None,
                 [row['candidate'] for row in projected['owner_result']['rows']]):
             raise ValueError('OWNER_CANDIDATE_INVENTORY_DIFFERS')
         output['projection_traces'].append(projected)
-        for claim in projected['sense_claims']:
+        trace_ref = '/projection_traces/'+str(len(output['projection_traces'])-1)
+        occurrence_ref = '/owner_bridge_report/owner_report/occurrences/'+str(oi)
+        output['Residuals'].extend(_occurrence_residuals(projected,
+            occurrence_ref=occurrence_ref, trace_ref=trace_ref))
+        ready_rows = [ci for ci, row in enumerate(projected['candidate_traces']) if row['ready']]
+        for claim_index, claim in enumerate(projected['sense_claims']):
             pointers = {'/owner_report/occurrences/'+str(oi)+'/candidates/'+str(ci)
                         for ci,row in enumerate(occurrence['candidates']) if row['candidate'] == claim['candidate']}
-            for app in original['applications']:
-                if app.get('identity_alignment', {}).get('status') != 'EXACT_EXISTING_OWNER_ID':
-                    continue
-                if (app['accepted'] is True and app['frame'] == claim['frame']
+            alignment_gaps = []
+            exact_application_found = False
+            for ai, app in enumerate(original['applications']):
+                if not (app['accepted'] is True and app['frame'] == claim['frame']
                         and app['owner_result_ref'] in pointers and app['owner_report_sha256'] == report_digest
-                        and app['source_id'] == source_id and app['source_sha256'] == revision
+                        and app['source_id'] == source_id and app['source_sha256'] == revision):
+                    continue
+                alignment = app.get('identity_alignment', {}).get('status')
+                span = claim['frame']['occurrence']
+                if alignment == 'SCOPED_EDITORIAL_ALIGNMENT':
+                    alignment_gaps.append({'reason': 'MISSING_EXACT_OWNER_SENSE_ALIGNMENT',
+                        'occurrence_ref': occurrence_ref,
+                        'trace_ref': trace_ref+'/candidate_traces/'+str(ready_rows[claim_index]),
+                        'claim_ref': trace_ref+'/sense_claims/'+str(claim_index),
+                        'application_ref': '/owner_bridge_report/applications/'+str(ai),
+                        'owner_candidate_ref': '/owner_bridge_report'+app['owner_result_ref'],
+                        'sense_id': claim['sense_id'], 'source_id': source_id,
+                        'source_sha256': revision, 'scope': span['context'],
+                        'byte_span': [span['start_byte'], span['end_byte']],
+                        'alignment_status': alignment,
+                        'required_alignment_status': 'EXACT_EXISTING_OWNER_ID',
+                        'diagnostic_scope': 'THIS_OCCURRENCE_AND_OWNER_APPLICATION_ONLY',
+                        'grammar_license_inferred': False})
+                    continue
+                if (alignment == 'EXACT_EXISTING_OWNER_ID'
                         and app['concept_reference']['owner']['sense_id'] == claim['sense_id']):
-                    span = claim['frame']['occurrence']
+                    exact_application_found = True
                     matches = ([o for o in raw_projection['occurrences']
                         if o['byte_start'] == span['start_byte'] and o['byte_end'] == span['end_byte']
                         and o['source_text'].encode('utf-8') == raw_utf8[span['start_byte']:span['end_byte']]]
@@ -196,6 +259,8 @@ def assess_from_owner(raw_utf8, source_id, usage_result, *, raw_projection=None,
                             'reason': 'MISSING_EXACT_PROJECTED_OCCURRENCE',
                             'grammar_license_inferred': False})
                     break
+            if not exact_application_found:
+                output['Residuals'].extend(alignment_gaps)
     if (original['status'] == 'CONFLICT' or
             any(p['status'] == 'CONFLICT' for p in output['projection_traces'])):
         output['status'] = 'CONFLICT'
@@ -205,7 +270,7 @@ def assess_from_owner(raw_utf8, source_id, usage_result, *, raw_projection=None,
 
 
 def run_source_request(request):
-    """Fresh original owner; deliberately unexecuted during release native gates."""
+    """Fresh original owner; exact cell linkage still needs a projection request."""
     from tools.grammar_catalog import usage_witness
     original = usage_witness.run(request)
     return assess_from_owner(original['source']['text'].encode('utf-8'), original['source']['id'], original)
