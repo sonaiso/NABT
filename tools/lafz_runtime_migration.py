@@ -9,6 +9,10 @@ import io
 import json
 from pathlib import Path, PurePosixPath
 import tarfile
+try:
+    from tools import ci_budget_successor as budget_successor
+except ModuleNotFoundError:
+    import ci_budget_successor as budget_successor
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / 'evidence/lafz_binary_bridge_v2'
@@ -92,6 +96,7 @@ def predecessor_bytes(name, raw):
     remains responsible for its own equality. Listed paths reject rollbacks.
     """
     require(type(raw) is bytes, 'Lafz predecessor input must be bytes')
+    raw = budget_successor.predecessor_bytes(name, raw)
     if name not in PATHS:
         return raw
     value = manifest()
@@ -113,6 +118,7 @@ def restore_workflow(raw):
 
 def validate(root=ROOT):
     root = Path(root).resolve()
+    budget_successor.validate(root)
     value = manifest()
     historical_bytes(value)
     for row in value['files']:

@@ -19,7 +19,7 @@ class LafzRuntimeMigrationTests(unittest.TestCase):
     def _copy_current_inputs(self, root):
         manifest=migration.manifest()
         runtime=json.loads((migration.ROOT/migration.RUNTIME).read_bytes())
-        names=migration.PATHS|set(manifest['assets'])|{r['path'] for r in runtime['files']}
+        names=migration.PATHS|set(manifest['assets'])|{r['path'] for r in runtime['files']}|migration.budget_successor.dependency_paths()
         for name in names:
             target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copyfile(migration.ROOT/name,target)

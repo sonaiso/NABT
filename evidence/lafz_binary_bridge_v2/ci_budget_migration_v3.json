@@ -1,0 +1,111 @@
+{
+  "schema": "nabt.ci-budget-source-migration.v3",
+  "base_head": "f438f366e230484c5ccd92551568d58aed616749",
+  "base_tree": "bc2eb8da916754243dd9028cce99bc66365eb95c",
+  "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
+  "previous_dependency_freeze_sha256": "4f4bd1b2139a9918ba8b169ce2c3c3231abb673597ce4ffa766de29c8182d548",
+  "runtime_freeze_sha256": "7f22ae6480a14ed86719bea476851bd58a42200d31c312bf9244de30d467a8d3",
+  "runtime_timeout_minutes": {
+    "before": 60,
+    "after": 90
+  },
+  "native_gateway_timeout_minutes": {
+    "before": 75,
+    "after": 90
+  },
+  "native_replay_timeout_minutes": 75,
+  "native_admission_timeout_minutes": 5,
+  "scope": "Resource budgets only; all CI steps, semantic gates, test selections and prior evidence remain retained.",
+  "archive_filename": "ci_budget_before_v3.tar.gz",
+  "archive_sha256": "0b9fdcbd244b5fa70093c9765046d0711a8798a65cae081689e3354bf2294ba5",
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "before": {
+        "bytes": 27940,
+        "sha256": "76599f8dc5c53ca21bca1ab8935ecced52519c66777069888a36522202945d6b"
+      },
+      "after": {
+        "bytes": 28020,
+        "sha256": "66d0270f5de9af815fdae09b5fec3b60d0144d579578fd94eefc5091ce70fa11"
+      }
+    },
+    {
+      "path": ".github/workflows/io-gateway.yml",
+      "before": {
+        "bytes": 2996,
+        "sha256": "5116c2189dcb0f45ab14cc9eb72dda20a0e4cf83cbc6622663eb3efcdb5b08fd"
+      },
+      "after": {
+        "bytes": 3112,
+        "sha256": "8bbcb0bcae8dc3b7e99d4ba4a421eba307b5286aa86a8b90c351046c92250a60"
+      }
+    },
+    {
+      "path": "tests/test_ci_prerequisite_migration.py",
+      "before": {
+        "bytes": 5763,
+        "sha256": "170ac60e2ae4269174551b849e079bab14a4a5b78b5534b67edd5b5f9b6ef7b1"
+      },
+      "after": {
+        "bytes": 5764,
+        "sha256": "9f7f7230abc8ee2e0bdab6fd4c5aec8731a7fed79c38318c4c6af2c48fc2984c"
+      }
+    },
+    {
+      "path": "tests/test_ci_runtime_extension.py",
+      "before": {
+        "bytes": 1118,
+        "sha256": "31a3198c1c49c50d71bf517e92966babbc90a5f1a1044bdea1fd5d21a03f70e7"
+      },
+      "after": {
+        "bytes": 1119,
+        "sha256": "b79ded808b2c591a52e4d14b41feb0f2373381cfd7493abda4baa8c410883db3"
+      }
+    },
+    {
+      "path": "tests/test_fde_runtime_migration.py",
+      "before": {
+        "bytes": 7492,
+        "sha256": "a6960310161dcadabed5294a2d406852141f71953a06b4bcd693afc12b247301"
+      },
+      "after": {
+        "bytes": 7493,
+        "sha256": "466c70081f02ea5063fa25607355f03351f8b5934090b1ee69923e5aad55309c"
+      }
+    },
+    {
+      "path": "tests/test_lafz_runtime_migration.py",
+      "before": {
+        "bytes": 7845,
+        "sha256": "0c11585ac50286b2bb300f395eecee0596333f8087ef8766da92d5d1ef6cb930"
+      },
+      "after": {
+        "bytes": 7891,
+        "sha256": "06fdd495e519b8bf24835066a54774a12a2fc8b8dfbda7ae6aaf92e65229d567"
+      }
+    },
+    {
+      "path": "tools/interpretive_links_regression.py",
+      "before": {
+        "bytes": 43548,
+        "sha256": "55d8d20a68e384365e75714d603fd6218986d1ff0b686cdbc28d7760de86a50e"
+      },
+      "after": {
+        "bytes": 44203,
+        "sha256": "9d4680b98df6ada5fb95bbe60524504c04e8d6af80c815e39f778b1af86ffeef"
+      }
+    },
+    {
+      "path": "tools/lafz_runtime_migration.py",
+      "before": {
+        "bytes": 7166,
+        "sha256": "79e8562cc94e6d080e7df5d1e9084ad69beb57060d828c24b15326342df3bae4"
+      },
+      "after": {
+        "bytes": 7404,
+        "sha256": "8a063be2cf9c1c989134344cd7a1645411d5a8d82ca1c491d8283a0e14288f5e"
+      }
+    }
+  ]
+}

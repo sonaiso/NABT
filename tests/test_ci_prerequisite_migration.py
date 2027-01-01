@@ -41,7 +41,7 @@ class NativePrerequisiteMigration(unittest.TestCase):
             current.replace(migration.INSERTION, b"", 1),
             current.replace(migration.INSERTION, migration.INSERTION * 2, 1),
             current.replace(b"contents: read", b"contents: write", 1),
-            current.replace(b"timeout-minutes: 60", b"timeout-minutes: 90", 1),
+            current.replace(b"timeout-minutes: 90", b"timeout-minutes: 120", 1),
             current.replace(b"build linguisticTruth", b"build lexicalDenotation", 1),
             current.replace(b"test -x formal/.lake/build/bin/linguisticTruth", b"true", 1),
             current.replace(b"python -m unittest", b"echo skipped", 1),

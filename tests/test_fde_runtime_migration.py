@@ -68,7 +68,7 @@ class RuntimeIdentityMigrationTests(unittest.TestCase):
         self.assertEqual(sha256(restored).hexdigest(), migration.PREVIOUS_WORKFLOW_SHA256)
         for changed in (current + b"# extra\n", current.replace(b"python -m unittest", b"echo skipped"),
                         current.replace(b"evidence/lafz_binary_bridge_v2/code_freeze_v2.json", b"evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json"),
-                        current.replace(b"timeout-minutes: 60", b"timeout-minutes: 90")):
+                        current.replace(b"timeout-minutes: 90", b"timeout-minutes: 120")):
             with self.subTest(changed=sha256(changed).hexdigest()), self.assertRaises(ValueError):
                 migration.restore_workflow(changed)
         row = next(r for r in value["files"] if r["path"] == "Makefile")
