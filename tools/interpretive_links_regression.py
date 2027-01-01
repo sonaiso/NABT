@@ -28,8 +28,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ORACLE = ROOT / "evidence/arabic_completion_v3/independent_oracle"
 LEGACY = ORACLE / "continuation_v6_review2"
 CURRENT = ROOT / "evidence/interpretive_links_v1"
-RUNTIME = ROOT / "evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json"
-RUNTIME_SHA = "6ba9349ed99cac81360dcc61014a40c4926fa5b4d9badd976cc2d718ff23f94b"
+RUNTIME = ROOT / "evidence/lafz_binary_bridge_v2/code_freeze_v2.json"
+RUNTIME_SHA = "7f22ae6480a14ed86719bea476851bd58a42200d31c312bf9244de30d467a8d3"
 PRIOR_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v1.json"
 PRIOR_DEPENDENCIES_SHA = "ddfd3329295e196dd96c68d3bb507a0c791cff1a621045f9524f0a65fc0a155e"
 BUDGET_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v2.json"
@@ -40,15 +40,23 @@ HISTORICAL_DEPENDENCIES = CURRENT / "oracle_dependency_freeze_v4.json"
 HISTORICAL_DEPENDENCIES_SHA = "882b10ae74aa5af0dd7fcaa62499521a783fbad9f72f07fae388e5ccd5a0cff7"
 SUFFICIENCY_DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v5.json"
 SUFFICIENCY_DEPENDENCIES_SHA = "bccecb4681f61e7dfc4249793f9b98d2eb578e28e3e091d37a110254097a8789"
-DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v6.json"
+PREREQUISITE_DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_dependency_freeze_v6.json"
+PREREQUISITE_DEPENDENCIES_SHA = "53fc3f48cdf198c0952055d60c352005954d89671a3bcfda20d9bcb34ccf8ff6"
+LAFZ_DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v7.json"
+LAFZ_DEPENDENCIES_SHA = "4f4bd1b2139a9918ba8b169ce2c3c3231abb673597ce4ffa766de29c8182d548"
+DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json"
 PREVIOUS_DEPENDENCIES_SHA = "6e8dde893aa919dec0dd23e37a7882b228d45d977743526ef2178483599fabb3"
 BASELINE_SHA = "1ca1469c18749b3ba7160c54029bfd449621ffdb97782a832325bdbf6a885080"
 VERSION = "nabt.interpretive-links-oracle-regression.v1"
-FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v6"
+FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v8"
 try:
     from tools import fde_runtime_migration as runtime_migration
+    from tools import lafz_runtime_migration as lafz_migration
+    from tools import ci_budget_successor as budget_successor
 except ModuleNotFoundError:  # Retain direct script execution.
     import fde_runtime_migration as runtime_migration
+    import lafz_runtime_migration as lafz_migration
+    import ci_budget_successor as budget_successor
 _CHECKED_SOURCES = None
 REPORT_KEYS = frozenset("authority claims clauses construction_law_id construction_law_sha256 construction_policy_sha256 "
     "context derived_readings language_id law_id law_sha256 lexical_model occurrences partition policy_sha256 "
@@ -175,6 +183,7 @@ def check_runtime_budget(raw, previous_sha):
 
 
 def dependency_paths():
+    lafz_migration.validate(ROOT)
     runtime_migration.validate_migration(ROOT)
     old = json.loads(pinned(LEGACY / "runner_freeze_v6.json", PREVIOUS_DEPENDENCIES_SHA))
     material = json.loads((ORACLE / "freeze.json").read_bytes())
@@ -223,6 +232,19 @@ def dependency_paths():
                 "Retained v5 dependency changed: " + row["path"])
     paths.update(row["path"] for row in sufficiency["files"])
     paths.add(str(SUFFICIENCY_DEPENDENCIES.relative_to(ROOT)))
+    predecessor = json.loads(pinned(PREREQUISITE_DEPENDENCIES, PREREQUISITE_DEPENDENCIES_SHA))
+    for row in predecessor["files"]:
+        require(lafz_migration.previous_file_row(ROOT / row["path"]) == row,
+                "Retained v6 dependency changed: " + row["path"])
+    paths.update(row["path"] for row in predecessor["files"])
+    paths.add(str(PREREQUISITE_DEPENDENCIES.relative_to(ROOT)))
+    paths.update(lafz_migration.dependency_paths())
+    prior_lafz = json.loads(pinned(LAFZ_DEPENDENCIES, LAFZ_DEPENDENCIES_SHA))
+    for row in prior_lafz["files"]:
+        require(budget_successor.previous_file_row(ROOT / row["path"]) == row,
+                "Retained v7 dependency changed: " + row["path"])
+    paths.update(row["path"] for row in prior_lafz["files"])
+    paths.update(budget_successor.dependency_paths())
     return paths
 
 
@@ -236,7 +258,7 @@ def freeze_dependencies():
         runtime_paths = {row["path"] for row in json.loads(RUNTIME.read_bytes())["files"]}
         paths = dependency_paths() | {row["path"] for row in snapshot["files"] if row["path"] not in runtime_paths}
         value = {"schema": FREEZE_VERSION, "runtime_freeze_sha256": RUNTIME_SHA,
-            "previous_dependency_freeze_sha256": SUFFICIENCY_DEPENDENCIES_SHA,
+            "previous_dependency_freeze_sha256": LAFZ_DEPENDENCIES_SHA,
             "original_dependency_freeze_sha256": PRIOR_DEPENDENCIES_SHA,
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
@@ -251,7 +273,7 @@ def check_dependencies():
     raw = DEPENDENCIES.read_bytes()
     value = json.loads(raw)
     require(value["schema"] == FREEZE_VERSION and value["runtime_freeze_sha256"] == RUNTIME_SHA
-            and value["previous_dependency_freeze_sha256"] == SUFFICIENCY_DEPENDENCIES_SHA
+            and value["previous_dependency_freeze_sha256"] == LAFZ_DEPENDENCIES_SHA
             and value["original_dependency_freeze_sha256"] == PRIOR_DEPENDENCIES_SHA
             and value["phase"] == "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
             "Unapproved current oracle dependency profile")

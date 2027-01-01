@@ -3,6 +3,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import tarfile
+try:
+    from tools import lafz_runtime_migration as successor
+except ModuleNotFoundError:
+    import lafz_runtime_migration as successor
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / "evidence/fde_sufficiency_v0_6"
@@ -72,8 +76,8 @@ def historical_bytes(value=None):
     return result
 
 
-def restore_workflow(raw):
-    """Accept only the installed successor, rejecting edits and rollback."""
+def _restore_predecessor_workflow(raw):
+    """Invert an exact historical v6 workflow, never grant current admission."""
     require(sha256(raw).hexdigest() == CURRENT_WORKFLOW_SHA256,
             "Unapproved prerequisite workflow or rollback")
     require(raw.count(INSERTION) == 1, "Expected one exact native prerequisite insertion")
@@ -83,16 +87,24 @@ def restore_workflow(raw):
     return previous
 
 
+def restore_workflow(raw):
+    """Accept only the installed successor, rejecting edits and rollback."""
+    return _restore_predecessor_workflow(successor.restore_workflow(raw))
+
+
 def normalize_workflow(raw):
     # Old budget/selector inverses feed archived, pre-FDE workflows back through
     # the original adapter. They remain historical inputs, never current grants.
+    if b"NABT_FREEZE_VERSION: lafz_binary_bridge_v2" in raw:
+        return restore_workflow(raw)
     if (b"NABT_FREEZE_VERSION: fde_sufficiency_v0_6" in raw
             or b"native runtime prerequisite" in raw):
-        return restore_workflow(raw)
+        return _restore_predecessor_workflow(raw)
     return raw
 
 
 def predecessor_bytes(name, raw):
+    raw = successor.predecessor_bytes(name, raw)
     if name not in PATHS:
         return raw
     value = manifest()
@@ -100,7 +112,7 @@ def predecessor_bytes(name, raw):
     require(record(raw) == row["after"], "Unapproved prerequisite source or rollback: " + name)
     previous = historical_bytes(value)[name]
     if name == ".github/workflows/ci.yml":
-        require(restore_workflow(raw) == previous, "Prerequisite workflow inverse differs")
+        require(_restore_predecessor_workflow(raw) == previous, "Prerequisite workflow inverse differs")
     return previous
 
 

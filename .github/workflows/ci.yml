@@ -10,8 +10,8 @@ permissions:
 
 # Keep these selectors on an explicitly registered freeze; update them together.
 env:
-  NABT_CODE_FREEZE: evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json
-  NABT_FREEZE_VERSION: fde_sufficiency_v0_6
+  NABT_CODE_FREEZE: evidence/lafz_binary_bridge_v2/code_freeze_v2.json
+  NABT_FREEZE_VERSION: lafz_binary_bridge_v2
 
 concurrency:
   group: nabt-${{ github.workflow }}-${{ github.ref }}
@@ -21,7 +21,8 @@ jobs:
   runtime:
     runs-on: ubuntu-24.04
     # Full test discovery and the independent replays share this job budget.
-    timeout-minutes: 60
+    # PR176 runtime exceeded 60m; retained full replay tails measured 401-453s.
+    timeout-minutes: 90
     strategy:
       fail-fast: false
       matrix:

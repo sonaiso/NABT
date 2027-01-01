@@ -18,7 +18,8 @@ jobs:
     runs-on: ubuntu-24.04
     # The admission target alone took 51m25s on run 44534652804.
     # Give the remaining checks an independent runner and time budget.
-    timeout-minutes: 75
+    # PR176 gateway exhausted 75m; the measured remaining tail was 5m38s.
+    timeout-minutes: ${{ matrix.suite == 'gateway' && 90 || 75 }}
     strategy:
       fail-fast: false
       matrix:

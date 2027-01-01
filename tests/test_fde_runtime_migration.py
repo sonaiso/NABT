@@ -4,6 +4,7 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import tempfile
+import tarfile
 import sys
 import unittest
 from unittest.mock import patch
@@ -27,7 +28,20 @@ finally:
 class RuntimeIdentityMigrationTests(unittest.TestCase):
     def test_current_exact_inventory_preserves_every_predecessor_source(self):
         before = json.loads(OLD.read_bytes())
-        after = verify_code_freeze(CURRENT, ROOT)
+        # Replay the immutable110-file predecessor against its own exact archive.
+        after = json.loads(CURRENT.read_bytes())
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            archive = CURRENT.parent / after["archive_filename"]
+            self.assertEqual(sha256(archive.read_bytes()).hexdigest(), after["archive_sha256"])
+            with tarfile.open(archive, "r:gz") as saved:
+                self.assertEqual({m.name for m in saved.getmembers()}, {r["path"] for r in after["files"]})
+                for member in saved.getmembers():
+                    self.assertTrue(member.isfile() and not Path(member.name).is_absolute() and ".." not in Path(member.name).parts)
+                    target = root / member.name
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    target.write_bytes(saved.extractfile(member).read())
+            self.assertEqual(verify_code_freeze(CURRENT, root), after)
         old_rows = {row["path"]: row for row in before["files"]}
         new_rows = {row["path"]: row for row in after["files"]}
         self.assertEqual(len(old_rows), 99)
@@ -53,8 +67,8 @@ class RuntimeIdentityMigrationTests(unittest.TestCase):
         restored = migration.restore_workflow(current)
         self.assertEqual(sha256(restored).hexdigest(), migration.PREVIOUS_WORKFLOW_SHA256)
         for changed in (current + b"# extra\n", current.replace(b"python -m unittest", b"echo skipped"),
-                        current.replace(migration.NEW_PATH, migration.OLD_PATH),
-                        current.replace(b"timeout-minutes: 60", b"timeout-minutes: 90")):
+                        current.replace(b"evidence/lafz_binary_bridge_v2/code_freeze_v2.json", b"evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json"),
+                        current.replace(b"timeout-minutes: 90", b"timeout-minutes: 120")):
             with self.subTest(changed=sha256(changed).hexdigest()), self.assertRaises(ValueError):
                 migration.restore_workflow(changed)
         row = next(r for r in value["files"] if r["path"] == "Makefile")
@@ -85,7 +99,7 @@ class RuntimeIdentityMigrationTests(unittest.TestCase):
             for module, name in ((word_evaluation, "verify_implementation_freeze"),
                                  (morphology_evaluation, "verify_runtime_freeze")):
                 with patch.dict(module.CODE_FREEZE_PATHS, {"fde_sufficiency_v0_6": path}):
-                    args = () if module is word_evaluation else (morphology_evaluation.snapshot(),)
+                    args = ("fde_sufficiency_v0_6",) if module is word_evaluation else (morphology_evaluation.snapshot(), "fde_sufficiency_v0_6")
                     with self.assertRaisesRegex(ValueError, "freeze|Freeze"):
                         getattr(module, name)(*args)
 

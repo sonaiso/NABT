@@ -54,7 +54,7 @@ def dispatch(cursor, layer, profile, mask, *, policy=None):
 def validate(request):
     if type(request) is not dict or "text" not in request or set(request) - {
             "text", "source_id", "lexical_text", "context", "mode", "usage_context",
-            "slge_profile", "slge_task"}:
+            "slge_profile", "slge_task", "semantic_projection"}:
         raise ValueError("Expected source and installed owner inputs; caller licenses are forbidden")
     _encoded(request, 262144)
     from tools.lexical_training.contextual_alignment import validate_request
@@ -71,6 +71,14 @@ def validate(request):
     if "usage_context" in request:
         from .usage_witness import validate_context
         validate_context(request["usage_context"])
+    if "semantic_projection" in request:
+        option = request["semantic_projection"]
+        if (type(option) is not dict or set(option) != {"source_version"}
+                or type(option["source_version"]) is not str or not option["source_version"]
+                or option["source_version"].strip() != option["source_version"]
+                or len(option["source_version"].encode("utf-8")) > 128
+                or any(ord(c) < 32 or ord(c) == 127 for c in option["source_version"])):
+            raise ValueError("semantic_projection accepts only a bounded source_version, never receipts or licenses")
     if "slge_profile" in request:
         from .slge_pipeline import validate_profile
         validate_profile(request["slge_profile"], request.get("slge_task"))
@@ -144,6 +152,69 @@ def _syntax(p, source, model):
     closed = bool(report["clauses"]) and all(c["status"] == "LICENSED" and any(
         a["licensed_syntax"] and not a["rejected_candidate"] for a in c["analyses"]) for c in report["clauses"])
     return report, closed
+
+
+
+def _semantic_projection_view(p, source, graph, ledger):
+    """Derived view after original mantuq closure; no new dispatch authority."""
+    base = {"schema": "nabt.orchestration-semantic-view.v1", "status": "DEFER",
+            "authority": "DERIVED_VIEW_OF_EXISTING_OWNER_ONLY", "source": deepcopy(source),
+            "source_version": p["semantic_projection"]["source_version"],
+            "sense_claims": [], "Residuals": [], "raw_projection": None,
+            "mantuq_predecessor_closed_within_owner_scope": False,
+            "grammar_path_certified": False, "world_truth_established": False,
+            "NoInheritanceBeforeClosure": True, "dispatch_ledger_changed": False}
+    if graph is None or len(ledger) != 6 or any(not r["closed"] for r in ledger[:5]):
+        base["Residuals"] = [{"reason": "ORIGINAL_MANTUQ_PREDECESSOR_NOT_CLOSED",
+                              "stopped_at": ledger[-1]["name"]}]
+        return base
+    predecessor = ledger[-2]
+    if (predecessor["name"] != "mantuq" or predecessor["layer"] != 4
+            or predecessor["source_id"] != source["id"] or predecessor["source_sha256"] != source["sha256"]):
+        raise ValueError("NONLOCAL_MANTUQ_PREDECESSOR")
+    base.update(mantuq_predecessor_closed_within_owner_scope=True,
+                mantuq_predecessor=predecessor["record_id"])
+    usage = graph.get("usage_witness")
+    if usage is None:
+        base["Residuals"] = [{"reason": "EXISTING_USAGE_OWNER_NOT_AVAILABLE"}]
+        return base
+    from nabt import lafz_raw_cells
+    from .semantic_projection import assess_from_owner
+    raw = source["text"].encode("utf-8")
+    # Occurrences are taken from the freshly called original owner, never the
+    # public request. Dedup only identical intervals; keep owner alternatives.
+    original = usage["owner_report"]
+    if (original.get("native_checked") is not True or original.get("acquisition_scan_complete") is not True
+            or original.get("context", {}).get("profile_id") is None):
+        derived = assess_from_owner(raw, source["id"], usage)
+        base.update(status=derived["status"], Residuals=derived["Residuals"], owner_projection=derived)
+        return base
+    spans = set()
+    for item in usage["owner_report"].get("occurrences", []):
+        occurrence = item["native_request"]["frame"]["occurrence"]
+        a, b = occurrence["start_byte"], occurrence["end_byte"]
+        if (type(a) is not int or type(b) is not int or not 0 <= a < b <= len(raw)
+                or occurrence["source"] != source["id"] or occurrence["raw"] != source["text"]
+                or occurrence["revision"] != source["sha256"]):
+            raise ValueError("NONLOCAL_USAGE_OCCURRENCE")
+        spans.add((a, b))
+    request = {"source_id": source["id"], "source_version": base["source_version"],
+               "occurrences": [{"id": "usage_"+str(i), "byte_start": a, "byte_end": b}
+                               for i, (a, b) in enumerate(sorted(spans))]}
+    try:
+        projected = lafz_raw_cells.project(raw, **request)
+        derived = assess_from_owner(raw, source["id"], usage,
+                                    raw_projection=projected, projection_request=request)
+    except lafz_raw_cells.ProjectionError as error:
+        base["status"] = error.status
+        base["Residuals"] = [{"reason": error.code, "owner_result_preserved": True}]
+        return base
+    base.update(status=derived["status"], sense_claims=derived["sense_claims"],
+                Residuals=derived["Residuals"], raw_projection=projected,
+                source_projection_request=request, owner_projection=derived)
+    if not spans:
+        base["Residuals"] = [{"reason": "NO_EXISTING_OWNER_OCCURRENCE"}, *base["Residuals"]]
+    return base
 
 
 def run(request, *, _recover=True):
@@ -232,6 +303,8 @@ def run(request, *, _recover=True):
             "open_obligations": ["OCCURRENCE_INTERPRETATION_AND_GROUNDED_CONCEPT_APPLICATION",
                 "GENERAL_ARABIC_USE_ACQUISITION_AND_WORLD_GROUNDING",
                 "ANALOGY_DIVISION_OWNER_BUNDLE_BRIDGES", "INDEPENDENT_REVIEW_BEFORE_TRAINING"]}
+    if "semantic_projection" in p:
+        result["semantic_projection"] = _semantic_projection_view(p, source, graph, ledger)
     if _recover and reports["orthography"].get("result", {}).get("status") == "OWNER_REJECT":
         result["source_reading"] = {"branch_status": "NOT_ATTEMPTED_AFTER_SOURCE_REJECTION",
                                     "derived_sources": [], "occurrences": []}
@@ -255,10 +328,10 @@ def run(request, *, _recover=True):
                 # Discourse context declares entities/participants, without
                 # source offsets. Replay those premises on the new text.
                 # Usage witnesses, in contrast, bind exact source occurrences.
-                branch={k:v for k,v in p.items() if k not in {'text','source_id','usage_context','slge_profile','slge_task'}}
+                branch={k:v for k,v in p.items() if k not in {'text','source_id','usage_context','slge_profile','slge_task','semantic_projection'}}
                 branch.update(text=candidate['text'],source_id=derived_id)
                 result['conditional_readings'].append({'reading':candidate,'source_id':derived_id,
-                    'parent_claim_promoted':False,'withheld_parent_context':['usage_context'],
+                    'parent_claim_promoted':False,'withheld_parent_context':['usage_context']+(['semantic_projection'] if 'semantic_projection' in p else []),
                     'result':run(branch,_recover=False)})
     if "slge_profile" in p:
         from .slge_pipeline import compose

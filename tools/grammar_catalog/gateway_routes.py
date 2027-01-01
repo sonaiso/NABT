@@ -13,6 +13,8 @@ FIBER_FAMILIES = ("identity", "progressive-units", "discourse", "arabic-governor
                   "lexical-denotation", "mantuq-mafhum", "evidence-lifecycle")
 TAKMIL_OPERATION = "takmil.evaluate"
 TAKMIL_FAMILIES = ("identity", "progressive-units", "lexical-denotation", "linguistic-truth")
+LAFZ_CELLS_OPERATION = "lafz.cells"
+LAFZ_CELLS_FAMILIES = ("identity",)
 DOCUMENT_OPERATION = "document.compose"
 DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
                      "construction", "lexical-denotation") + RELATIONAL_FAMILIES
@@ -26,7 +28,7 @@ ROUTES = {
     "ntp": (("identity", "transition-law", "progressive-units", "recursive-source", "rule-learning", "lexical-denotation") + RELATIONAL_FAMILIES, ("operation", "input"), ()),
     "ayat.read": (("rule-routing", "discourse", "arabic-governors"), ("text",), ("withdraw","withdraw_context","question","scene")),
     "text.read": (("recursive-source", "epistemic-measurement", "signed-inference", "arabic-governors", "rule-routing", "rule-learning", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("question", "answer", "question_cycle", "question_chain", "witness_recall", "licensed_speech")),
-    "cognitive.orchestrate": (("rule-routing", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("source_id", "lexical_text", "context", "mode", "usage_context", "slge_profile", "slge_task")),
+    "cognitive.orchestrate": (("rule-routing", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("source_id", "lexical_text", "context", "mode", "usage_context", "slge_profile", "slge_task", "semantic_projection")),
     "cognitive.lesson": (("lexical-denotation", "identity", "transition-law", "morphology", "numeric-program", "rule-learning") + RELATIONAL_FAMILIES, ("lesson",), ()),
     "sources.seal": (("lexical-denotation", "rule-learning"), ("operation",), ()),
     "concept.matrix": (("lexical-denotation", "rule-learning"), ("version",), ()),
@@ -170,6 +172,9 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == LAFZ_CELLS_OPERATION:
+        from .lafz_cells import evaluate
+        return evaluate(payload)
     if route == MATRIX_OPERATION:
         from .slge_support import evaluate
         return evaluate(payload)
