@@ -1,0 +1,109 @@
+# Preparation branch only: produces a reviewable candidate, never a release.
+name: Prepare exact A116 import-test successor
+
+on:
+  push:
+    branches:
+      - codex/prepare-a116-import-v11-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nabt-a116-import-preparation-v11-001
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      PREP_INPUT: ${{ runner.temp }}/nabt-a116-import-input-${{ github.run_id }}-${{ github.run_attempt }}
+      PREP_OUTPUT: ${{ runner.temp }}/nabt-a116-import-output-${{ github.run_id }}-${{ github.run_attempt }}
+      PYTHONPATH: src:.
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONOPTIMIZE: '0'
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Read the preparation materials from their own commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 1
+      - name: Retain preparation inputs outside the future product checkout
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          mkdir "$PREP_INPUT"
+          cp .github/qualification/a116-import/builder.py "$PREP_INPUT/builder.py"
+          cp .github/qualification/a116-import/exporter.py "$PREP_INPUT/exporter.py"
+          cp .github/qualification/a116-import/test_a116_unpack_refinement.py "$PREP_INPUT/test_a116_unpack_refinement.py"
+          cp .github/qualification/a116-import/native_gateway.log "$PREP_INPUT/native_gateway.log"
+          cp .github/qualification/a116-import/failure_record.json "$PREP_INPUT/failure_record.json"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          keys=("GITHUB_SHA","GITHUB_REF","GITHUB_WORKFLOW_REF","GITHUB_WORKFLOW_SHA",
+                "GITHUB_RUN_ID","GITHUB_RUN_ATTEMPT","GITHUB_REPOSITORY")
+          payload={key:os.environ.get(key) for key in keys}
+          payload["scope"]="Preparation on an explicitly modified candidate; no release authority."
+          Path(os.environ["PREP_INPUT"],"harness_identity.json").write_text(
+              json.dumps(payload,sort_keys=True,indent=2)+"\n",encoding="utf-8")
+          PY
+      - name: Restore the unchanged product baseline into the same workspace
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: 3c269706fd8e51a63a2e2cfdd549b654db337b00
+          persist-credentials: false
+          clean: true
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Compile the preparator and confirm the baseline
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = 3c269706fd8e51a63a2e2cfdd549b654db337b00
+          test "$(git rev-parse 'HEAD^{tree}')" = 2691caf44afe50bbb01d044dd34703fcdb2dcdc9
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          python --version
+          python -m py_compile "$PREP_INPUT/builder.py" "$PREP_INPUT/exporter.py"
+      - name: Generate the exact successor and a new dependency freeze
+        run: |
+          set -euo pipefail
+          python "$PREP_INPUT/builder.py" --inputs "$PREP_INPUT" --output "$PREP_OUTPUT"
+      - name: Pin candidate bytes and modes before the selected tests
+        run: python "$PREP_INPUT/exporter.py" --output "$PREP_OUTPUT" --snapshot-only
+      - name: Exercise the repaired identity and retained predecessor contracts
+        run: |
+          set +e
+          python -B -m unittest tests.test_a116_unpack_refinement tests.test_computed_bridge_successor tests.test_current_proof_references -v 2>&1 | tee "$PREP_OUTPUT/tests.log"
+          pipeline_status=("${PIPESTATUS[@]}")
+          test_status=${pipeline_status[0]}
+          tee_status=${pipeline_status[1]}
+          printf '{"python": %s, "tee": %s}\n' "$test_status" "$tee_status" > "$PREP_OUTPUT/tests.pipeline.json"
+          printf '%s\n' "$test_status" > "$PREP_OUTPUT/tests.exit_code"
+          if test "$test_status" -ne 0; then exit "$test_status"; fi
+          exit "$tee_status"
+      - name: Export only the closed, checked candidate for independent review
+        if: always()
+        run: |
+          set -euo pipefail
+          if test -f "$PREP_INPUT/exporter.py"; then
+            python "$PREP_INPUT/exporter.py" --output "$PREP_OUTPUT"
+          else
+            printf '%s\n' 'INCOMPLETE: preparation inputs were not materialized.'
+            exit 1
+          fi
+      - name: Preserve preparation inputs, failures and candidate outputs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: a116-import-v11-preparation-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.PREP_INPUT }}/
+            ${{ env.PREP_OUTPUT }}/
+          if-no-files-found: error
+          retention-days: 30
