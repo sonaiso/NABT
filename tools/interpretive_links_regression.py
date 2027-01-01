@@ -48,11 +48,11 @@ LAFZ_DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_fre
 LAFZ_DEPENDENCIES_SHA = "4f4bd1b2139a9918ba8b169ce2c3c3231abb673597ce4ffa766de29c8182d548"
 CI_SUCCESSOR_DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json"
 CI_SUCCESSOR_DEPENDENCIES_SHA = "78effbd4055d7965f7be6f2acd15313f337943fe6e65a02fef219992f597b5f6"
-DEPENDENCIES = ROOT / "evidence/computed_bridge_v1/oracle_dependency_freeze_v13.json"
+DEPENDENCIES = ROOT / "evidence/computed_bridge_v1/oracle_dependency_freeze_v14.json"
 PREVIOUS_DEPENDENCIES_SHA = "6e8dde893aa919dec0dd23e37a7882b228d45d977743526ef2178483599fabb3"
 BASELINE_SHA = "1ca1469c18749b3ba7160c54029bfd449621ffdb97782a832325bdbf6a885080"
 VERSION = "nabt.interpretive-links-oracle-regression.v1"
-FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v13"
+FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v14"
 try:
     from tools import fde_runtime_migration as runtime_migration
     from tools import lafz_runtime_migration as lafz_migration
@@ -283,6 +283,8 @@ def freeze_dependencies():
                 "previous_status": "CI_FAILED_DIRECT_SCRIPT_IMPORT", "release_approval": False,
                 "previous_v12_sha256": computed_successor.DIRECT_PREVIOUS_FREEZE_SHA256,
                 "descriptor_sha256": computed_successor.DIRECT_DESCRIPTOR_SHA256},
+            "cognitive_budget_repair": computed_successor.budget_repair_lineage(),
+            "upstream_merge": computed_successor.upstream_lineage(),
             "previous_dependency_freeze_sha256": CI_SUCCESSOR_DEPENDENCIES_SHA,
             "original_dependency_freeze_sha256": PRIOR_DEPENDENCIES_SHA,
             "created_utc": datetime.now(timezone.utc).isoformat(),
@@ -310,6 +312,8 @@ def check_dependencies():
                 "previous_status": "CI_FAILED_DIRECT_SCRIPT_IMPORT", "release_approval": False,
                 "previous_v12_sha256": computed_successor.DIRECT_PREVIOUS_FREEZE_SHA256,
                 "descriptor_sha256": computed_successor.DIRECT_DESCRIPTOR_SHA256}
+            and value["cognitive_budget_repair"] == computed_successor.budget_repair_lineage()
+            and value["upstream_merge"] == computed_successor.upstream_lineage()
             and value["previous_dependency_freeze_sha256"] == CI_SUCCESSOR_DEPENDENCIES_SHA
             and value["original_dependency_freeze_sha256"] == PRIOR_DEPENDENCIES_SHA
             and value["phase"] == "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",

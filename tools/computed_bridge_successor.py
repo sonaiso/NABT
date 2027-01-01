@@ -2,7 +2,8 @@
 
 The closed before/after inventory maps current bytes back to PR176's 03fb
 tree once. Older successor owners then apply their own unchanged inverses.
-The v13 inventory binds this v8 successor and its direct-script regression test.
+The v14 inventory binds this v9 successor and a bounded cognitive.lesson budget repair.
+The exact v13 identities, successful CI and failed local make remain separate observations.
 The exact v12 inputs, CLI import failure and interrupted make remain retained;
 restoring their source identities does not promote them to successful qualification.
 """
@@ -15,8 +16,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / 'evidence/computed_bridge_v1'
-MIGRATION = DIRECTORY / 'runtime_migration_v8.json'
-MIGRATION_SHA256 = '887109c8ebc3fa3b1d4157eaaf5b46e4c9d1aa357d45e3aabc89a7121230dc7a'
+MIGRATION = DIRECTORY / 'runtime_migration_v9.json'
+MIGRATION_SHA256 = '7abb803c80a02731319075cbb7b2a33c384c6b68fc19b4a8dbfa78cbe7ad6e72'
 ARCHIVE_SHA256 = '06d54d5ea05e2a646f52eca72c931b7db4145122aedcbe2e51c4f42c2f4a381d'
 FAILED_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v9.json'
 FAILED_FREEZE_SHA256 = 'a80bcff9700802f9521e15b19dfc03b33fcfa2d1cd3665a8dff40aa50ea4aac0'
@@ -45,6 +46,72 @@ DIRECT_FAILURE_RECORDS = frozenset('evidence/computed_bridge_v1/direct_entry_fai
     'ci_failure.json', 'ci_runtime_311.log', 'make3_final.json', 'make3_command_result.json',
     'make3_stop_request.json', 'make3_stop_delivery.json', 'make3_supervisor_result.json',
     'make3_partial_events.json'))
+BUDGET_DESCRIPTOR = 'evidence/computed_bridge_v1/cognitive_budget_v9.json'
+BUDGET_DESCRIPTOR_SHA256 = 'f692b34c7975de1e371c2840ca37379770a9028728228c550557516e00c01801'
+BUDGET_ARCHIVE = 'evidence/computed_bridge_v1/cognitive_budget_before_v9.tar.gz'
+BUDGET_ARCHIVE_SHA256 = '286e527b987c895eeba247001a6ede1142f02a493269f2e8712a881dff6d8058'
+BUDGET_PREVIOUS_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v13.json'
+BUDGET_PREVIOUS_FREEZE_SHA256 = '81f286e4454ca40b7586773f4bb319e128828ff0286548f7b67346fd8267387b'
+BUDGET_PREVIOUS_MIGRATION = 'evidence/computed_bridge_v1/runtime_migration_v8.json'
+BUDGET_PREVIOUS_MIGRATION_SHA256 = '887109c8ebc3fa3b1d4157eaaf5b46e4c9d1aa357d45e3aabc89a7121230dc7a'
+BUDGET_PREVIOUS_HEAD = '49574abcf05693ddffa9de627c35bb31deca77a0'
+BUDGET_PREVIOUS_TREE = '6892d702a9bce39530c6ed71d6a7b974ac401e64'
+BUDGET_RUNTIME = 'tools/grammar_catalog/operation_rag.py'
+BUDGET_SOURCE_PATHS = frozenset((
+    'docs/COMPUTED_KNOWLEDGE_INTEGRATION_AR.md',
+    'tests/test_cognitive_graph.py',
+    'tests/test_computed_bridge_successor.py',
+    'tests/test_io_gateway_replay_resources.py',
+    'tools/computed_bridge_successor.py',
+    'tools/grammar_catalog/operation_rag.py',
+    'tools/interpretive_links_regression.py',
+))
+BUDGET_ADDED_PATHS = frozenset((
+    'tests/test_cognitive_lesson_budget.py',
+    'docs/COGNITIVE_LESSON_BUDGET_AR.md',
+))
+BUDGET_FAILURE_RECORDS = frozenset((
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/ci_terminal_summary.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/communicate_1.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/contract.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/diagnose_once.py',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/environment.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/final.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/gateway_snapshot_after.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/gateway_snapshot_before.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/native_after.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/native_before.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/source_after.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/source_before.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/started.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/transport_result.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/worker_observations.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/worker_payload.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/worker_stderr_1.bin',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/diagnostic/worker_stdout_1.bin',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/command_result.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/command_stderr.log',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/command_stdout.log',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/final.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/source_after.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/source_before.json',
+    'evidence/computed_bridge_v1/cognitive_budget_failures_v9/make4/terminal_events.json',
+))
+
+UPSTREAM_DESCRIPTOR = 'evidence/computed_bridge_v1/upstream_merge_v9.json'
+UPSTREAM_DESCRIPTOR_SHA256 = '44fa341e8cf8f0683e0c51c75d9140d2d6cc4683027b55811fab6995d21a0dd0'
+UPSTREAM_HEAD = 'e01b61d648161e93c92fb3e821dc55acd3235000'
+UPSTREAM_TREE = '02dffbac8af61bcf8efcac77feb3ad705d3a1e0b'
+UPSTREAM_PATHS = frozenset((
+    'docs/KIMI_C1_C107_FDE_INTAKE_AR.md',
+    'evidence/research/kimi_c86_c107/archive_inventory.json',
+    'evidence/research/kimi_c86_c107/c103_dependency_repair.patch',
+    'evidence/research/kimi_c86_c107/c103_dependency_repair_tests.py',
+    'evidence/research/kimi_c86_c107/replay_receipt.json',
+    'tests/test_research_kimi_intake.py',
+    'tools/research_kimi_intake.py',
+))
+
 BASE_HEAD = '03fb7faa14a46d7ec9ef3591f60e43c1deaf1193'
 BASE_TREE = 'c06a2976146005f23879374a7e38eb6ffe26927b'
 PREVIOUS_DEPENDENCIES = 'evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json'
@@ -82,7 +149,7 @@ def manifest():
     raw = MIGRATION.read_bytes()
     require(sha256(raw).hexdigest() == MIGRATION_SHA256, 'Unapproved computed bridge migration')
     value = json.loads(raw)
-    require(value['schema'] == 'nabt.computed-bridge-source-migration.v8'
+    require(value['schema'] == 'nabt.computed-bridge-source-migration.v9'
             and value['base_head'] == BASE_HEAD and value['base_tree'] == BASE_TREE
             and value['previous_dependency_freeze_sha256'] == PREVIOUS_DEPENDENCIES_SHA256
             and value['runtime_freeze_sha256'] == RUNTIME_SHA256
@@ -246,7 +313,7 @@ def checked_v10_bytes(root=ROOT):
     rows = {}
     for name, wanted in expected.items():
         raw = (failed_archive_bytes(root) if name == FAILED_ARCHIVE else
-               before[name] if name in before else local(root, name).read_bytes())
+               historical_v13_source(root, name, before))
         require(record(raw) == wanted, 'Checked v10 source differs: ' + name)
         rows[name] = raw
     return rows
@@ -298,7 +365,7 @@ def retained_v11_bytes(root=ROOT):
     before = layer_source_bytes(root)
     rows = {}
     for name, wanted in expected.items():
-        raw = before[name] if name in before else local(root, name).read_bytes()
+        raw = historical_v13_source(root, name, before)
         require(record(raw) == wanted, 'Retained v11 source differs: ' + name)
         rows[name] = raw
     return rows
@@ -370,7 +437,7 @@ def retained_v12_bytes(root=ROOT):
     before = direct_entry_source_bytes(root)
     rows = {}
     for name, wanted in expected.items():
-        raw = before[name] if name in before else local(root, name).read_bytes()
+        raw = historical_v13_source(root, name, before)
         require(record(raw) == wanted, 'Retained v12 source differs: ' + name)
         rows[name] = raw
     return rows
@@ -392,6 +459,151 @@ def failed_candidate_bytes(root=ROOT):
             'Failed candidate must not become approval')
     return dict(_failed_rows(archive,freeze))
 
+def budget_repair_lineage():
+    return {'reason': 'COGNITIVE_LESSON_WORKER_CPU_CLASS_MISMATCH',
+            'previous_status': 'LOCAL_MAKE_FAILED_WORKER_BUDGET_WITH_SAME_HEAD_CI_PASSED',
+            'release_approval': False, 'previous_freeze_sha256': BUDGET_PREVIOUS_FREEZE_SHA256,
+            'descriptor_sha256': BUDGET_DESCRIPTOR_SHA256}
+
+def budget_manifest(root=ROOT):
+    raw = local(Path(root).resolve(), BUDGET_DESCRIPTOR).read_bytes()
+    require(sha256(raw).hexdigest() == BUDGET_DESCRIPTOR_SHA256, 'Cognitive-budget descriptor changed')
+    value = json.loads(raw)
+    require(value['schema'] == 'nabt.computed-bridge-cognitive-budget.v9'
+            and value['reason'] == budget_repair_lineage()['reason']
+            and value['previous_status'] == budget_repair_lineage()['previous_status']
+            and value['previous_head'] == BUDGET_PREVIOUS_HEAD and value['previous_tree'] == BUDGET_PREVIOUS_TREE
+            and value['release_approval'] is False and value['proof_failure'] is False
+            and value['semantic_acceptance_change'] is False and value['resource_policy_change'] is True,
+            'Cognitive-budget repair authority changed')
+    require(value['previous_dependencies']['path'] == BUDGET_PREVIOUS_FREEZE
+            and value['previous_dependencies']['sha256'] == BUDGET_PREVIOUS_FREEZE_SHA256
+            and value['previous_dependencies']['entries'] == 840
+            and value['previous_migration']['path'] == BUDGET_PREVIOUS_MIGRATION
+            and value['previous_migration']['sha256'] == BUDGET_PREVIOUS_MIGRATION_SHA256,
+            'Cognitive-budget previous identity changed')
+    require(set(value['source_archive']['files']) == BUDGET_SOURCE_PATHS
+            and value['source_archive']['path'] == BUDGET_ARCHIVE
+            and value['source_archive']['sha256'] == BUDGET_ARCHIVE_SHA256
+            and set(value['added_paths']) == BUDGET_ADDED_PATHS
+            and set(value['failure_records']) == BUDGET_FAILURE_RECORDS,
+            'Cognitive-budget closed inventory differs')
+    change = value['budget_change']
+    require(change['path'] == BUDGET_RUNTIME and change['route'] == 'cognitive.lesson'
+            and change['before_cpu_wall_seconds'] == [20, 30] and change['after_cpu_wall_seconds'] == [120, 180],
+            'Cognitive-budget route or bounded class differs')
+    return value
+
+def budget_source_bytes(root=ROOT):
+    root = Path(root).resolve(); value = budget_manifest(root)['source_archive']
+    raw = local(root, BUDGET_ARCHIVE).read_bytes()
+    require(record(raw) == {'bytes': value['bytes'], 'sha256': BUDGET_ARCHIVE_SHA256},
+            'Cognitive-budget predecessor archive changed')
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as archive:
+        members = archive.getmembers()
+        require(len(members) == len(BUDGET_SOURCE_PATHS) and {m.name for m in members} == BUDGET_SOURCE_PATHS
+                and all(m.isfile() for m in members), 'Cognitive-budget predecessor inventory differs')
+        rows = {m.name: archive.extractfile(m).read() for m in members}
+    for name, content in rows.items():
+        require(record(content) == value['files'][name], 'Cognitive-budget archived source differs: ' + name)
+    return rows
+
+def historical_v13_source(root, name, layer_before):
+    """Historical view only; layer archives win and no inverse is applied twice."""
+    if name in layer_before:
+        return layer_before[name]
+    if name in BUDGET_SOURCE_PATHS:
+        return budget_source_bytes(root)[name]
+    return local(root, name).read_bytes()
+
+def retained_v13_bytes(root=ROOT):
+    """Restore all 840 inputs without erasing the failed local make4 observation."""
+    root = Path(root).resolve(); descriptor = budget_manifest(root)
+    freeze = local(root, BUDGET_PREVIOUS_FREEZE).read_bytes()
+    require(record(freeze) == {key: descriptor['previous_dependencies'][key] for key in ('bytes', 'sha256')},
+            'Retained v13 dependency freeze changed')
+    previous = descriptor['previous_migration']
+    require(record(local(root, previous['path']).read_bytes()) == {key: previous[key] for key in ('bytes', 'sha256')},
+            'Retained v8 migration changed')
+    frozen = json.loads(freeze)
+    expected = {r['path']: {'bytes': r['bytes'], 'sha256': r['sha256']} for r in frozen['files']}
+    require(len(expected) == len(frozen['files']) == 840, 'Retained v13 inventory differs')
+    before = budget_source_bytes(root); rows = {}
+    for name, wanted in expected.items():
+        raw = before[name] if name in before else local(root, name).read_bytes()
+        require(record(raw) == wanted, 'Retained v13 source differs: ' + name); rows[name] = raw
+    return rows
+
+def validate_budget_change(root=ROOT):
+    root = Path(root).resolve(); value = budget_manifest(root)['budget_change']
+    require(record(budget_source_bytes(root)[BUDGET_RUNTIME]) == value['before'], 'Cognitive-budget prior policy differs')
+    require(record(local(root, BUDGET_RUNTIME).read_bytes()) == value['after'],
+            'Unapproved cognitive-budget source or rollback')
+    return value
+
+def budget_failure_bytes(root=ROOT):
+    root = Path(root).resolve(); descriptor = budget_manifest(root); rows = {}
+    for name, expected in descriptor['failure_records'].items():
+        raw = local(root, name).read_bytes()
+        require(record(raw) == expected, 'Retained cognitive-budget failure record changed: ' + name)
+        rows[name] = raw
+    prefix = 'evidence/computed_bridge_v1/cognitive_budget_failures_v9/'
+    def parsed(name):
+        return json.loads(rows[prefix + name])
+    make = parsed('make4/final.json'); diagnostic = parsed('diagnostic/final.json')
+    communication = parsed('diagnostic/communicate_1.json'); contract = parsed('diagnostic/contract.json')
+    transport = parsed('diagnostic/transport_result.json'); ci = parsed('ci_terminal_summary.json')
+    require(make['status'] == 'FAILED' and make['make_exit_code'] == 2 and make['final_record_complete'] is True
+            and make['source_unchanged'] is True and make['tools_unchanged'] is True
+            and make['drivers_unchanged'] is True and make['release_qualified'] is False,
+            'Failed make4 cannot become qualification')
+    require(diagnostic['status'] == 'DIAGNOSTIC_COMPLETE' and diagnostic['qualification'] is False
+            and diagnostic['release_qualified'] is False and diagnostic['NTP_started'] is False
+            and diagnostic['head'] == BUDGET_PREVIOUS_HEAD and diagnostic['tree'] == BUDGET_PREVIOUS_TREE
+            and diagnostic['source_identity'] == make['source_identity']
+            and diagnostic['source_unchanged'] is True and diagnostic['native_unchanged'] is True
+            and diagnostic['gateway_snapshot_unchanged'] is True and diagnostic['worker_invocations'] == 1,
+            'CPU diagnostic cannot become source or release approval')
+    require(communication['returncode'] == -24
+            and communication['termination_signal'] == {'number': 24, 'name': 'SIGXCPU'}
+            and communication['timeout'] == 30 and communication['completed'] is True
+            and contract['cpu_soft_seconds'] == 20 and contract['cpu_hard_seconds'] == 21
+            and contract['wall_seconds'] == 30 and contract['limits_from_installed_route'] == [20, 30]
+            and transport == {'execution_status': 'RESOURCE_LIMIT', 'code': 'WORKER_BUDGET', 'semantic_rank_promoted': False},
+            'Retained CPU failure differs from the measured installed policy')
+    require(ci['head'] == BUDGET_PREVIOUS_HEAD and ci['tree'] == BUDGET_PREVIOUS_TREE
+            and ci['all_required_workflows_success'] is True and ci['all_required_jobs_success'] is True
+            and ci['required_workflows'] == 38 and ci['required_jobs'] == 59,
+            'Successful historical CI must remain distinct from failed local make')
+    for name, expected in diagnostic['files'].items():
+        require(record(rows[prefix + 'diagnostic/' + name]) == expected,
+                'CPU diagnostic receipt binding changed: ' + name)
+    return rows
+
+
+def upstream_lineage():
+    return {'status': 'IDENTITY_ONLY_PENDING_COMBINED_TREE_QUALIFICATION',
+            'head': UPSTREAM_HEAD, 'tree': UPSTREAM_TREE,
+            'descriptor_sha256': UPSTREAM_DESCRIPTOR_SHA256, 'release_approval': False}
+
+def validate_upstream(root=ROOT):
+    root = Path(root).resolve()
+    raw = local(root, UPSTREAM_DESCRIPTOR).read_bytes()
+    require(sha256(raw).hexdigest() == UPSTREAM_DESCRIPTOR_SHA256, 'Upstream descriptor changed')
+    value = json.loads(raw)
+    require(value['schema'] == 'nabt.upstream-merge-review.v1'
+            and value['main'] == UPSTREAM_HEAD and value['merge_head'] == UPSTREAM_HEAD
+            and value['tree'] == UPSTREAM_TREE and value['only_added'] is True
+            and value['overlap_with_v13_840'] == [] and value['release_approval'] is False
+            and len(value['files']) == len(UPSTREAM_PATHS)
+            and {row['path'] for row in value['files']} == UPSTREAM_PATHS,
+            'Upstream merge identity or closed inventory differs')
+    for row in value['files']:
+        require(row['status'] == 'A' and record(local(root, row['path']).read_bytes()) ==
+                {key: row[key] for key in ('bytes', 'sha256')},
+                'Upstream source differs: ' + row['path'])
+    return value
+
 def dependency_paths():
     """Dynamic current source inventory; compiled native bytes are environment-specific."""
     from tools.entropy_framework.reuse import current_catalog
@@ -404,6 +616,7 @@ def dependency_paths():
         'evidence/computed_bridge_v1/runtime_migration_v6.json',
         'evidence/computed_bridge_v1/runtime_migration_v7.json',
         'evidence/computed_bridge_v1/runtime_migration_v8.json',
+        'evidence/computed_bridge_v1/runtime_migration_v9.json',
         'evidence/computed_bridge_v1/runtime_migration_before_v5.tar.gz',
         'evidence/computed_bridge_v1/storage_repack_before_v6.tar.gz',
         'evidence/computed_bridge_v1/layer_indices_before_v7.tar.gz',
@@ -412,11 +625,18 @@ def dependency_paths():
         LAYER_DESCRIPTOR, LAYER_PREVIOUS_FREEZE,
         PREVIOUS_DEPENDENCIES, FAILED_FREEZE, FAILED_DESCRIPTOR, STORAGE_DESCRIPTOR, CHECKED_FREEZE,
         *STORAGE_PARTS, *STORAGE_SOURCE_PATHS,
+        BUDGET_DESCRIPTOR, BUDGET_ARCHIVE, BUDGET_PREVIOUS_FREEZE,
+        *BUDGET_SOURCE_PATHS, *BUDGET_ADDED_PATHS, *BUDGET_FAILURE_RECORDS,
+        UPSTREAM_DESCRIPTOR, *UPSTREAM_PATHS,
     }
     checked_v10_bytes()
     retained_v11_bytes()
     retained_v12_bytes()
     direct_entry_failure_bytes()
+    retained_v13_bytes()
+    budget_failure_bytes()
+    validate_budget_change()
+    validate_upstream()
     paths.update(failed_candidate_bytes())
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'tools').rglob('*.py')
                  if '__pycache__' not in p.parts)

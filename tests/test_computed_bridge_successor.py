@@ -88,10 +88,10 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             elsewhere=root/'elsewhere';elsewhere.write_bytes(raw);target.symlink_to(elsewhere)
             with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
 
-    def test_v13_retains_historical_rows_and_dynamic_current_sources(self):
+    def test_v14_retains_historical_rows_and_dynamic_current_sources(self):
         checked=oracle.check_dependencies()
         value=json.loads(oracle.DEPENDENCIES.read_bytes())
-        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v13')
+        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v14')
         self.assertEqual(value['storage_repack']['status'],'LOCAL_CHECKED_STORAGE_REPACK')
         self.assertIs(value['storage_repack']['release_approval'],False)
         self.assertEqual(value['supersedes_failed_candidate_v9'],migration.FAILED_FREEZE_SHA256)
@@ -104,7 +104,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertIn('tools/cognitive_fde/signed_support.py',paths)
         self.assertIn('formal/Nabt/SignedSupportCertificate.lean',paths)
 
-    def test_v13_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
+    def test_v14_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
         current=json.loads(oracle.DEPENDENCIES.read_bytes())
         for mode in ('omission','lineage','unlisted-byte'):
             value=deepcopy(current)
@@ -304,7 +304,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertNotIn(migration.DIRECT_TEST,restored)
         self.assertEqual(set(migration.direct_entry_source_bytes()),migration.STORAGE_SOURCE_PATHS)
 
-    def test_v13_inventory_adds_cli_regression_and_retained_failure_records(self):
+    def test_v14_inventory_keeps_cli_regression_and_retained_failure_records(self):
         paths=migration.dependency_paths()
         self.assertIn(migration.DIRECT_TEST,paths)
         self.assertTrue(migration.DIRECT_FAILURE_RECORDS <= paths)
@@ -361,5 +361,113 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertEqual(migration.manifest()['base_head'],migration.BASE_HEAD)
         self.assertEqual(migration.manifest()['previous_dependency_freeze_sha256'],
                          migration.PREVIOUS_DEPENDENCIES_SHA256)
+
+    def budget_copy(self, root, failures=False, runtime=False, upstream=False):
+        names={migration.BUDGET_DESCRIPTOR,migration.BUDGET_ARCHIVE}
+        if failures:names.update(migration.BUDGET_FAILURE_RECORDS)
+        if runtime:names.add(migration.BUDGET_RUNTIME)
+        if upstream:names.update({migration.UPSTREAM_DESCRIPTOR,*migration.UPSTREAM_PATHS})
+        for name in names:
+            target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(migration.ROOT/name,target)
+
+    def test_v13_all_840_inputs_and_previous_budget_are_reconstructible(self):
+        restored=migration.retained_v13_bytes()
+        frozen=json.loads((migration.ROOT/migration.BUDGET_PREVIOUS_FREEZE).read_bytes())
+        self.assertEqual(len(restored),840)
+        self.assertEqual(set(restored),{row['path'] for row in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(restored[row['path']])},row)
+        before=migration.budget_source_bytes()
+        self.assertEqual(restored[migration.BUDGET_RUNTIME],before[migration.BUDGET_RUNTIME])
+        self.assertNotEqual(restored[migration.BUDGET_RUNTIME],
+                            (migration.ROOT/migration.BUDGET_RUNTIME).read_bytes())
+        self.assertTrue(migration.BUDGET_ADDED_PATHS.isdisjoint(restored))
+
+    def test_v10_v11_v12_use_exact_historical_budget_without_double_inverse(self):
+        before=migration.budget_source_bytes()
+        for loader,count in ((migration.checked_v10_bytes,815),
+                             (migration.retained_v11_bytes,821),(migration.retained_v12_bytes,827)):
+            restored=loader();self.assertEqual(len(restored),count)
+            self.assertEqual(restored[migration.BUDGET_RUNTIME],before[migration.BUDGET_RUNTIME])
+        # A layer's own older archive must win over the later 495 before-image.
+        older=migration.storage_source_bytes()
+        name='tools/interpretive_links_regression.py'
+        self.assertNotEqual(older[name],before[name])
+        with patch.object(migration,'budget_source_bytes',side_effect=AssertionError('double historical view')):
+            self.assertEqual(migration.historical_v13_source(migration.ROOT,name,older),older[name])
+
+    def test_v13_reconstruction_rejects_descriptor_archive_freeze_and_migration_tampering(self):
+        migration.retained_v13_bytes()
+        names=[migration.BUDGET_DESCRIPTOR,migration.BUDGET_ARCHIVE,
+               migration.BUDGET_PREVIOUS_FREEZE,migration.BUDGET_PREVIOUS_MIGRATION]
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in names:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            for name in names:
+                target=root/name;raw=target.read_bytes();target.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'changed'):
+                    migration.retained_v13_bytes(root)
+                target.write_bytes(raw)
+
+    def test_current_budget_guard_rejects_rollback_and_unlisted_bytes(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.budget_copy(root,runtime=True)
+            change=migration.validate_budget_change(root)
+            self.assertEqual(change['before_cpu_wall_seconds'],[20,30])
+            self.assertEqual(change['after_cpu_wall_seconds'],[120,180])
+            target=root/migration.BUDGET_RUNTIME;current=target.read_bytes()
+            for invalid in (migration.budget_source_bytes(root)[migration.BUDGET_RUNTIME],current[:-1],current+b'\n'):
+                target.write_bytes(invalid)
+                with self.assertRaisesRegex(ValueError,'rollback'):migration.validate_budget_change(root)
+            target.write_bytes(current);migration.validate_budget_change(root)
+
+    def test_failed_make_and_sigxcpu_diagnostic_remain_unqualified(self):
+        rows=migration.budget_failure_bytes();prefix='evidence/computed_bridge_v1/cognitive_budget_failures_v9/'
+        failed=json.loads(rows[prefix+'make4/final.json'])
+        measured=json.loads(rows[prefix+'diagnostic/final.json'])
+        cpu=json.loads(rows[prefix+'diagnostic/communicate_1.json'])
+        ci=json.loads(rows[prefix+'ci_terminal_summary.json'])
+        self.assertEqual(failed['status'],'FAILED');self.assertEqual(failed['make_exit_code'],2)
+        self.assertIs(failed['release_qualified'],False);self.assertIs(measured['qualification'],False)
+        self.assertIs(measured['NTP_started'],False);self.assertEqual(cpu['returncode'],-24)
+        self.assertEqual(cpu['termination_signal'],{'number':24,'name':'SIGXCPU'})
+        self.assertEqual(measured['head'],migration.BUDGET_PREVIOUS_HEAD)
+        self.assertIs(ci['all_required_workflows_success'],True)
+        self.assertIs(ci['release_approved_by_this_audit'],False)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.budget_copy(root,failures=True)
+            for name in sorted(migration.BUDGET_FAILURE_RECORDS):
+                target=root/name;raw=target.read_bytes();target.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'failure record changed'):
+                    migration.budget_failure_bytes(root)
+                target.write_bytes(raw)
+
+    def test_combined_inventory_pins_new_and_existing_budget_tests(self):
+        paths=migration.dependency_paths()
+        self.assertTrue(migration.BUDGET_ADDED_PATHS<=paths)
+        self.assertTrue(migration.BUDGET_FAILURE_RECORDS<=paths)
+        self.assertTrue(migration.UPSTREAM_PATHS<=paths)
+        self.assertIn('tests/test_cognitive_graph.py',paths)
+        self.assertIn('tests/test_io_gateway_replay_resources.py',paths)
+        self.assertIn(migration.BUDGET_PREVIOUS_FREEZE,paths)
+        self.assertEqual(migration.manifest()['cognitive_budget_repair'],migration.budget_repair_lineage())
+        self.assertEqual(migration.manifest()['upstream_merge'],migration.upstream_lineage())
+
+    def test_upstream_additions_are_byte_pinned_without_release_authority(self):
+        value=migration.validate_upstream()
+        self.assertEqual(len(value['files']),7);self.assertEqual(value['overlap_with_v13_840'],[])
+        self.assertIs(value['release_approval'],False)
+        self.assertEqual(migration.upstream_lineage()['status'],'IDENTITY_ONLY_PENDING_COMBINED_TREE_QUALIFICATION')
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.budget_copy(root,upstream=True)
+            migration.validate_upstream(root)
+            for name in sorted({migration.UPSTREAM_DESCRIPTOR,*migration.UPSTREAM_PATHS}):
+                target=root/name;raw=target.read_bytes();target.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaises(ValueError):migration.validate_upstream(root)
+                target.write_bytes(raw)
+
 
 if __name__=='__main__':unittest.main()
