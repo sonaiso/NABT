@@ -1,5 +1,5 @@
 import unittest
-import governed_loop_research as g
+from training import governed_loop as g
 
 def ready():
     return g.Evidence(**{k:True for k in g.Evidence.__dataclass_fields__ if k!="counterexamples"})

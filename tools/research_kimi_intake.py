@@ -10,12 +10,23 @@ import argparse
 import gzip
 import hashlib
 import json
+import re
 from pathlib import Path
 from zipfile import ZipFile
 
 PREFIX = "NABT_Lexical_Induction_C107/"
 SCHEMA = "nabt.research.c107.structural-replay.v1"
 MAX_MEMBER = 16 * 1024 * 1024
+CONSUMED_PAYLOADS = frozenset({
+    "data/lexical_induction.jsonl", "evidence/lexical_attestations.jsonl",
+    "sources/selected_entries.jsonl.gz", "data/root_resolutions.jsonl",
+    "evidence/root_attestations.jsonl", "data/discovered_forms.jsonl.gz",
+    "sources/independent_observations.hashed.json",
+})
+# Scope: supplied C107 spelling projection only, not phonetic or semantic identity.
+MARKS = frozenset(chr(i) for i in (*range(0x064B, 0x0660), *range(0x06D6, 0x06EE)))
+ALEF = str.maketrans({"أ":"ا", "إ":"ا", "آ":"ا"})
+LETTER = r"\u0621-\u064A"
 
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
@@ -40,14 +51,71 @@ def read_member(z, name):
     require(info.file_size <= MAX_MEMBER, f"oversize {name}")
     return z.read(info)
 
-def read_rows(z, name):
-    raw = read_member(z,name)
+def read_rows(payloads, name):
+    raw = payloads[name]
     if name.endswith(".gz"):
         import io
         with gzip.GzipFile(fileobj=io.BytesIO(raw)) as f:
             raw = f.read(MAX_MEMBER+1)
         require(len(raw)<=MAX_MEMBER, f"oversize inflated {name}")
     return [json.loads(line) for line in raw.splitlines() if line.strip()]
+
+def verified_payloads(z, files):
+    listed = unique(files, "path")
+    require(CONSUMED_PAYLOADS <= listed.keys(), "missing consumed payload in manifest")
+    payloads = {}
+    for path, file in listed.items():
+        require(not Path(path).is_absolute() and ".." not in Path(path).parts, "invalid payload path")
+        raw = read_member(z, path)
+        require(len(raw) == file["bytes"] and sha(raw) == file["sha256"], f"payload hash {path}")
+        if path in CONSUMED_PAYLOADS:
+            payloads[path] = raw
+    return payloads
+
+
+def projection(text, keep_shadda=False):
+    """Return normalized text with raw character positions; no stemming."""
+    chars, positions = [], []
+    for i, c in enumerate(text):
+        if c == "ـ" or (c in MARKS and not (keep_shadda and c == "ّ")):
+            continue
+        c = c.translate(ALEF)
+        if c.isspace():
+            c = " "
+            if chars and chars[-1] == c:
+                continue
+        chars.append(c); positions.append(i)
+    return "".join(chars), positions
+
+
+def projected_occurrences(text, candidate):
+    normalized, mapping = projection(text)
+    key = projection(candidate)[0].strip()
+    require(bool(key) and re.fullmatch(rf"[{LETTER}]+(?: +[{LETTER}]+)*", key) is not None,
+            "candidate is not a projected Arabic form")
+    expression = re.escape(key).replace(r"\ ", r" +")
+    # Only the source's explicit article/clitic and written accusative tanwin projections.
+    pattern = re.compile(rf"(?<![{LETTER}])((?:[وف]?ال)?){expression}(?P<tanwin>ا)?(?![{LETTER}])")
+    for m in pattern.finditer(normalized):
+        start, end = mapping[m.start()], mapping[m.end()-1]+1
+        while end < len(text) and (text[end] == "ـ" or text[end] in MARKS):
+            end += 1
+        form = text[start:end]
+        if m.group("tanwin") and not ("ًا" in form[-5:] or "اً" in form[-5:]):
+            continue
+        kind = "accusative_tanwin_alif" if m.group("tanwin") else ("definite_or_clitic_form" if m.group(1) else "exact_indefinite")
+        yield start, end, m.start(), m.end(), form, kind
+
+
+def shadda_compatible(candidate, occurrence, kind):
+    # Preserve shadda for explicitly vocalized candidates; unvocalized forms do not assert it.
+    vocalized = any(c in MARKS for c in candidate)
+    key = projection(candidate, vocalized)[0].strip().replace(" ", "")
+    matched = projection(occurrence, vocalized)[0].strip().replace(" ", "")
+    if kind == "accusative_tanwin_alif":
+        matched = matched[:-1]
+    return any(matched == prefix + key for prefix in ("", "ال", "وال", "فال"))
+
 
 def validate_binding(candidate, evidence):
     for key in ("candidateId", "candidateForm", "rootId", "derivativeCode", "evidenceRevision"):
@@ -67,6 +135,12 @@ def check_source(item, snapshots, observations):
                 "observation hash mismatch")
         require(ob["sourceUrl"] == item["entryUrl"] and ob["roleRuleId"] == item["roleRuleId"],
                 "observation locator/cue mismatch")
+        require(item["matchType"] == "direct_entry_excerpt", "invalid web match type")
+        require(projection(item["matchedForm"])[0].strip() == projection(item["candidateForm"])[0].strip(),
+                "web matched form is unrelated to candidate")
+        require(any(shadda_compatible(item["candidateForm"], form, kind)
+                    for _, _, _, _, form, kind in projected_occurrences(ob["excerpt"], item["candidateForm"])),
+                "candidate absent from web excerpt")
     else:
         entry = snapshots[item["entryId"]]
         definition = entry["definition"]
@@ -74,10 +148,16 @@ def check_source(item, snapshots, observations):
         start,end = item["rawStart"],item["rawEnd"]
         require(type(start) is int and type(end) is int and 0 <= start < end <= len(definition), "position bounds")
         require(definition[start:end] == item["matchedForm"], "position mismatch")
+        require(type(item["normalizedStart"]) is int and type(item["normalizedEnd"]) is int, "normalized position type")
+        witness = (start, end, item["normalizedStart"], item["normalizedEnd"], item["matchedForm"], item["matchType"])
+        require(witness in projected_occurrences(definition, item["candidateForm"]),
+                "source occurrence unrelated to candidate or invalid projection")
         require(item["entryRoot"] == entry["root"] and item["dictionaryName"] == entry["dictionaryName"]
                 and item["dictionaryId"] == entry["dictionaryId"], "entry identity mismatch")
         if item["attestsDerivativeRole"]:
-            require(item["vocalizationCompatible"] is True, "role vocalization mismatch")
+            require(item["vocalizationCompatible"] is True and
+                    shadda_compatible(item["candidateForm"], item["matchedForm"], item["matchType"]),
+                    "role vocalization mismatch")
 
 def classify(candidate, evidence_by_id, active_ids):
     """Recompute from active evidence scoped to the candidate, not finalStatus.
@@ -110,19 +190,15 @@ def audit(archive):
         require(len(names)==len(set(names)), "duplicate archive member")
         manifest=json.loads(read_member(z,"PACKAGE_MANIFEST.json"))
         require(manifest["adoptionAuthorized"] is False, "manifest attempts adoption")
-        files=manifest["payloadFiles"]; unique(files,"path")
-        for file in files:
-            path=file["path"]
-            require(not Path(path).is_absolute() and ".." not in Path(path).parts,"invalid payload path")
-            raw=read_member(z,path)
-            require(len(raw)==file["bytes"] and sha(raw)==file["sha256"],f"payload hash {path}")
-        candidates=unique(read_rows(z,"data/lexical_induction.jsonl"),"candidateId")
-        evidence=unique(read_rows(z,"evidence/lexical_attestations.jsonl"),"evidenceId")
-        snapshots=unique(read_rows(z,"sources/selected_entries.jsonl.gz"),"entryId")
-        roots=unique(read_rows(z,"data/root_resolutions.jsonl"),"rootId")
-        root_ev=unique(read_rows(z,"evidence/root_attestations.jsonl"),"evidenceId")
-        discoveries=unique(read_rows(z,"data/discovered_forms.jsonl.gz"),"discoveryId")
-        observations=unique(json.loads(read_member(z,"sources/independent_observations.hashed.json")),"observationId")
+        files = manifest["payloadFiles"]
+        payloads = verified_payloads(z, files)
+        candidates=unique(read_rows(payloads,"data/lexical_induction.jsonl"),"candidateId")
+        evidence=unique(read_rows(payloads,"evidence/lexical_attestations.jsonl"),"evidenceId")
+        snapshots=unique(read_rows(payloads,"sources/selected_entries.jsonl.gz"),"entryId")
+        roots=unique(read_rows(payloads,"data/root_resolutions.jsonl"),"rootId")
+        root_ev=unique(read_rows(payloads,"evidence/root_attestations.jsonl"),"evidenceId")
+        discoveries=unique(read_rows(payloads,"data/discovered_forms.jsonl.gz"),"discoveryId")
+        observations=unique(json.loads(payloads["sources/independent_observations.hashed.json"]),"observationId")
         require(not (set(root_ev)&set(evidence)), "overlapping evidence namespaces")
         revision=manifest["evidenceRevision"]
         for row in [*candidates.values(),*evidence.values(),*root_ev.values(),*discoveries.values()]:

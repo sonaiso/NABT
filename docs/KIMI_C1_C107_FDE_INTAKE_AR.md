@@ -34,7 +34,36 @@ SHA-256: `fa03fc5f0a96cca00b9a3da7c0f498ed06799116d5a7bf805774b59542c5bd8f`.
 ## أمر إعادة التشغيل (بحث داخلي)
 `python tools/research_kimi_intake.py /path/to/owner-archive.zip`
 `python -m unittest discover -s tests -p test_research_kimi_intake.py -v`
-للرقعة C103: فك نسخة عمل منفصلة من C103، تأكد من SHA في replay_receipt.json، ثم طبّق الرقعة على training/governed_loop.py. اختبارات الرقعة مرفقة في الحزمة المحلية. لا تنشئ واجهة خارجية جديدة.
+للرقعة C103: من جذر المستودع، استخرج الملف المثبت فقط إلى مجلد عمل خارج المستودع (لا تشغّل أي سكربت من ZIP). المثال التالي يتطلب `patch` وPython، ويطابق الأصل والرقعة مع الإيصال قبل تنفيذ الاختبارات. يحضر `training` كحزمة عمل ذات `__init__.py` فارغ، وتستورد الاختبارات `training.governed_loop` بعد التصحيح:
+
+```sh
+export C103_ARCHIVE=/absolute/path/to/owner-archive.zip
+export C103_WORK=$(mktemp -d)
+python - <<'PYCODE'
+import hashlib, json, os, pathlib, zipfile
+root = pathlib.Path(os.environ['C103_WORK'])
+refs = json.load(open('evidence/research/kimi_c86_c107/replay_receipt.json'))['C103']
+with zipfile.ZipFile(os.environ['C103_ARCHIVE']) as z:
+    data = z.read('NABT_Bidirectional_Growth_C103/training/governed_loop.py')
+assert hashlib.sha256(data).hexdigest() == refs['source_sha256']
+(root/'training').mkdir()
+(root/'training/__init__.py').touch()
+(root/'training/governed_loop.py').write_bytes(data)
+PYCODE
+patch -d "$C103_WORK" -p1 < evidence/research/kimi_c86_c107/c103_dependency_repair.patch
+python - <<'PYCODE'
+import hashlib, json, os, pathlib
+refs = json.load(open('evidence/research/kimi_c86_c107/replay_receipt.json'))['C103']
+assert hashlib.sha256((pathlib.Path(os.environ['C103_WORK'])/'training/governed_loop.py').read_bytes()).hexdigest() == refs['patched_sha256']
+PYCODE
+PYTHONPATH="$C103_WORK" python evidence/research/kimi_c86_c107/c103_dependency_repair_tests.py -v
+```
+
+### مراجعة تقوية الإيداع (PR #178)
+- لا يُقرأ أي من ملفات payload السبعة المستهلكة قبل التحقق من وجودها جميعًا في manifest، وفرادة المسارات وبصمات البايتات. تُقرأ البيانات المحققة نفسها لا نسخة غير مفحوصة.
+- يطابق موضع الشاهد الخام والمطبع مع صورة المرشح ضمن إسقاطات C107 المعلنة حصراً: حذف علامات التشكيل والتطويل، توحيد صور الألف الثلاث، ضبط المسافات، أل/وال/فال، وألف التنوين المكتوب. يُرفض التطابق داخل كلمة أو مع لفظ غير ذي صلة. تُعاد مقارنة الشدة في قرائن الدور المشكولة، وتُربط الشواهد الشبكية بالمقتطف؛ لا تمنح هذه الإسقاطات هوية صوتية أو دلالية أو توثيقًا مستقلًا للمصدر.
+- على الملف الأصلي: أعادت النسخة المقواة إيصال C107 نفسه حرفياً ككائن JSON؛ 329 مرشحًا و137 سحبًا و137 ردًا. 15 اختبارًا لمدخل C107 (ومنها سبع حالات حذف للـpayload ضمن اختبار واحد)، و6 لاختبارات رقعة C103 بعد التحقق من بصمتي المصدر والرقعة. تبقى هذه اختبارات إيداع بحثي فقط، وليست اعتمادًا تشغيليًا أو ترقية أوزان.
+- الفحص المحلي الأول لرأس الإيداع السابق أعاد فهرس Lean بنجاح؛ التحقق من البوابة النهائية يعاد على الرأس المقوى الثابت، ولا يستخدم فحص قديم أو لقطة تغيرت أثناء التدقيق بديلاً عنه. لا تنشئ واجهة خارجية جديدة.
 
 ## الالتزامات المفتوحة
 1. تصنيف القوانين ومطابقة كل دعوى مع مرجع Lean الرسمي وإعادة تشغيل `tools.entropy_framework reuse` وnative NTP على checkout مثبت. لم نتمكن من ذلك محليًا.
