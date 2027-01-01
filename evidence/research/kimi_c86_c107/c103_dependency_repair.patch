@@ -1,0 +1,37 @@
+--- a/training/governed_loop.py
++++ b/training/governed_loop.py
+@@ -199,8 +199,23 @@
+                 "requests": knowledge_requests(proposal),
+             }
+         previous = self._entries.get(proposal.proposal_id)
+-        if previous and previous.payload != proposal.payload:
+-            raise ValueError("conflicting payload for an existing core identifier")
++        if previous and (previous.payload != proposal.payload or previous.dependencies != proposal.dependencies):
++            raise ValueError("conflicting identity for an existing core identifier")
++        # Research repair: each dependency must be an existing active predecessor.
++        # Insertion order then gives an acyclic graph. Caller booleans remain
++        # synthetic proof hypotheses, never admission evidence for NABT/NTP.
++        inactive = [dep for dep in proposal.dependencies
++                    if dep == proposal.proposal_id or dep not in self.active_entries()]
++        if inactive or (previous and previous.status is not Status.GOVERNING):
++            return {
++                "decision": Decision.REQUEST_KNOWLEDGE.value,
++                "promoted": False,
++                "version": self.version,
++                "requests": [{"kind": "active_dependency", "node_id": dep,
++                              "status": "pending"} for dep in inactive]
++                            + ([{"kind": "reassess_existing", "node_id": proposal.proposal_id,
++                                 "status": "pending"}] if previous and previous.status is not Status.GOVERNING else []),
++            }
+         if previous:
+             return {
+                 "decision": decision.value,
+@@ -297,7 +312,7 @@
+         },
+         "decision": decision.value,
+         "core_version": core.version,
+-        "requests": [] if contradiction_certificate else knowledge_requests(proposal),
++        "requests": receipt["requests"],
+         "feedback": {
+             "channel": "symbolic_to_neural",
+             "accepted_as_governing": decision is Decision.PROMOTE,
