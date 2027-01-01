@@ -1,0 +1,109 @@
+{
+  "schema": "nabt.computed-knowledge.audit-obligations.v1",
+  "authority": "AUDIT_MAP_ONLY_NOT_THEOREM_REGISTRY",
+  "rows": [
+    {
+      "id": "A116_PAYLOAD_REFINEMENT",
+      "status": "PROVED_SCOPED",
+      "domain": "finite Fin116 lists and checked numeric unpack machine",
+      "proof": "Nabt.A116Roundtrip.extracted_pack_unpack_roundtrip",
+      "implementation": "src/nabt/codec.py numeric payload loops only",
+      "unproved": [
+        "AST extractor correctness",
+        "CPython objects/builtins",
+        "header/input/resource/padding guards outside loop"
+      ]
+    },
+    {
+      "id": "RAW_TEXT_CELLS",
+      "status": "ENCODING_ONLY_SCOPED",
+      "proof": "Nabt.LafzRawCells.trace_coverage_restores",
+      "implementation": "lafz.cells: raw bytes and explicit occurrence spans",
+      "unproved": [
+        "general Unicode/UTF-8 decoder refinement",
+        "automatic word/morphology extraction",
+        "unrestricted Arabic coverage"
+      ]
+    },
+    {
+      "id": "ATTACHMENT_LEAN",
+      "status": "REBUILT_AND_KERNEL_REPLAYED",
+      "counts": {
+        "attachment_modules": 48,
+        "pinned_dependencies": 17,
+        "explicit_theorems": 286,
+        "finite_transition_cases_per_python": 5596384
+      },
+      "scope": "source-exact Tarkib build over declared cards; not general Arabic or intention",
+      "unproved": [
+        "external holdout corpus measurements not replayed"
+      ],
+      "python_versions": [
+        "3.11.18",
+        "3.13.5"
+      ]
+    },
+    {
+      "id": "SIGNED_GAP",
+      "status": "PROVED_SCOPED",
+      "proofs": [
+        "Nabt.SignedSupport.missing_necessary",
+        "Nabt.SignedSupport.typed_gap_completes_clean",
+        "Nabt.SignedSupport.conflict_not_repaired_by_addition"
+      ],
+      "conditions": [
+        "fixed finite candidate requirements",
+        "typed scope and polarity identities",
+        "coherent requirements and no opposing known atom for clean completion"
+      ],
+      "unproved": [
+        "global minimum evidence count across all candidate concepts"
+      ]
+    },
+    {
+      "id": "LIVE_OWNER_BINDING",
+      "status": "TESTED_SCOPED",
+      "profiles": [
+        "linguistic.asad.figurative.v1",
+        "linguistic.asad.conflict.v1"
+      ],
+      "transition": [
+        "T",
+        "N",
+        "N",
+        "T"
+      ],
+      "unproved": [
+        "general Node to signed-meaning correspondence",
+        "independent current-state admission",
+        "truth of external premises"
+      ]
+    },
+    {
+      "id": "NTP_REGISTRATION",
+      "status": "COMPONENT_REPLAY_ACCEPTED_FINAL_QUALIFICATION_PENDING",
+      "main_lafz_registration": "b40894e3468377c84b7e30e1434ea04934b54a29",
+      "new_catalog_theorems": 1932,
+      "unproved": [
+        "final source-bound replay acceptance"
+      ],
+      "actual_receipt": "VERIFIED_IO_REPLAY",
+      "tamper": "IO_OUTPUT_REPLAY_MISMATCH"
+    },
+    {
+      "id": "WHOLE_PYTHON_LEAN",
+      "status": "OPEN",
+      "reason": "No formal semantics/refinement for the entire application, library/runtime, UTF-8, I/O and all source bridges"
+    },
+    {
+      "id": "GENERAL_ARABIC_AND_WORLD",
+      "status": "OPEN",
+      "reason": "Structural licenses and source claims do not authenticate actual intention or world truth"
+    },
+    {
+      "id": "RELEASE",
+      "status": "PENDING",
+      "reason": "PR176 merged after its CI; new candidate requires its own final make, NTP and CI receipts"
+    }
+  ]
+}

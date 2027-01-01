@@ -28,9 +28,12 @@ def gateway_worker_limits(route):
     """Installed budgets, not caller-selected limits.
 
     Orchestration replays at most 16 conditional sources through six owners.
-    The original one-owner budget is insufficient for that bounded workload.
+    A direct cognitive lesson replays the same bounded owner workload as its
+    ntp wrapper, so both entry points receive the same installed budget.
     """
-    return (120, 180) if route in ('ntp', 'cognitive.orchestrate', 'text.read') else (20, WORKER_SECONDS)
+    return (120, 180) if route in (
+        'ntp', 'cognitive.orchestrate', 'text.read', 'cognitive.lesson'
+    ) else (20, WORKER_SECONDS)
 # Inherited by Lean checkers too: their allocator can reserve a 1 GiB arena
 # before resident use. A 1 GiB address-space cap changes valid native outcomes.
 MAX_ADDRESS_SPACE = 4 * 1024**3

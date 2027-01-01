@@ -1,0 +1,94 @@
+{
+  "schema": "nabt.computed-bridge-direct-entry.v8",
+  "reason": "DIRECT_SCRIPT_IMPORT_PACKAGE_ROOT_MISSING",
+  "previous_status": "CI_FAILED_DIRECT_SCRIPT_IMPORT",
+  "release_approval": false,
+  "proof_failure": false,
+  "semantic_change": false,
+  "previous_head": "5467ccf46e968ff92649596d4dfa8d2549a260ce",
+  "previous_tree": "9bcf126745fe8fbb5c208777ca011e558b11d04a",
+  "previous_dependencies": {
+    "path": "evidence/computed_bridge_v1/oracle_dependency_freeze_v12.json",
+    "bytes": 146398,
+    "sha256": "4b4cd91cb8c8177be951addd32542b4359ea98e39012dff5153fb99d1295b41b",
+    "entries": 827
+  },
+  "previous_migration": {
+    "path": "evidence/computed_bridge_v1/runtime_migration_v7.json",
+    "bytes": 4018,
+    "sha256": "e604d5bf75fb750462f033e9f89d9448a59719b49ef88f90089b85e5e1582b87"
+  },
+  "source_archive": {
+    "path": "evidence/computed_bridge_v1/direct_entry_before_v8.tar.gz",
+    "bytes": 22605,
+    "sha256": "085284f6ca0c2076be089dc99e8b85a9c6e8b0576d5b03f3385bed3819b80cf1",
+    "files": {
+      "tools/computed_bridge_successor.py": {
+        "bytes": 18526,
+        "sha256": "6c5843bd5a5ec9cfc0ee7a90b3a8b75df057fb3e563e4c172407c934cdc81175"
+      },
+      "tools/interpretive_links_regression.py": {
+        "bytes": 46423,
+        "sha256": "e0fea068d464e3157dc1363f413fa3d91a9f639b5e288623a94f0458bf255389"
+      },
+      "tests/test_computed_bridge_successor.py": {
+        "bytes": 18120,
+        "sha256": "c21166e97601b148f8bafef5aa30678a1a8685d8c2885e545f0cd039430efbfb"
+      },
+      "docs/COMPUTED_KNOWLEDGE_INTEGRATION_AR.md": {
+        "bytes": 6544,
+        "sha256": "41d4bc16d384af84d78bbfabcdc027c6215040e671105c91ec112c5c5ac54ef9"
+      }
+    }
+  },
+  "added_regression_test": "tests/test_computed_bridge_direct_entry.py",
+  "failure_records": {
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/ci_failure.json": {
+      "bytes": 1356,
+      "sha256": "2bf6326f756d948386267096558708a149be3ee287b2585a38d65b6da855fd8c"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/ci_runtime_311.log": {
+      "bytes": 1168718,
+      "sha256": "f12d557febe2a37e674ae5091655c29d07ab2c882e7b675c24943fdc7e097223"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/make3_final.json": {
+      "bytes": 18828,
+      "sha256": "bf2b3bd5afd25b54e8edf1ab3e1323be05e298cfeffaeff7b8d5900a4cfcb9b9"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/make3_command_result.json": {
+      "bytes": 654,
+      "sha256": "c5974303bf719bf85434d40ea4ea42d81e224a9750e439bd5a54ee5c7217b877"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/make3_stop_request.json": {
+      "bytes": 217,
+      "sha256": "bffb6b68fb457127f28b7efb9f455045996831f63fb882a0203e35f0f523fa9d"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/make3_stop_delivery.json": {
+      "bytes": 434,
+      "sha256": "1a8876b627ac927e99e21af6a2bd41cf116d416984b0491dd04b0084a885f884"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/make3_supervisor_result.json": {
+      "bytes": 363,
+      "sha256": "5524b98e8064004a620be6793553673f8574693a3b939f60c958f17f361a3078"
+    },
+    "evidence/computed_bridge_v1/direct_entry_failures_v8/make3_partial_events.json": {
+      "bytes": 102072,
+      "sha256": "70f2eba50ff97307fdc8f581b7519d526f426835cd631ec1dc7ba87b40728818"
+    }
+  },
+  "retained_observations": {
+    "ci_status": "FAILURE",
+    "ci_job": 164472092820,
+    "ci_command": "PYTHONPATH=src python -B tools/interpretive_links_regression.py --output-dir PATH",
+    "ci_exception": "ModuleNotFoundError: No module named tools",
+    "local_make_status": "INTERRUPTED",
+    "local_make_command_exit": -15,
+    "local_make_release_qualified": false,
+    "local_make_source_unchanged": true,
+    "local_make_ok_events": 2257,
+    "local_make_skip_events": 116,
+    "local_make_full_suite_completed": false,
+    "NTP_started": false
+  },
+  "record_scope": "The full CI job log and selected unchanged make3 terminal records are retained here; complete make3 evidence remains in its independent attempt bundle. No failed/interrupted run becomes PASS."
+}

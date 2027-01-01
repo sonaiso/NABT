@@ -1,0 +1,16 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_unpack_refinement.py", line 299, in <module>
+    main()
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_unpack_refinement.py", line 283, in main
+    result['mutation'] = check_mutation()
+                         ^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_unpack_refinement.py", line 162, in check_mutation
+    require(checked.returncode != 0 and 'error: Tactic `rfl` failed' in diagnostic
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_packing_refinement.py", line 27, in require
+    raise BindingError(message)
+tools.check_a116_packing_refinement.BindingError: mutation was not rejected by the decoder refinement theorem: Nabt/A116UnpackProof.lean:8:2: error: 'change' tactic failed, pattern
+  { buffer := s.buffer <<< 8 ||| ↑byte, width := s.width + 8, cells := s.cells } =
+    { buffer := s.buffer * 256 + ↑byte, width := s.width + 8, cells := s.cells }
+is not definitionally equal to target
+  (extractedMachine extractedCode).append s byte = arithmeticMachine.append s byte
+

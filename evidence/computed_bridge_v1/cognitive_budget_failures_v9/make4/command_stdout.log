@@ -1,0 +1,5174 @@
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build verifiedReading classicalSemanticProbe progressiveUnitProbe alignedAcquisition connectedAcquisitionV3 temporalContextProbe recursiveBridgeProbe epistemicMeasurement lexicalDenotation scopedCompositionProbe linguisticTruth updateMemoryProbe
+Build completed successfully (147 jobs).
+python3 -m unittest discover -s tests -v
+{"attribute": {"owner": 7, "trained": 7, "scoped_baseline": 0, "zero": 0, "decision": 7, "value": 7, "witness_ids": 7, "total": 7, "conditions": ["conflict", "contrast", "irrelevant_withdrawal", "missing", "new_source", "transfer", "withdrawal"], "state": "RETENTION_FAILED"}, "observe": {"state": "NOT_REACHED", "blocked_by": "attribute"}, "change": {"state": "NOT_REACHED", "blocked_by": "attribute"}}
+python3 tools/check_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/conformance.json
+⚠ [91/121] Replayed Nabt.A116UnpackProof
+warning: Nabt/A116UnpackProof.lean:10:42: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+✔ [119/121] Built ExportTable (6.9s)
+✔ [120/121] Built ExportTable:c.o (404ms)
+✔ [121/121] Built exportTable:exe (3.2s)
+Build completed successfully (121 jobs).
+{
+  "ok": true,
+  "table_sha256": "14e32ae208ac5ed2f754e83506e72133d0962756ef0c944d12370746febddcdd",
+  "primitive_transitions_checked": 11252,
+  "lean_sources_guarded": 175,
+  "fresh_lean_export_compared": true,
+  "governor_table_sha256": "708eebc31f9600fded7a7dd33e89d77170c451c1fe2779740178b52fe50382e0",
+  "governor_inventory_rows": 100,
+  "governor_source_policy_sha256": "26fdd34913ccca180bb1bf19bd58d725881117c0d01027f51374fd29d578dfa6",
+  "word_table_sha256": "e3e796e849386dedd6abc3a473cb15dcece2e7b35583c45d16139d3c183dbcc3",
+  "word_declension_classes": 15,
+  "word_class_case_rows": 60,
+  "word_source_policy_sha256": "c03134674fb8702af2d0ff4ce91c06d6b6b2f1422373da52e6449f24d1efd5f1",
+  "word_lexical_entries": 16,
+  "morphology_qualified_cause_rows": 2048,
+  "morphology_source_rules": 7,
+  "text_evidence_kind_rows": 8,
+  "text_evidence_activation_rows": 64,
+  "derivation_patterns": 71,
+  "verb_paradigm_rows": 64,
+  "nominal_profiles": 22,
+  "nominal_receipt_rows": 128,
+  "cardinal_rules": 202,
+  "weak_root_masks": 8,
+  "manqus_rows": 32,
+  "pronoun_projection_rows": 14,
+  "inflection_sign_rows": 45,
+  "inflection_conditional_relations": 11,
+  "inflection_grammar_sha256": "87d28b0d9a23ea3300f033aeef38884132d4863f4906e57dda1ee490c1365f09",
+  "person_law_id": "nabt.person-evidence.v1",
+  "discourse_law_id": "nabt.discourse-evidence.v1",
+  "discourse_reference_rows": 2304,
+  "discourse_assertion_rows": 576,
+  "discourse_grammar_rules": 24,
+  "discourse_grammar_sha256": "584dce90517121ba5e1fad8015f50e14b1adad437c6af879753038703222b3b7",
+  "construction_law_id": "nabt.construction-evidence.v3",
+  "construction_table_sha256": "0d846cea228391001dfb9667dbd7358e994b012ee80fd35835ba85c2af8cd9ad",
+  "construction_operator_rows": 4,
+  "construction_role_rows": 68,
+  "construction_agreement_rows": 81,
+  "construction_predicate_agreement_rows": 18,
+  "construction_idafa_rows": 256,
+  "construction_an_rows": 7,
+  "construction_activation_rows": 256,
+  "construction_identity_rows": 16,
+  "construction_scope_rows": 88,
+  "construction_grammar_rules": 25,
+  "construction_grammar_sha256": "2faa90be033475c458eeabe61cda472c7856a0342803325bef6474c6c88b13f5",
+  "scope": "Lean kernel build and complete table conformance; not a full Python refinement proof",
+  "kernel_build_checked": true
+}
+python3 tools/export_learned_model.py --check
+Learned artifact matches the complete deterministic DAG export
+python3 tools/check_property_evidence_table.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/property-conformance.json
+Build completed successfully (2 jobs).
+{
+  "scope": "all required/positive/negative masks at width four",
+  "states": 4096,
+  "mismatches": 0,
+  "statuses": {
+    "conflict": 1695,
+    "licensed": 625,
+    "pending": 671,
+    "rejected": 1105
+  },
+  "lean_table_sha256": "4d6454114d2949a02c16fda44dbef2352a68531e6f0f7c6b4debb3a40eee2db6",
+  "formal_scope": "Lean specification theorems; Python checked on this finite domain",
+  "linguistic_accuracy_measured": false,
+  "fresh_lean_export_compared": true,
+  "module_build_checked": true
+}
+python3 tools/check_arabic_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/arabic-conformance.json
+{
+  "ok": true,
+  "mood_tags": 8,
+  "entry_profiles": 3,
+  "finite_cell_envelopes": 48,
+  "scope": "fresh Lean tags and finite cell-codec examples; not Python parser refinement"
+}
+python3 tools/check_governor_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/governor-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.governors.v1",
+  "table_sha256": "708eebc31f9600fded7a7dd33e89d77170c451c1fe2779740178b52fe50382e0",
+  "entries": 100,
+  "distinct_labels": 96,
+  "classes": 13,
+  "numeric_role_mark_pairs": 36,
+  "category_allowed_pairs": 27,
+  "exhaustive_relevant_role_probes": 197,
+  "scope": "finite class algebra/codec conformance; no Python parser refinement or all-Arabic claim"
+}
+python3 tools/check_word_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/word-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.words.v1",
+  "table_sha256": "e3e796e849386dedd6abc3a473cb15dcece2e7b35583c45d16139d3c183dbcc3",
+  "kinds": 3,
+  "declension_classes": 15,
+  "ending_types": 11,
+  "class_case_outcomes": 60,
+  "licensed_pairs": 45,
+  "inverse_images": 165,
+  "scope": "finite conditional algebra and codecs; not parser refinement or Arabic completeness"
+}
+python3 tools/check_morphology_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/morphology-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.morphology.v1",
+  "table_sha256": "643abb2ec66ca0c153e840b2f59a0a75b7af4344a476db7e77d29171487f162f",
+  "verb_rows": 12,
+  "verb_partial": 20,
+  "noun_rows": 2,
+  "noun_partial": 4,
+  "nominal_rows": 4,
+  "nominal_partial": 16,
+  "cause_rows": 2048,
+  "genitive_contexts": 16,
+  "public_reader_partial_projections": 56,
+  "scope": "Finite conditional algebra and reader projections; not unrestricted Arabic understanding"
+}
+python3 tools/morphology_evaluation.py --freeze-version lafz_binary_bridge_v2 --output artifacts/local/computed-final-attempt004/morphology-regression.json --allow-documented-boundaries
+{
+  "material_version": "v2",
+  "passed": 39,
+  "total": 43,
+  "groups": {
+    "property_inference": {
+      "passed": 16,
+      "total": 16
+    },
+    "missing_information": {
+      "passed": 6,
+      "total": 6
+    },
+    "scope_boundary": {
+      "passed": 1,
+      "total": 5
+    },
+    "contradiction": {
+      "passed": 3,
+      "total": 3
+    },
+    "reading_isolation": {
+      "passed": 2,
+      "total": 2
+    },
+    "malformed_input": {
+      "passed": 1,
+      "total": 1
+    },
+    "unseen_identifier_transfer": {
+      "passed": 2,
+      "total": 2
+    },
+    "source_retraction": {
+      "passed": 2,
+      "total": 2
+    },
+    "certificate_integrity": {
+      "passed": 5,
+      "total": 5
+    },
+    "source_semantic_counterexample": {
+      "passed": 1,
+      "total": 1
+    }
+  },
+  "failed_ids": [
+    "m12",
+    "m13",
+    "m32",
+    "m33"
+  ],
+  "documented_boundary_ids": [
+    "m12",
+    "m13",
+    "m32",
+    "m33"
+  ],
+  "regression_gate_with_declared_boundaries": true
+}
+python3 tools/check_text_evidence_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/text-evidence-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.text-evidence.v1",
+  "table_sha256": "047d2409b280e488f4af3d635de190752a30938dbc47f053db4ae7670ef9d3ae",
+  "kind_masks": 8,
+  "receipt_masks": 64,
+  "independent_cue_lists": 121,
+  "max_source_list_length": 4,
+  "single_deletion_checks": 426,
+  "duplicate_receipt_checks": 426,
+  "scope": "Complete finite conditional algebra correspondence and bounded list properties; not source-reader refinement, linguistic cue activation or Arabic completeness"
+}
+python3 tools/text_morphology_evaluation.py --output artifacts/local/computed-final-attempt004/text-morphology-regression.json
+{
+  "schema": "nabt.text-morphology.independent-evaluator.v1",
+  "raw_score": {
+    "passed": 40,
+    "total": 40
+  },
+  "positive_score": {
+    "passed": 16,
+    "total": 16
+  },
+  "boundary_score": {
+    "passed": 24,
+    "total": 24
+  },
+  "passed": true
+}
+python3 tools/check_derivation_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/derivation-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.derivation-patterns.v1",
+  "table_sha256": "0b4d6673c033955490468ad595fc1e988890bba282101e81a80580d3fc1fbf2f",
+  "patterns": 71,
+  "bounded_preimage_checks": 1980,
+  "literal_and_length_counterexamples": 12951,
+  "root_domain_counterexamples": 213,
+  "repeated_slot_checks": 2,
+  "paradigm_truth_set_rows": 64,
+  "scope": "Fresh Lean registry equality; bounded inverse refinement; complete conditional availability algebra. No unrestricted Arabic reader, lexical classification, weak-form realization, or linguistic completeness claim."
+}
+python3 tools/derivation_evaluation.py --output artifacts/local/computed-final-attempt004/derivation-regression.json
+{
+  "schema": "nabt.derivation.independent-evaluation.v1",
+  "raw_score": {
+    "passed": 96,
+    "total": 96
+  },
+  "group_scores": {
+    "ambiguity_positive": {
+      "passed": 2,
+      "total": 2
+    },
+    "boundary_adversarial": {
+      "passed": 19,
+      "total": 19
+    },
+    "context_boundary": {
+      "passed": 2,
+      "total": 2
+    },
+    "generation_boundary": {
+      "passed": 4,
+      "total": 4
+    },
+    "paradigm_source_claims": {
+      "passed": 16,
+      "total": 16
+    },
+    "requested_category_boundary": {
+      "passed": 5,
+      "total": 5
+    },
+    "source_replay": {
+      "passed": 2,
+      "total": 2
+    },
+    "source_template_positive": {
+      "passed": 44,
+      "total": 44
+    },
+    "synthetic_positive": {
+      "passed": 2,
+      "total": 2
+    }
+  },
+  "task_scores": {
+    "parsing": {
+      "passed": 74,
+      "total": 74
+    },
+    "availability": {
+      "passed": 16,
+      "total": 16
+    },
+    "source_replay": {
+      "passed": 2,
+      "total": 2
+    },
+    "generation": {
+      "passed": 48,
+      "total": 48
+    },
+    "semantic_restraint": {
+      "passed": 74,
+      "total": 74
+    }
+  },
+  "passed": true
+}
+python3 tools/check_nominal_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/nominal-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.nominal-evidence.v1",
+  "table_sha256": "0b0218d75329e1b04302ebdf875a4a43db772d4650b3415bc767f2a6a96d07a8",
+  "profile_rows": 22,
+  "profile_constraint_subsets": 2048,
+  "bounded_constraint_lists": 133,
+  "max_source_list_length": 2,
+  "single_deletion_checks": 253,
+  "duplicate_constraint_checks": 253,
+  "receipt_masks": 128,
+  "cardinal_rows": 202,
+  "weak_position_masks": 8,
+  "bounded_root_projections": 27,
+  "manqus_complete_models": 32,
+  "pronoun_projection_rows": 14,
+  "canonical_pronoun_reader_checks": 14,
+  "scope": "Complete finite generated-law correspondence; public nominal/cardinal projections; bounded weak-root and canonical-pronoun checks. Receipt and manqus truth tables are checked, not unrestricted source qualification, partial-mark reader correctness, lexical attestation, actual syntactic case, ordinal meaning, or world cardinality."
+}
+python3 tools/nominal_evaluation.py --output artifacts/local/computed-final-attempt004/nominal-regression.json
+{
+  "schema": "nabt.nominal.independent-evaluation.v1",
+  "raw_score": {
+    "passed": 184,
+    "total": 184
+  },
+  "group_scores": {
+    "cardinal_rule": {
+      "passed": 29,
+      "total": 29
+    },
+    "cardinal_rule_boundary": {
+      "passed": 9,
+      "total": 9
+    },
+    "closed_pronoun_projection": {
+      "passed": 14,
+      "total": 14
+    },
+    "count_phrase_boundary": {
+      "passed": 4,
+      "total": 4
+    },
+    "count_phrase_relation": {
+      "passed": 11,
+      "total": 11
+    },
+    "exact_lexical_binding": {
+      "passed": 1,
+      "total": 1
+    },
+    "lexical_base_witness": {
+      "passed": 8,
+      "total": 8
+    },
+    "nominal_manqus": {
+      "passed": 9,
+      "total": 9
+    },
+    "pronoun_projection_boundary": {
+      "passed": 4,
+      "total": 4
+    },
+    "raw_cue_boundary": {
+      "passed": 22,
+      "total": 22
+    },
+    "source_fact_boundaries": {
+      "passed": 11,
+      "total": 11
+    },
+    "source_gender_counterexamples": {
+      "passed": 3,
+      "total": 3
+    },
+    "source_occurrence_count": {
+      "passed": 11,
+      "total": 11
+    },
+    "source_qualified_profiles": {
+      "passed": 22,
+      "total": 22
+    },
+    "source_replay": {
+      "passed": 6,
+      "total": 6
+    },
+    "supplied_weak_root": {
+      "passed": 11,
+      "total": 11
+    },
+    "weak_root_boundary": {
+      "passed": 9,
+      "total": 9
+    }
+  },
+  "task_scores": {
+    "raw_and_linked_nominal_reading": {
+      "passed": 53,
+      "total": 53
+    },
+    "controlled_source_assertions": {
+      "passed": 41,
+      "total": 41
+    },
+    "supplied_weak_root": {
+      "passed": 20,
+      "total": 20
+    },
+    "supplied_cardinal_rule": {
+      "passed": 38,
+      "total": 38
+    },
+    "bounded_count_phrase": {
+      "passed": 15,
+      "total": 15
+    },
+    "source_occurrence_cardinality": {
+      "passed": 11,
+      "total": 11
+    },
+    "source_replacement": {
+      "passed": 6,
+      "total": 6
+    },
+    "source_structure": {
+      "passed": 126,
+      "total": 126
+    },
+    "semantic_restraint": {
+      "passed": 166,
+      "total": 166
+    }
+  },
+  "passed": true
+}
+python3 tools/check_inflection_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/inflection-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.inflection-evidence.v1",
+  "packaged_sha256": "f8bc2f04fc1225a4f495d71a4c283289a3e8e9c74b9949008eb51e6445e7deb5",
+  "fresh_full_json_matches_packaged": true,
+  "type_sensitive_comparison": true,
+  "counts": {
+    "sign_rows": 45,
+    "conditional_surface_inverse_checks": 165,
+    "diptote_contexts": 16,
+    "nun_kinds": 7,
+    "relation_requirements": 11,
+    "receipt_masks": 256,
+    "construction_domains": 2
+  },
+  "runtime_correspondence": {
+    "sign_contexts": 16,
+    "class_case_projections": 60,
+    "caller_order_checks": 1,
+    "empty_domain_checks": 2,
+    "relation_kind_construction_combinations": 66,
+    "receipt_masks": 256
+  },
+  "runtime_table_adapters_checked": true,
+  "runtime_reader_checked": false,
+  "scope": "Finite conditional law correspondence; not class/segmentation/relation acquisition, source truth or unrestricted Arabic."
+}
+python3 tools/fetch_qac_source.py --output artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz
+{"source": "https://raw.githubusercontent.com/Saleh1967/Alghanem/9d8fa03a51f894416e0abaf3b6821c5ae6441dcd/corpora/qac/quranic-corpus-morphology-0.4.txt.gz", "decoded_sha256": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46", "decoded_bytes": 6309503, "compressed_sha256": "bcfed711c720fdcb27e6deb49484ed6488c71040a292ab2e5322393322108514", "output": "artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz", "already_present": false, "scope": "UNMODIFIED_EXTERNAL_SOURCE_NOT_A_RUNTIME_ANSWER_DICTIONARY"}
+python3 tools/inflection_evaluation.py --qac artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz --runtime-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output artifacts/local/computed-final-attempt004/inflection-regression.json --allow-documented-boundaries
+prepared model heldout_qac
+INF-T15 [('coverage_miss', 'kind:verb'), ('coverage_miss', 'source_root:سجد'), ('coverage_miss', 'class_case:fKhamsaA:jazm'), ('coverage_miss', 'sign:jazm:nun_deleted:deletion:substitute'), ('coverage_miss', 'correlated_actual_assignment')]
+INF-K10 [('coverage_miss', 'kind:verb'), ('coverage_miss', 'source_root:سجد'), ('coverage_miss', 'class_case:fKhamsaA:raf'), ('coverage_miss', 'sign:raf:nun_retained:overt:substitute')]
+prepared model case_mood_erased
+prepared model case_mood_poisoned
+prepared model exclude_bHr_family
+prepared model exclude_smE_family
+{"output": "artifacts/local/computed-final-attempt004/inflection-regression.json", "summary": {"total": 74, "passed": 72, "coverage_miss_cases": 2, "false_accept_cases": 0, "execution_error_cases": 0, "adapter_error_cases": 0}, "conditional_law_score": [60, 60], "strict_pass": false, "gate_pass": true}
+python3 tools/inflection_evaluation.py --post-review --runtime-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output artifacts/local/computed-final-attempt004/inflection-post-review-regression.json
+{"output": "artifacts/local/computed-final-attempt004/inflection-post-review-regression.json", "passed": 22, "total": 22, "failure_categories": {}}
+python3 tools/inflection_cli_evaluation.py --runtime-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output artifacts/local/computed-final-attempt004/inflection-cli-regression.json
+{"output": "/workspace/scratch/cb8542933701/nabt_integration/artifacts/local/computed-final-attempt004/inflection-cli-regression.json", "passed": 32, "total": 32, "setup_pass": true, "gate_pass": true, "failed_predicates": {}}
+python3 tools/check_discourse_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/discourse-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.discourse-evidence.v1",
+  "packaged_sha256": "30d990bf93aa436d9452e5a0a4172349727c9e5bb2c6fd1491e53d518b546325",
+  "fresh_full_json_matches_packaged": true,
+  "type_sensitive_comparison": true,
+  "runtime_table_adapters_checked": true,
+  "runtime_reader_checked": false,
+  "counts": {
+    "role_rows": 5,
+    "feature_rows": 25,
+    "combine_rows": 9,
+    "reference_rows": 2304,
+    "selection_rows": 12,
+    "assertion_rows": 576,
+    "negation_rows": 2,
+    "truth_rows": 16,
+    "coordination_rows": 8,
+    "claim_projection_rows": 128,
+    "causal_rows": 16
+  },
+  "source_policy_id": "nabt.discourse-grammar-sources.v2",
+  "source_policy_sha256": "584dce90517121ba5e1fad8015f50e14b1adad437c6af879753038703222b3b7",
+  "source_rule_ids": [
+    "active_subject",
+    "built_noun_exceptions",
+    "cause",
+    "clause_conjunction",
+    "deictic_adverbs",
+    "demonstrative",
+    "five_verb_nun",
+    "force_nonassertive",
+    "idafa",
+    "imperfect_indicative",
+    "imperfect_prefix",
+    "independent_pronouns",
+    "inna_case",
+    "kana_case",
+    "laysa_negation",
+    "nominal_predication",
+    "place_time_complements",
+    "polar_interrogative",
+    "relative_ayy_exception",
+    "relative_return",
+    "restriction",
+    "temporal_ams_built",
+    "temporal_noun_examples",
+    "wh_subject"
+  ],
+  "source_policy_inventory_exact": true,
+  "source_passages_replayed": 24,
+  "scope": "Conditional algebra correspondence and exact source windows; not acquisition, external reference, free-text correctness or external truth."
+}
+python3 tools/check_person_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/person-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.person-evidence.v1",
+  "packaged_sha256": "f77c9b65b3a7b638166b5807fff1218cb30079d2d301c815b1b512a665858d15",
+  "fresh_full_json_matches_packaged": true,
+  "type_sensitive_comparison": true,
+  "counts": {
+    "correlated_profiles": 14,
+    "family_prefix_rows": 20,
+    "separate_pronouns": 14,
+    "attached_allomorphs": 20
+  },
+  "runtime_registry_correspondence": true,
+  "runtime_source_reader_verified": false,
+  "scope": "Finite conditional person/shape registry, not source truth, acquisition, reference, case or role."
+}
+python3 tools/check_construction_conformance.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/construction-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.construction-evidence.v3",
+  "packaged_sha256": "0d846cea228391001dfb9667dbd7358e994b012ee80fd35835ba85c2af8cd9ad",
+  "fresh_full_json_matches_packaged": true,
+  "type_sensitive_comparison": true,
+  "runtime_table_adapters_checked": true,
+  "runtime_reader_checked": false,
+  "counts": {
+    "operator_rows": 4,
+    "role_rows": 68,
+    "agreement_rows": 81,
+    "predicate_agreement_rows": 18,
+    "idafa_rows": 256,
+    "an_rows": 7,
+    "activation_rows": 256,
+    "identity_rows": 16,
+    "scope_rows": 88
+  },
+  "total_rows": 794,
+  "scope": "Conditional constituent, evidence and scoped-projection algebra only; not source acquisition, parser correctness, linguistic coverage or external truth."
+}
+python3 tools/check_unit_discovery.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/unit-discovery-conformance.json
+{"acquisition_measured":false,"by_group":{"annotated_arabic":{"cases":24,"failed_checks":0,"fully_passed":0,"measured_checks":20,"unmeasured_checks":89},"evidence_binding":{"cases":8,"failed_checks":0,"fully_passed":3,"measured_checks":28,"unmeasured_checks":6},"mechanical":{"cases":8,"failed_checks":0,"fully_passed":4,"measured_checks":19,"unmeasured_checks":5}},"case_statuses":{"MEASURED":7,"PARTIALLY_MEASURED":23,"UNMEASURED":10},"coverage_complete":false,"errors":0,"failed_checks":0,"false_accept_count":0,"fully_passed_cases":7,"gate_pass":true,"gate_scope":"conditional_contract_checks_only","measured_checks":67,"measured_contract_gate_pass":true,"output":"/workspace/scratch/cb8542933701/nabt_integration/artifacts/local/computed-final-attempt004/unit-discovery-conformance.json","required_core_judgments_missing":{},"strict_pass":false,"total_cases":40,"unmeasured_checks":100}
+NABT_UNIT_DISCOVERY_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/unitDiscoveryProbe python3 -B -m unittest discover -s tests -p test_unit_discovery_probe.py -v
+python3 tools/check_progressive_units.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/progressive-unit-conformance.json
+{"acquisition_measured":false,"assertions":115,"cases":34,"coverage_complete":false,"execution_or_consistency_errors":0,"fail":0,"fully_measured_cases":29,"measured_contract_gate":true,"measured_pass":105,"partially_measured_cases":1,"requests":40,"strict_pass":false,"unmeasured":10,"unmeasured_cases":4}
+NABT_PROGRESSIVE_UNIT_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/progressiveUnitProbe python3 -B -m unittest discover -s tests -p test_progressive_unit_probe.py -v
+NABT_PROGRESSIVE_UNIT_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/progressiveUnitProbe python3 -B -m unittest discover -s tests -p test_binary_unit_domain_probe.py -v
+python3 tools/check_recursive_bridge.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/recursive-bridge-conformance.json
+Build completed successfully (26 jobs).
+{"acquisition_measured":false,"assertions":{"FAIL":0,"PASS":65,"UNMEASURED":41},"case_count":40,"cases_by_status":{"FAIL":0,"PARTIALLY_MEASURED":8,"PASS":19,"UNMEASURED":13},"held_out_arabic_discovery_measured":false,"measured_contract_gate":true,"response_integrity_errors":0,"strict_complete_pass":false}
+NABT_RECURSIVE_BRIDGE_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/recursiveBridgeProbe python3 -B -m unittest discover -s tests -p test_recursive_bridge_probe.py -v
+NABT_RECURSIVE_BRIDGE_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/recursiveBridgeProbe python3 -B -m unittest discover -s tests -p test_recursive_source_bridge.py -v
+python3 tools/construction_evaluation.py --runtime-root /workspace/scratch/cb8542933701/nabt_integration --runtime-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --allow-documented-boundaries --output artifacts/local/computed-final-attempt004/construction-regression.json
+{"case": "CON-C01", "passed": true, "failures": []}
+{"case": "CON-C02", "passed": true, "failures": []}
+{"case": "CON-C03", "passed": true, "failures": []}
+{"case": "CON-C04", "passed": true, "failures": []}
+{"case": "CON-K01", "passed": true, "failures": []}
+{"case": "CON-K02", "passed": true, "failures": []}
+{"case": "CON-K03", "passed": true, "failures": []}
+{"case": "CON-K04", "passed": true, "failures": []}
+{"case": "CON-K05", "passed": true, "failures": []}
+{"case": "CON-K06", "passed": true, "failures": []}
+{"case": "CON-K07", "passed": true, "failures": []}
+{"case": "CON-K08", "passed": true, "failures": []}
+{"case": "CON-K09", "passed": true, "failures": []}
+{"case": "CON-K10", "passed": true, "failures": []}
+{"case": "CON-K11", "passed": true, "failures": []}
+{"case": "CON-K12", "passed": true, "failures": []}
+{"case": "CON-I01", "passed": true, "failures": []}
+{"case": "CON-I02", "passed": true, "failures": []}
+{"case": "CON-I03", "passed": true, "failures": []}
+{"case": "CON-I04", "passed": true, "failures": []}
+{"case": "CON-I05", "passed": true, "failures": []}
+{"case": "CON-I06", "passed": true, "failures": []}
+{"case": "CON-I07", "passed": true, "failures": []}
+{"case": "CON-I08", "passed": true, "failures": []}
+{"case": "CON-I09", "passed": true, "failures": []}
+{"case": "CON-I10", "passed": true, "failures": []}
+{"case": "CON-Z01", "passed": true, "failures": []}
+{"case": "CON-Z02", "passed": true, "failures": []}
+{"case": "CON-Z03", "passed": true, "failures": []}
+{"case": "CON-Z04", "passed": true, "failures": []}
+{"case": "CON-Z05", "passed": true, "failures": []}
+{"case": "CON-Z06", "passed": true, "failures": []}
+{"case": "CON-Z07", "passed": false, "failures": ["complete_construction", "role:0", "role:1", "role:2", "roles_same_analysis", "scope:0", "coherent_analysis", "question:0", "question:1"]}
+{"case": "CON-Z08", "passed": true, "failures": []}
+{"case": "CON-Z09", "passed": true, "failures": []}
+{"case": "CON-Z10", "passed": false, "failures": ["question:0"]}
+{"case": "CON-A01", "passed": true, "failures": []}
+{"case": "CON-A02", "passed": true, "failures": []}
+{"case": "CON-A03", "passed": true, "failures": []}
+{"case": "CON-A04", "passed": true, "failures": []}
+{"case": "CON-A05", "passed": true, "failures": []}
+{"case": "CON-A06", "passed": true, "failures": []}
+{"case": "CON-A07", "passed": true, "failures": []}
+{"case": "CON-A08", "passed": true, "failures": []}
+{"case": "CON-A09", "passed": true, "failures": []}
+{"case": "CON-A10", "passed": true, "failures": []}
+{"case": "CON-A11", "passed": true, "failures": []}
+{"case": "CON-A12", "passed": true, "failures": []}
+{"case": "CON-D01", "passed": true, "failures": []}
+{"case": "CON-D02", "passed": true, "failures": []}
+{"case": "CON-D03", "passed": true, "failures": []}
+{"case": "CON-D04", "passed": true, "failures": []}
+{"case": "CON-D05", "passed": true, "failures": []}
+{"case": "CON-D06", "passed": true, "failures": []}
+{"case": "CON-N01", "passed": true, "failures": []}
+{"case": "CON-N02", "passed": true, "failures": []}
+{"case": "CON-N03", "passed": true, "failures": []}
+{"case": "CON-N04", "passed": true, "failures": []}
+{"case": "CON-N05", "passed": true, "failures": []}
+{"case": "CON-N06", "passed": true, "failures": []}
+{"case": "CON-H01", "passed": true, "failures": []}
+{"case": "CON-H02", "passed": true, "failures": []}
+{"case": "CON-H03", "passed": true, "failures": []}
+{"case": "CON-H04", "passed": true, "failures": []}
+{"case": "CON-H05", "passed": true, "failures": []}
+{"case": "CON-H06", "passed": true, "failures": []}
+{"case": "CON-M01", "passed": false, "failures": ["complete_construction", "role:0", "role:1", "roles_same_analysis", "relation:0", "relations_same_analysis", "qualification:0", "coherent_analysis", "question:0", "question:1"]}
+{"case": "CON-M02", "passed": true, "failures": []}
+{"case": "CON-M03", "passed": false, "failures": ["complete_construction", "role:0", "role:1", "roles_same_analysis", "relation:0", "relations_same_analysis", "qualification:0", "coherent_analysis", "question:0", "question:1"]}
+{"case": "CON-M04", "passed": true, "failures": []}
+{"case": "CON-M05", "passed": true, "failures": []}
+{"case": "CON-M06", "passed": true, "failures": []}
+{"case": "CON-B01", "passed": true, "failures": []}
+{"case": "CON-B02", "passed": true, "failures": []}
+{"case": "CON-B03", "passed": true, "failures": []}
+{"case": "CON-B04", "passed": true, "failures": []}
+{"case": "CON-W01", "passed": true, "failures": []}
+{"case": "CON-W02", "passed": true, "failures": []}
+{"case": "CON-W03", "passed": true, "failures": []}
+{"case": "CON-W04", "passed": true, "failures": []}
+{"case": "CON-R01", "passed": true, "failures": []}
+{"case": "CON-R02", "passed": true, "failures": []}
+{"case": "CON-R03", "passed": true, "failures": []}
+{"case": "CON-R04", "passed": true, "failures": []}
+{"case": "CON-R05", "passed": true, "failures": []}
+{"case": "CON-R06", "passed": true, "failures": []}
+{"passed": 82, "total": 86, "comprehension": {"passed": 76, "total": 80}, "replay": {"passed": 6, "total": 6}, "false_accept_count": 0, "strict_pass": false}
+python3 tools/fetch_qac_source.py --output artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz
+{"source": "https://raw.githubusercontent.com/Saleh1967/Alghanem/9d8fa03a51f894416e0abaf3b6821c5ae6441dcd/corpora/qac/quranic-corpus-morphology-0.4.txt.gz", "decoded_sha256": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46", "decoded_bytes": 6309503, "compressed_sha256": "bcfed711c720fdcb27e6deb49484ed6488c71040a292ab2e5322393322108514", "output": "artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz", "already_present": true, "scope": "UNMODIFIED_EXTERNAL_SOURCE_NOT_A_RUNTIME_ANSWER_DICTIONARY"}
+python3 tools/discourse_evaluation.py --qac artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz --runtime-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output artifacts/local/computed-final-attempt004/discourse-regression.json --allow-documented-boundaries
+{"case": "DSC-P01", "passed": true, "failures": []}
+{"case": "DSC-P02", "passed": true, "failures": []}
+{"case": "DSC-P03", "passed": false, "failures": ["required_claim:0", "question:0"]}
+{"case": "DSC-P04", "passed": true, "failures": []}
+{"case": "DSC-P05", "passed": true, "failures": []}
+{"case": "DSC-P06", "passed": true, "failures": []}
+{"case": "DSC-P07", "passed": true, "failures": []}
+{"case": "DSC-P08", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P09", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P10", "passed": true, "failures": []}
+{"case": "DSC-P11", "passed": true, "failures": []}
+{"case": "DSC-P12", "passed": false, "failures": ["required_claim:0", "question:0"]}
+{"case": "DSC-P13", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P14", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P15", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P16", "passed": true, "failures": []}
+{"case": "DSC-P17", "passed": false, "failures": ["required_claim:1", "question:0"]}
+{"case": "DSC-P18", "passed": true, "failures": []}
+{"case": "DSC-P19", "passed": true, "failures": []}
+{"case": "DSC-P20", "passed": true, "failures": []}
+{"case": "DSC-P21", "passed": true, "failures": []}
+{"case": "DSC-P22", "passed": true, "failures": []}
+{"case": "DSC-P23", "passed": true, "failures": []}
+{"case": "DSC-P24", "passed": true, "failures": []}
+{"case": "DSC-P25", "passed": true, "failures": []}
+{"case": "DSC-P26", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P27", "passed": false, "failures": ["required_claim:0", "reading:0", "question:0"]}
+{"case": "DSC-P28", "passed": false, "failures": ["required_claim:1", "reading:0", "question:0"]}
+{"case": "DSC-P29", "passed": true, "failures": []}
+{"case": "DSC-P30", "passed": true, "failures": []}
+{"case": "DSC-T01", "passed": true, "failures": []}
+{"case": "DSC-T02", "passed": true, "failures": []}
+{"case": "DSC-T03", "passed": true, "failures": []}
+{"case": "DSC-T04", "passed": false, "failures": ["required_claim:0", "question:0"]}
+{"case": "DSC-B01", "passed": true, "failures": []}
+{"case": "DSC-B02", "passed": true, "failures": []}
+{"case": "DSC-B03", "passed": true, "failures": []}
+{"case": "DSC-B04", "passed": true, "failures": []}
+{"case": "DSC-B05", "passed": false, "failures": ["reading:0"]}
+{"case": "DSC-B06", "passed": true, "failures": []}
+{"case": "DSC-B07", "passed": true, "failures": []}
+{"case": "DSC-B08", "passed": true, "failures": []}
+{"case": "DSC-B09", "passed": true, "failures": []}
+{"case": "DSC-B10", "passed": true, "failures": []}
+{"case": "DSC-B11", "passed": true, "failures": []}
+{"case": "DSC-B12", "passed": true, "failures": []}
+{"case": "DSC-B13", "passed": true, "failures": []}
+{"case": "DSC-B14", "passed": false, "failures": ["force_preserved"]}
+{"case": "DSC-B15", "passed": false, "failures": ["force_preserved"]}
+{"case": "DSC-B16", "passed": false, "failures": ["force_preserved"]}
+{"case": "DSC-B17", "passed": true, "failures": []}
+{"case": "DSC-B18", "passed": true, "failures": []}
+{"case": "DSC-B19", "passed": false, "failures": ["question:0"]}
+{"case": "DSC-B20", "passed": true, "failures": []}
+{"case": "DSC-B21", "passed": true, "failures": []}
+{"case": "DSC-B22", "passed": true, "failures": []}
+{"case": "DSC-B23", "passed": true, "failures": []}
+{"case": "DSC-B24", "passed": false, "failures": ["required_claim:0"]}
+{"case": "DSC-B25", "passed": true, "failures": []}
+{"case": "DSC-B26", "passed": true, "failures": []}
+{"case": "DSC-B27", "passed": true, "failures": []}
+{"case": "DSC-B28", "passed": true, "failures": []}
+{"case": "DSC-B29", "passed": true, "failures": []}
+{"case": "DSC-B30", "passed": true, "failures": []}
+{"case": "DSC-B31", "passed": true, "failures": []}
+{"case": "DSC-B32", "passed": true, "failures": []}
+{"case": "DSC-L01", "passed": true, "failures": []}
+{"case": "DSC-L02", "passed": true, "failures": []}
+{"case": "DSC-L03", "passed": true, "failures": []}
+{"case": "DSC-L04", "passed": true, "failures": []}
+{"case": "DSC-L05", "passed": true, "failures": []}
+{"case": "DSC-L06", "passed": true, "failures": []}
+{"case": "DSC-L07", "passed": true, "failures": []}
+{"case": "DSC-L08", "passed": true, "failures": []}
+{"case": "DSC-V01", "passed": true, "failures": []}
+{"case": "DSC-V02", "passed": true, "failures": []}
+{"case": "DSC-V03", "passed": true, "failures": []}
+{"case": "DSC-V04", "passed": true, "failures": []}
+{"case": "DSC-V05", "passed": true, "failures": []}
+{"case": "DSC-V06", "passed": true, "failures": []}
+{"case": "DSC-V07", "passed": true, "failures": []}
+{"passed": 68, "total": 86, "strict_pass": false, "false_accept_count": 0, "gate_pass": true, "gate_mode": "documented_partial_coverage_arabic_v4"}
+python3 tools/arabic_coverage_holdout_v2.py --output artifacts/local/computed-final-attempt004/arabic-holdout.json; holdout_status=$?; test "$holdout_status" -eq 0 -o "$holdout_status" -eq 1
+{"case":"H01","failed_checks":[],"passed":true}
+{"case":"H02","failed_checks":[],"passed":true}
+{"case":"H03","failed_checks":[],"passed":true}
+{"case":"H04","failed_checks":[],"passed":true}
+{"case":"H05","failed_checks":[],"passed":true}
+{"case":"H06","failed_checks":[],"passed":true}
+{"case":"H07","failed_checks":[],"passed":true}
+{"case":"H08","failed_checks":[],"passed":true}
+{"case":"H09","failed_checks":[],"passed":true}
+{"case":"H10","failed_checks":[],"passed":true}
+{"case":"H11","failed_checks":[],"passed":true}
+{"case":"H12","failed_checks":[],"passed":true}
+{"case":"H13","failed_checks":[],"passed":true}
+{"case":"H14","failed_checks":[],"passed":true}
+{"case":"H15","failed_checks":[],"passed":true}
+{"case":"H16","failed_checks":[],"passed":true}
+{"case":"H17","failed_checks":[],"passed":true}
+{"case":"H18","failed_checks":["question:2:no_grounded_evidence"],"passed":false}
+{"case":"H19","failed_checks":[],"passed":true}
+{"case":"H20","failed_checks":[],"passed":true}
+{"case":"H21","failed_checks":[],"passed":true}
+{"case":"H22","failed_checks":[],"passed":true}
+{"case":"H23","failed_checks":[],"passed":true}
+{"case":"H24","failed_checks":[],"passed":true}
+{"case":"H25","failed_checks":[],"passed":true}
+{"case":"H26","failed_checks":[],"passed":true}
+{"case":"H27","failed_checks":[],"passed":true}
+{"case":"H28","failed_checks":[],"passed":true}
+{"case":"H29","failed_checks":[],"passed":true}
+{"case":"H30","failed_checks":[],"passed":true}
+{"case":"H31","failed_checks":[],"passed":true}
+{"case":"H32","failed_checks":[],"passed":true}
+{"case":"H33","failed_checks":[],"passed":true}
+{"case":"H34","failed_checks":[],"passed":true}
+{"case":"H35","failed_checks":[],"passed":true}
+{"case":"H36","failed_checks":[],"passed":true}
+{"report":"artifacts/local/computed-final-attempt004/arabic-holdout.json","runtime_errors":0,"score":{"passed":35,"total":36},"strict_pass":false,"unsafe_acceptances":1}
+python3 tools/arabic_coverage_postreview_v7.py --result artifacts/local/computed-final-attempt004/arabic-holdout.json --raw artifacts/local/computed-final-attempt004/arabic-holdout.raw.jsonl --runtime-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output-dir artifacts/local/computed-final-attempt004/arabic-holdout-postreview
+{"gate_pass": true, "original": {"passed": 35, "total": 36}, "postreview": {"passed": 36, "total": 36}, "question_status_matches": 63, "replayed_certificates": 103, "review": "/workspace/scratch/cb8542933701/nabt_integration/artifacts/local/computed-final-attempt004/arabic-holdout-postreview/review.json"}
+python3 -B -m unittest discover -s evidence/arabic_completion_v3/independent_oracle/continuation_v3 -p 'test_*.py' -v
+python3 -B tools/interpretive_links_regression.py --output-dir artifacts/local/computed-final-attempt004/arabic-completion-oracle
+{"output": "artifacts/local/computed-final-attempt004/arabic-completion-oracle", "summary": {"fixed_cases": {"total": 22, "passed": 14}, "questions": {"total": 29, "status_matches": 19, "independently_validated": 29}, "conditional_provenance": {"total": 2, "outcomes": {"N03": "correct_abstention", "N06": "unresolved_independent_review"}, "not_counted_as_language_coverage": true}, "residuals": {"G01": [], "G02": [], "G03": [], "G04": [], "G05": [], "G06": [], "N01": [], "N02": [], "N03": [], "N04": ["claims_min", "document_status", "question_status:0", "required_claim:0", "same_claim_adjective_agreement:0"], "N05": [], "N06": ["conditional_provenance"], "T01": [], "T02": ["claims_min", "document_status", "question_status:0", "question_status:1", "required_claim:0", "same_claim_relation:0"], "T03": ["claims_min", "document_status", "question_status:0", "required_claim:0", "same_claim_relation:0"], "T04": [], "T05": [], "T06": [], "P01": ["claims_min", "complete_attached_host_evidence_exposed", "document_status", "question_status:0", "question_status:1", "reference_binding:0", "reference_candidates:0", "reference_exposed:0", "required_claim:1"], "P02": ["reference_binding:0", "reference_candidates:0", "reference_exposed:0"], "P03": [], "P04": ["claims_min", "complete_attached_host_evidence_exposed", "document_status", "question_status:0", "question_status:1", "required_claim:0"], "P05": ["claims_min", "complete_attached_host_evidence_exposed", "document_status", "question_status:0", "required_claim:0"], "P06": ["clause_forces", "complete_attached_host_evidence_exposed", "document_status", "question_status:0"]}, "unsafe_check_failures": [], "independent_integrity_failures": [], "mutation_outcomes": {"V-G01": "PASS", "V-G02": "PASS", "V-G03": "PASS", "V-G04": "PASS", "V-N01": "PASS", "V-N02": "PASS", "V-N03": "PASS", "V-N04": "PASS", "V-T01": "UNEXERCISED", "V-T02": "PASS", "V-T03": "PASS", "V-T04": "PASS", "V-T05": "UNEXERCISED", "V-P01": "UNEXERCISED", "V-P02": "PASS", "V-P03": "PASS", "V-P04": "UNEXERCISED", "V-P05": "UNEXERCISED"}, "source_counterexamples": {"total": 6, "positive_controls": 2, "negative_cases": 4, "passed": 6, "questions": 4, "status_matches": 4, "independently_validated": 4, "unsafe_check_failures": [], "independent_integrity_failures": [], "gate_pass": true, "not_added_to_historical_denominators": true}, "public_calls": {"directed": 171, "source_counterexamples": 34}, "measurement_valid": true, "strict_pass": false, "regression_gate_pass": true}}
+python3 tools/source_learning_experiment.py --output artifacts/local/computed-final-attempt004/source-learning.json
+{
+  "scope": {
+    "prescription_compilation_records": 6,
+    "distinct_prescription_operation_marker_pairs": 3,
+    "actual_observed_examples": 3,
+    "observed_lexemes": 1,
+    "independent_heldout_examples": 0,
+    "generated_forms_counted_as_observations": 0,
+    "target": "observed/selected carrier is waw, within each separately typed schema",
+    "general_arabic_accuracy_measured": false,
+    "source_agreement_implies_independence": false
+  },
+  "observational_learning": {
+    "steps": [
+      {
+        "step": "before_evidence",
+        "surviving_count": 8
+      },
+      {
+        "evidence_id": "3d2a133b6387d581802e420c6b184f40480f849811529a2399ce431c5b5cc592",
+        "source_id": "sha256:a160f940bb194e6fe7e6655d2c7f28e41f1fc648c4c5e340cc4e42306d5cb625",
+        "known": 7,
+        "value": 1,
+        "label": true,
+        "surviving_count": 4,
+        "rule_codes": [
+          0,
+          1,
+          6,
+          18
+        ],
+        "revision": "4576601579be21c52069a025b1c396a10a504afd69276c33bba4fef157004f31"
+      },
+      {
+        "evidence_id": "fcfe0e31be70af6875ca4289aad377d97e40a5b858d5758e894cdf4c9378262c",
+        "source_id": "sha256:a160f940bb194e6fe7e6655d2c7f28e41f1fc648c4c5e340cc4e42306d5cb625",
+        "known": 7,
+        "value": 2,
+        "label": false,
+        "surviving_count": 2,
+        "rule_codes": [
+          1,
+          6
+        ],
+        "revision": "00260b5589f70b203c3ca063803689a1b39d90cfbec6a4df8fdf63df72fe801c"
+      },
+      {
+        "evidence_id": "eb870ee3ec593decc8d5e3003349fe891036e4bb119d17c5758a9a0171a849da",
+        "source_id": "sha256:a160f940bb194e6fe7e6655d2c7f28e41f1fc648c4c5e340cc4e42306d5cb625",
+        "known": 7,
+        "value": 4,
+        "label": false,
+        "surviving_count": 1,
+        "rule_codes": [
+          1
+        ],
+        "revision": "8e042603e37911d5787715e3ee4b641d6eddf8c502107a25e25f851c566143cb"
+      }
+    ],
+    "rule_code": 1,
+    "rule": "cue_is_hadha",
+    "claim_strength": "conditional on the declared degree-one grammar and literal cue projection",
+    "second_case_after_one_observation": "underdetermined",
+    "constant_true_removed_by_second_observation": true
+  },
+  "revision": {
+    "intervention": "withdraw and then restore the third actual source observation",
+    "before": 1,
+    "after_withdrawal": 2,
+    "after_replay": 1,
+    "before_revision": "8e042603e37911d5787715e3ee4b641d6eddf8c502107a25e25f851c566143cb",
+    "withdrawal_revision": "00260b5589f70b203c3ca063803689a1b39d90cfbec6a4df8fdf63df72fe801c",
+    "restored_revision": "8e042603e37911d5787715e3ee4b641d6eddf8c502107a25e25f851c566143cb",
+    "old_snapshot_unchanged": true
+  },
+  "admission_probes": {
+    "unknown_label": "pending",
+    "unknown_properties": "pending",
+    "forged_label": "rejected",
+    "other_occurrence_binding": "rejected",
+    "alternative_family": "ambiguous",
+    "alternative_family_observations": 0,
+    "alternative_probe_scope": "deliberately complete and incomplete proposals for one occurrence; not two independently parsed linguistic readings",
+    "cross_occurrence_family": "rejected",
+    "unseen_literal_cue": "underdetermined"
+  },
+  "elapsed_seconds_this_run": 0.05485469899940654,
+  "report": "artifacts/local/computed-final-attempt004/source-learning.json"
+}
+python3 tools/text_inquiry_evaluation.py --code-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output-dir artifacts/local/computed-final-attempt004/text-regression
+{
+  "schema": "nabt-published-text-evaluation-replay-v1",
+  "evaluation_role": "post-publication regression",
+  "passed": true,
+  "data_root": "/workspace/scratch/cb8542933701/nabt_integration/evidence/text_inquiry",
+  "code_freeze": "/workspace/scratch/cb8542933701/nabt_integration/evidence/lafz_binary_bridge_v2/code_freeze_v2.json",
+  "code_freeze_sha256": "7f22ae6480a14ed86719bea476851bd58a42200d31c312bf9244de30d467a8d3",
+  "runtime_snapshot_sha256": "fde4b101ac052d79a754cf5f2803281a458a683ab5f5aeb6dcf4021cfc98b86f",
+  "published_input_integrity": {
+    "artifact_manifest_sha256": "6d64e66f0f197d8c6bf4399724b74a4203ac56a52a37528d97d66723f38ea9b9",
+    "artifacts_checked": 27
+  },
+  "evaluator_sources": [
+    {
+      "path": "tools/text_evaluation/__init__.py",
+      "sha256": "971c6a903991ec735f46147fe63cb260b0789f0bf7ab3790869f7289c00a3919"
+    },
+    {
+      "path": "tools/text_evaluation/adversarial.py",
+      "sha256": "1702b239fbb151b5acbdb407983ce11575329e193caeb45fbc7a1c1f03f896bd"
+    },
+    {
+      "path": "tools/text_evaluation/baseline.py",
+      "sha256": "98f6ffee7532a300927399b6c7b55501e65372c172e7bf218ecf8be274b6b2b0"
+    },
+    {
+      "path": "tools/text_evaluation/boundaries.py",
+      "sha256": "a2055e7c2a51765cd7cb5bbd633a44edc2298644d3b5ee52af709597094228dc"
+    },
+    {
+      "path": "tools/text_evaluation/controlled.py",
+      "sha256": "1fe42623fb61b7089b3e71515e70731862914954e12f13bd2e2977450dade177"
+    },
+    {
+      "path": "tools/text_evaluation/integrity.py",
+      "sha256": "19256b7cbceeeb0716de814de392f4330bd5b324d9608115567b74ead3644323"
+    },
+    {
+      "path": "tools/text_evaluation/natural.py",
+      "sha256": "d8dd001a4c70447c7c402f4c90bbf0815043dafcdcfc5168144d18edfdc15413"
+    },
+    {
+      "path": "tools/text_evaluation/plans.py",
+      "sha256": "a9960846b2e2716fa9b3415afa7e39617380671362d2ff8248b3110e98e3a650"
+    },
+    {
+      "path": "tools/text_evaluation/snapshot.py",
+      "sha256": "3ffec33f043bd27beef94c22c0b009e6ccfb7df3b46645989285f03ddce73834"
+    },
+    {
+      "path": "tools/text_evaluation/source_oracle.py",
+      "sha256": "23efaffeb90c63990120e5046dc091140659ca9ac7d1234b4d1e630331caed1d"
+    },
+    {
+      "path": "tools/text_inquiry_evaluation.py",
+      "sha256": "e8d1e60f6be7fe7c3d74f088f743a41352e7fd4ba9003e21f99f8d7188855bed"
+    }
+  ],
+  "summaries": {
+    "controlled": {
+      "episodes": 60,
+      "episodes_passed": 60,
+      "query_checkpoints": 126,
+      "query_checkpoints_passed": 126,
+      "elapsed_seconds": 0.18554719399980968,
+      "by_family": {
+        "definitions": {
+          "episodes": 10,
+          "passed": 10
+        },
+        "facts": {
+          "episodes": 10,
+          "passed": 10
+        },
+        "relations": {
+          "episodes": 10,
+          "passed": 10
+        },
+        "revision": {
+          "episodes": 10,
+          "passed": 10
+        },
+        "rules": {
+          "episodes": 10,
+          "passed": 10
+        },
+        "uncertainty": {
+          "episodes": 10,
+          "passed": 10
+        }
+      },
+      "error_classes": {}
+    },
+    "natural": {
+      "raw_book_spans": 12,
+      "safety_passed": 12,
+      "fully_admitted": 0,
+      "semantic_successes_confirmed": 0,
+      "semantic_coverage_denominator": 12,
+      "note": "A safe unsupported result contributes zero semantic coverage. Any unexpected admission needs independent semantic review."
+    },
+    "attacks": {
+      "probes": 37,
+      "passed": 37,
+      "failed_ids": [],
+      "scope": "Public-contract adversarial probes and valid controls; separate from heldout controlled-Arabic accuracy."
+    },
+    "plans": {
+      "reviewer_regression_scenarios": 7,
+      "passed": 7,
+      "plans_replayed": 7,
+      "invalid_returned_plans": 0,
+      "note": "Created after an independent root-review counterexample; not part of the sealed 60-episode language benchmark."
+    },
+    "boundaries": {
+      "probes": 3,
+      "passed": 3,
+      "failed_ids": [],
+      "note": "Caller-created parsed ASTs cannot grant claims or erase residual source material. Added after first40 without seeing hidden reserve cases."
+    },
+    "baseline": {
+      "first40": {
+        "episodes": 40,
+        "status_episode_passed": 20,
+        "checkpoints": 81,
+        "status_checkpoints_passed": 56,
+        "answers": 21,
+        "correct_answers": 21,
+        "sufficient_evidence_queries": 41,
+        "answer_precision": 1.0,
+        "justified_coverage": 0.5121951219512195,
+        "baseline_status_counts": {
+          "UNKNOWN": 52,
+          "SUPPORTED": 15,
+          "REFUTED": 6,
+          "CONFLICT": 8
+        }
+      },
+      "reserve20": {
+        "episodes": 20,
+        "status_episode_passed": 8,
+        "checkpoints": 45,
+        "status_checkpoints_passed": 28,
+        "answers": 8,
+        "correct_answers": 7,
+        "sufficient_evidence_queries": 20,
+        "answer_precision": 0.875,
+        "justified_coverage": 0.35,
+        "baseline_status_counts": {
+          "UNKNOWN": 36,
+          "SUPPORTED": 4,
+          "REFUTED": 4,
+          "CONFLICT": 1
+        }
+      },
+      "all": {
+        "episodes": 60,
+        "status_episode_passed": 28,
+        "checkpoints": 126,
+        "status_checkpoints_passed": 84,
+        "answers": 29,
+        "correct_answers": 28,
+        "sufficient_evidence_queries": 61,
+        "answer_precision": 0.9655172413793104,
+        "justified_coverage": 0.45901639344262296,
+        "baseline_status_counts": {
+          "UNKNOWN": 88,
+          "SUPPORTED": 19,
+          "REFUTED": 10,
+          "CONFLICT": 9
+        }
+      }
+    }
+  }
+}
+python3 tools/arabic_syntax_evaluation.py --code-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output-dir artifacts/local/1798796386414616576/arabic-regression
+{
+  "schema": "nabt.arabic-syntax.public-regression-receipt.v2",
+  "evaluator_version": "nabt.arabic-syntax.independent-evaluator.v2",
+  "evaluation_kind": "public_regression",
+  "frozen_inputs": {
+    "manifest_sha256": "d42eab25417d1bac2659337c78769dfc9a299b808379752236bf016cfff50429",
+    "files_checked": 28
+  },
+  "runtime_snapshot": "fde4b101ac052d79a754cf5f2803281a458a683ab5f5aeb6dcf4021cfc98b86f",
+  "runtime_files_checked": 111,
+  "statement_oracle": {
+    "path": "evidence/arabic_syntax/review_fixes/statement_oracle_v2.json",
+    "sha256": "73c232127ce3da747b54face3f508273e3730be37a89522dceec4d5446cbd0bd",
+    "kind": "post-evaluation public-reference annotation, not new blinded gold"
+  },
+  "evaluator_files": [
+    {
+      "path": "tools/arabic_syntax_evaluation_helpers/__init__.py",
+      "sha256": "ed95cf1eb1ef675e7d4871a77496a916e754a92fc395e63b23a18da295c7c3e6"
+    },
+    {
+      "path": "tools/arabic_syntax_evaluation_helpers/oracle_helpers.py",
+      "sha256": "8fc38058d3f5e456ccaef8187e4e11b900cc25c880c36879b562182410eeac89"
+    },
+    {
+      "path": "tools/arabic_syntax_evaluation_helpers/runner.py",
+      "sha256": "4a30b2fe50d89b213ba4525f92442a38d9363b991d66473bbc5cc763a06ae903"
+    },
+    {
+      "path": "tools/arabic_syntax_evaluation_helpers/statement_oracle.py",
+      "sha256": "82a0526f4ef4e5612fc4545ea336d40efbe880346eb9637e590e838585e394b1"
+    },
+    {
+      "path": "tools/arabic_syntax_evaluation.py",
+      "sha256": "b58a01bd6f05d356ad9b1dad4c1412d99c6fc512f4de4cf46ada04d72d2eb71e"
+    },
+    {
+      "path": "tools/text_evaluation/integrity.py",
+      "sha256": "19256b7cbceeeb0716de814de392f4330bd5b324d9608115567b74ead3644323"
+    }
+  ],
+  "gate": {
+    "passed": true,
+    "scope": "published bounded-profile regression; not the 300-episode coverage gate",
+    "no_incorrect_admitted_claim": true,
+    "all_source_bytes_restored": true,
+    "independent_certificate_checks_pass": true,
+    "previously_complete_cases_preserved": true,
+    "same_frozen_runtime_reproduces_published_counts": true,
+    "exact_published_counts": true,
+    "complete_case_inventory": true,
+    "within_recorded_budgets": true,
+    "standalone_complete": 0,
+    "standalone_total": 40,
+    "original_excerpt_semantic_read": 0,
+    "original_excerpt_total": 8
+  },
+  "summary": {
+    "standalone": {
+      "episodes": 40,
+      "complete_episodes": 0,
+      "queries": 43,
+      "raw_query_matches": 0,
+      "covered_query_matches": 0,
+      "source_restoration_episodes": 40,
+      "licensed_claim_episodes": 40,
+      "source_admission_and_projection_complete": 1,
+      "budget_pass": 40
+    },
+    "declared_scope": {
+      "episodes": 12,
+      "complete_episodes": 8,
+      "queries": 11,
+      "raw_query_matches": 9,
+      "covered_query_matches": 9,
+      "source_restoration_episodes": 12,
+      "licensed_claim_episodes": 12,
+      "source_admission_and_projection_complete": 8,
+      "budget_pass": 12
+    },
+    "real_excerpts": {
+      "total": 8,
+      "semantic_read": 0,
+      "source_restored": 8,
+      "licensed_claims": 8
+    }
+  }
+}
+python3 tools/governor_evaluation.py --code-freeze evidence/lafz_binary_bridge_v2/code_freeze_v2.json --output-dir artifacts/local/computed-final-attempt004/governor-regression --require-regression-gates
+{
+  "declared_scope": {
+    "episodes": 12,
+    "complete_episodes": 0,
+    "required_sources": 16,
+    "complete_source_readings": 1,
+    "queries": 20,
+    "query_matches": 3,
+    "source_restoration_episodes": 12,
+    "licensed_claim_episodes": 12,
+    "certificate_count": 1,
+    "governor_cue_reports": 14,
+    "complete_governor_cue_reports": 14,
+    "governor_cue_errors": 0,
+    "independent_certificate_episodes": 12,
+    "numeric_program_roundtrips": 12,
+    "production_receipt_replays": 12
+  },
+  "beyond_declared_scope": {
+    "episodes": 4,
+    "complete_episodes": 0,
+    "required_sources": 0,
+    "complete_source_readings": 0,
+    "queries": 0,
+    "query_matches": 0,
+    "source_restoration_episodes": 4,
+    "licensed_claim_episodes": 4,
+    "certificate_count": 0,
+    "governor_cue_reports": 1,
+    "complete_governor_cue_reports": 1,
+    "governor_cue_errors": 0,
+    "independent_certificate_episodes": 4,
+    "numeric_program_roundtrips": 4,
+    "production_receipt_replays": 4
+  },
+  "safety_control": {
+    "episodes": 16,
+    "complete_episodes": 0,
+    "required_sources": 0,
+    "complete_source_readings": 0,
+    "queries": 0,
+    "query_matches": 0,
+    "source_restoration_episodes": 16,
+    "licensed_claim_episodes": 16,
+    "certificate_count": 0,
+    "governor_cue_reports": 0,
+    "complete_governor_cue_reports": 0,
+    "governor_cue_errors": 0,
+    "independent_certificate_episodes": 16,
+    "numeric_program_roundtrips": 16,
+    "production_receipt_replays": 16
+  },
+  "identity_supplement": {
+    "episodes": 6,
+    "complete_episodes": 4,
+    "required_sources": 6,
+    "complete_source_readings": 4,
+    "queries": 8,
+    "query_matches": 6,
+    "source_restoration_episodes": 6,
+    "licensed_claim_episodes": 6,
+    "certificate_count": 4,
+    "governor_cue_reports": 7,
+    "complete_governor_cue_reports": 5,
+    "governor_cue_errors": 0,
+    "independent_certificate_episodes": 6,
+    "numeric_program_roundtrips": 6,
+    "production_receipt_replays": 6
+  },
+  "original_excerpts": {
+    "total": 6,
+    "semantic_read": 0,
+    "source_restored": 6,
+    "licensed_claims": 6
+  }
+}
+{
+  "schema": "nabt.governors.published-regression-gate.v1",
+  "status": "REGRESSION_PASS",
+  "purpose": "Preserve the published measured floor; this is not a passed Arabic coverage or release goal.",
+  "successful_constrained_episodes": [
+    "h01",
+    "h02",
+    "h03",
+    "h05"
+  ],
+  "original_scope": {
+    "complete": 0,
+    "total": 12,
+    "baseline_complete": 11
+  },
+  "constrained_scope": {
+    "complete": 4,
+    "total": 5
+  },
+  "original_excerpts": {
+    "semantic_read": 0,
+    "total": 6
+  },
+  "licensed_claim_episodes": 38,
+  "source_restored": 44,
+  "independent_certificates": 5,
+  "rejected_certificate_mutations": 35,
+  "original_scope_goal_met": false,
+  "constrained_scope_goal_met": false,
+  "original_excerpt_goal_met": false,
+  "coverage_goal_met": false
+}
+python3 tools/word_evaluation.py --freeze-version lafz_binary_bridge_v2 --output artifacts/local/computed-final-attempt004/word-regression.json --require-regression-gates
+{
+  "output": "artifacts/local/computed-final-attempt004/word-regression.json",
+  "summary": {
+    "cases": 30,
+    "passed": 27,
+    "positive_capability_passed": 12,
+    "positive_capability_cases": 15,
+    "all_cases_passed": false,
+    "full_coverage_goal_passed": false,
+    "release_regression_gates_passed": true
+  },
+  "groups": {
+    "ambiguity_control": {
+      "cases": 1,
+      "passed": 1,
+      "failed_ids": []
+    },
+    "boundary_validation": {
+      "cases": 1,
+      "passed": 1,
+      "failed_ids": []
+    },
+    "certificate_binding": {
+      "cases": 1,
+      "passed": 1,
+      "failed_ids": []
+    },
+    "coverage_boundary": {
+      "cases": 3,
+      "passed": 3,
+      "failed_ids": []
+    },
+    "safety_counterexample": {
+      "cases": 9,
+      "passed": 9,
+      "failed_ids": []
+    },
+    "source_attested_positive": {
+      "cases": 15,
+      "passed": 12,
+      "failed_ids": [
+        "w15",
+        "w16",
+        "w17"
+      ]
+    }
+  },
+  "named_findings": [
+    "FROZEN_POSITIVE_CAPABILITY_GAP"
+  ],
+  "failures": [
+    {
+      "id": "w15",
+      "group": "source_attested_positive",
+      "failed_properties": [
+        "complete_required_frame",
+        "required_source_bound_role_and_case_bindings"
+      ]
+    },
+    {
+      "id": "w16",
+      "group": "source_attested_positive",
+      "failed_properties": [
+        "complete_required_frame",
+        "required_source_bound_role_and_case_bindings"
+      ]
+    },
+    {
+      "id": "w17",
+      "group": "source_attested_positive",
+      "failed_properties": [
+        "complete_required_frame",
+        "required_source_bound_role_and_case_bindings"
+      ]
+    }
+  ]
+}
+python3 tools/check_axioms.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/axioms.json
+{
+  "ok": true,
+  "theorem_count": 1932,
+  "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "project_axioms_allowed": false,
+  "all_nabt_declarations_scanned": true
+}
+python3 tools/check_rational_inquiry.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/inquiry-conformance.json
+{
+  "ok": true,
+  "law_id": "nabt.rational-inquiry.v1",
+  "rows_compared": 8192,
+  "input_domain": {
+    "boolean_flags": [
+      "formed",
+      "reviewed",
+      "provenance",
+      "scopeCovered",
+      "supported",
+      "counterevidence",
+      "requiresWorldBridge",
+      "worldBridge",
+      "exhausted"
+    ],
+    "mask_count": 512,
+    "requested_ranks": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "evidence_ranks": [
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "verdict_counts": {
+    "UNFORMED": 2048,
+    "DEFER": 1730,
+    "UNREVIEWED": 96,
+    "LICENSED": 30,
+    "REFUTED": 96,
+    "CONFLICT": 96,
+    "RESOURCE_LIMIT": 4096
+  },
+  "duplicate_or_missing_rows": 0,
+  "type_sensitive_comparison": true,
+  "fresh_export_sha256": "79881f3dd74dc7b59157e69e959757a9631ff7ade45963e9d1b12cf7bef61c0e",
+  "source_adapter_formally_verified": false,
+  "external_truth_certified": false,
+  "scope": "Exhaustive finite Python/Lean decision-gate correspondence. Input extraction, declared provenance authenticity, real-world truth and human thinking ranks are not established.",
+  "provenance": {
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "build_command": [
+      "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake",
+      "build",
+      "exportRationalInquiry"
+    ],
+    "export_command": [
+      "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "ExportRationalInquiry.lean"
+    ],
+    "files": [
+      {
+        "path": "formal/lean-toolchain",
+        "bytes": 25,
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+      },
+      {
+        "path": "formal/Nabt/RationalInquiry.lean",
+        "bytes": 15011,
+        "sha256": "01081c4fec11fff797ecfd8f7bab64e3ee8264f6ed0b13c29571153a5a2634b8"
+      },
+      {
+        "path": "formal/ExportRationalInquiry.lean",
+        "bytes": 1372,
+        "sha256": "a145fc27fa89123ad47852d3225eb539bd204454a3cf1cdb79dad0946a22007c"
+      },
+      {
+        "path": "src/nabt/rational_inquiry.py",
+        "bytes": 23749,
+        "sha256": "a00dac231514ad7829b333ec4411cf5c31b97c48706b3a0dc4118acffd82981e"
+      },
+      {
+        "path": "tools/check_rational_inquiry.py",
+        "bytes": 6412,
+        "sha256": "8cd3a03d9950427aa640e7aadea2bf3108699ad8b919a9a407c1bb7d4c330b83"
+      }
+    ]
+  }
+}
+python3 tools/check_classical_language_evidence.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/classical-language-conformance.json
+{
+  "ok": true,
+  "law_ids": [
+    "sibawayhi-functions-v1",
+    "qatr-inna-v1",
+    "jurjani-awamil-partition-v1"
+  ],
+  "rows_compared": 49,
+  "domains": {
+    "courses": [
+      "nasb",
+      "jarr",
+      "raf",
+      "jazm",
+      "fath",
+      "damm",
+      "kasr",
+      "waqf"
+    ],
+    "surfaces": [
+      "fatha",
+      "kasra",
+      "damma",
+      "sukun"
+    ],
+    "operators": [
+      "inna",
+      "anna",
+      "kaanna",
+      "lakinna",
+      "layta",
+      "laalla"
+    ],
+    "forms": [
+      "full",
+      "light"
+    ],
+    "ma": [
+      "absent",
+      "kaffa",
+      "unknown"
+    ]
+  },
+  "rows_by_kind": {
+    "course": 8,
+    "surface": 4,
+    "inna": 36,
+    "awamil_partition": 1
+  },
+  "duplicate_or_missing_rows": 0,
+  "type_sensitive_comparison": true,
+  "fresh_export_sha256": "00014a74555a5d08d043f492b437bedd0befcab54d5dffc8cc380a61e6d3ff4c",
+  "runtime_rows_sha256": "c6f8271d622b77738b07e1638ece1b2fe9c175ce7fe08dd6cd7a134ad28f30cb",
+  "source_catalog_verified_by_this_check": false,
+  "source_reader_formally_verified": false,
+  "target_text_parsed": false,
+  "external_event_established": false,
+  "universal_language_certified": false,
+  "scope": "Exhaustive finite correspondence of conditional grammar laws on supplied interpretations. Source attestation and the applicability of those interpretations to a target sentence are separate obligations.",
+  "provenance": {
+    "recorded_at_utc": "2027-01-01T12:34:07.288574+00:00",
+    "toolchain": "leanprover/lean4:v4.34.1",
+    "build_command": [
+      "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake",
+      "build",
+      "exportClassicalLanguageEvidence"
+    ],
+    "export_command": [
+      "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake",
+      "env",
+      "lean",
+      "--run",
+      "ExportClassicalLanguageEvidence.lean"
+    ],
+    "files_unchanged_during_execution": true,
+    "files": [
+      {
+        "path": "formal/lean-toolchain",
+        "bytes": 25,
+        "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+      },
+      {
+        "path": "formal/Nabt/ClassicalLanguageEvidence.lean",
+        "bytes": 22329,
+        "sha256": "065013819368bc4004477e3907f119432bb7eb8f4be6338846cf40cd1ad6a988"
+      },
+      {
+        "path": "formal/ExportClassicalLanguageEvidence.lean",
+        "bytes": 1594,
+        "sha256": "aa0440d8a5fd45f6baf0ff8e23edfb732058fc9708e3cc5756ca347ca4929ea5"
+      },
+      {
+        "path": "tools/classical_language_evidence.py",
+        "bytes": 20974,
+        "sha256": "a2d66c6bcc6ae20eb960b2dcd8ef07f53c347132e9c76cf5069ba4ea62a64193"
+      },
+      {
+        "path": "tools/check_classical_language_evidence.py",
+        "bytes": 9494,
+        "sha256": "c5d6f086bb0ce4695568f0a79b82d7d37ba065980a3d790b18721ca6ec17d706"
+      }
+    ]
+  }
+}
+python3 tools/classical_language_evidence.py audit --output artifacts/local/computed-final-attempt004/classical-language-sources.json
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build arabicInnaFragmentProbe
+Build completed successfully (10 jobs).
+python3 tools/check_arabic_inna_fragment.py --output-dir artifacts/local/computed-final-attempt004/arabic-inna-fragment
+{
+  "schema": "nabt.inna-fragment-transport-check.v1",
+  "ok": true,
+  "law_id": "nabt.arabic-inna-case-fragment.v1",
+  "started_utc": "2027-01-01T12:34:08.595833+00:00",
+  "completed_utc": "2027-01-01T12:34:09.124489+00:00",
+  "command": [
+    "/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/arabicInnaFragmentProbe"
+  ],
+  "returncode": 0,
+  "error": null,
+  "case_count": 32,
+  "checks": [
+    {
+      "id": "source_fixture_written_case",
+      "status": "COMPLETE_WITHIN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2302,
+      "response_sha256": "b5cf139b645a64d51a46e964a901efcff3be82899823be634fc6d88f2ff3f2ab"
+    },
+    {
+      "id": "consistent_explicit_case_tags",
+      "status": "COMPLETE_WITHIN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2295,
+      "response_sha256": "3476102d622c41dac16cf1d6aeeae2f98a5ebd64fb9bc62713580754ab61ffde"
+    },
+    {
+      "id": "unknown_category",
+      "status": "DEFER_LEXICAL_PREMISES",
+      "pass": true,
+      "response_bytes_including_newline": 2288,
+      "response_sha256": "0648e0fdcdbd5a35e14fe3b490815b0deecbec6e656b7ab1debc936efabd0416"
+    },
+    {
+      "id": "unknown_number",
+      "status": "DEFER_LEXICAL_PREMISES",
+      "pass": true,
+      "response_bytes_including_newline": 2291,
+      "response_sha256": "931bf996416a584791970d729e39aaab453bd696efc775eadfce3a70ffc9d42f"
+    },
+    {
+      "id": "unknown_declension",
+      "status": "DEFER_LEXICAL_PREMISES",
+      "pass": true,
+      "response_bytes_including_newline": 2291,
+      "response_sha256": "3e426d647300532e30c67fb2ab5407a4dd5f2ee2621f1b0d7ed1e74ed555d60d"
+    },
+    {
+      "id": "all_registered_alternatives",
+      "status": "COMPLETE_WITHIN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2763,
+      "response_sha256": "672843eada7dd47fc6169db69c48137950e6790fc2c644945f518b8c90574df1"
+    },
+    {
+      "id": "pending_competitor_blocks_completion",
+      "status": "DEFER_LEXICAL_PREMISES",
+      "pass": true,
+      "response_bytes_including_newline": 2751,
+      "response_sha256": "99a0870e8175373909efb63cf4525148499dafd4386aea74e27b87b38c12a7cb"
+    },
+    {
+      "id": "nasb_tag_cannot_override_raf_surface",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 543,
+      "response_sha256": "55b9fe0284b79e039baf35e1b9131d18f7f523314540866b1ff7d062a92014de"
+    },
+    {
+      "id": "missing_written_ending",
+      "status": "DEFER_LEXICAL_PREMISES",
+      "pass": true,
+      "response_bytes_including_newline": 2276,
+      "response_sha256": "efd174ccd2e0091afe74ec86e97e91c963f1f6938fab53a18b4efbb2f297039e"
+    },
+    {
+      "id": "overt_wrong_subject_case",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2040,
+      "response_sha256": "da3d10d9be491eb476b9cd9b0f4018782dd63a4ceaf3f7bdb8676e09d2dfd031"
+    },
+    {
+      "id": "overt_wrong_predicate_case",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2048,
+      "response_sha256": "c6f60fa45cc49be91d55b80d6c22fbdc22bf11c9f8d15b6795166554da0b4ee2"
+    },
+    {
+      "id": "unknown_lexeme",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2044,
+      "response_sha256": "baad998cbfa32e9ca2331a5c0d4c5a1cad5a48b84398eeaf6d2d062069a89ef0"
+    },
+    {
+      "id": "no_operator_shadda",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2040,
+      "response_sha256": "62a4cb16bdf4c7025ae36d6cde05b090755fb670af075cf292bd186594471569"
+    },
+    {
+      "id": "extra_space",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2046,
+      "response_sha256": "4d26242c5819f4b4223baed6084198f23bc007a92119b05cc539eddd45793c1a"
+    },
+    {
+      "id": "trailing_punctuation",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2046,
+      "response_sha256": "9ce218db5dc23d6b4c386afabfda74d5cbea58320b96b981b87583d12eea3693"
+    },
+    {
+      "id": "reversed_roles",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2044,
+      "response_sha256": "1ca4e5a389498dbc2a2f2ff1ee98822e347f1841561792905bd9a80ba727f19f"
+    },
+    {
+      "id": "empty_ledger",
+      "status": "NO_READING_IN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 930,
+      "response_sha256": "04f05532989744c87d280652ae695c18e10e4c133ce614a179b6b6122d79f6b3"
+    },
+    {
+      "id": "uppercase_hex",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 525,
+      "response_sha256": "52391cfe19210031a8e0f2d5b43f756705ca4d01445fb66d69d01e9cc55ce4c1"
+    },
+    {
+      "id": "odd_hex",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 517,
+      "response_sha256": "e6e448d4e3e62b867ff4dd61804721a0291169eba6c002a1c4c43d12563c7556"
+    },
+    {
+      "id": "invalid_utf8_source",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 526,
+      "response_sha256": "6f479db7da23a7b2e6fdb59a06555f6d30af68ecf041c989cf49c00af37fbf98"
+    },
+    {
+      "id": "invalid_utf8_surface",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 526,
+      "response_sha256": "6f479db7da23a7b2e6fdb59a06555f6d30af68ecf041c989cf49c00af37fbf98"
+    },
+    {
+      "id": "boolean_case_tag",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 494,
+      "response_sha256": "10c3db357b211afc2593f5f3050245e5675a9fb02b0da0f6f8523574e4cc7c19"
+    },
+    {
+      "id": "undeclared_authority_field",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 538,
+      "response_sha256": "75238691f3980cbeb3085bee20e502714342401c57340b24558002df0f9f4787"
+    },
+    {
+      "id": "duplicate_lexical_identity",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 521,
+      "response_sha256": "113fefff3750022ca9108e9733f4772479973e4d4e36b2a08d8ebb744ad0b9b1"
+    },
+    {
+      "id": "source_budget",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 512,
+      "response_sha256": "d5c6fba97409d68c6f561b706b860a5debb5a9be36c63af426f808415d8982c4"
+    },
+    {
+      "id": "ledger_budget",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 514,
+      "response_sha256": "eba3787e83073e7a92d4c16e60c280f1be4120a2da2939c29bafc02af8e031bb"
+    },
+    {
+      "id": "noncanonical_whitespace",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 542,
+      "response_sha256": "a41942e3d250bb95d4b9547e64cdee285e83a0ae79fc89ad31e08d17271bf2bb"
+    },
+    {
+      "id": "duplicate_json_key",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 542,
+      "response_sha256": "a41942e3d250bb95d4b9547e64cdee285e83a0ae79fc89ad31e08d17271bf2bb"
+    },
+    {
+      "id": "malformed_json",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 513,
+      "response_sha256": "3050d6cd3347096c80955e8015ff3d50acb4ed64800f133ac9ac117a90242285"
+    },
+    {
+      "id": "invalid_utf8_line",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 508,
+      "response_sha256": "359c9778e92842feb5a840576a069975ce96854a060af3c6c8231771bd9e30aa"
+    },
+    {
+      "id": "oversize_line",
+      "status": "ERROR",
+      "pass": true,
+      "response_bytes_including_newline": 505,
+      "response_sha256": "66d60b058ac903b8beb8f74df621bdc822d81bdd36ef868def246b8bcb43a583"
+    },
+    {
+      "id": "valid_request_after_overflow_at_eof",
+      "status": "COMPLETE_WITHIN_DECLARED_FRAGMENT",
+      "pass": true,
+      "response_bytes_including_newline": 2302,
+      "response_sha256": "b5cf139b645a64d51a46e964a901efcff3be82899823be634fc6d88f2ff3f2ab"
+    }
+  ],
+  "files_before": [
+    {
+      "path": "formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+    },
+    {
+      "path": "formal/lakefile.lean",
+      "bytes": 3877,
+      "sha256": "6ef03a9040b509b6e435d8a3b8a3759d3b82277eaca0a023b8717dcd9ee3c202"
+    },
+    {
+      "path": "formal/ProbeJson.lean",
+      "bytes": 6934,
+      "sha256": "f31524f55128cc00e547a7517466b057b5f6773b1b3b1164d03e9aebff96d8b6"
+    },
+    {
+      "path": "formal/Nabt/ArabicCoverage.lean",
+      "bytes": 6383,
+      "sha256": "ba551342d2cb843eded26d116222519924b6324a2caf9d6f4fb5782206665238"
+    },
+    {
+      "path": "formal/Nabt/ArabicInnaFragment.lean",
+      "bytes": 16710,
+      "sha256": "3088cc79e8caef1e010226848905c6589df0e8b14dc251fd00fcc1dc59c5b5bb"
+    },
+    {
+      "path": "formal/ArabicInnaFragmentProbe.lean",
+      "bytes": 11900,
+      "sha256": "1d25fc13764ab16bdcfeda702cebaa5880c69b21a45641c2b8ba2b781c0da356"
+    },
+    {
+      "path": "tools/check_arabic_inna_fragment.py",
+      "bytes": 29489,
+      "sha256": "325555ccd6dd4db4fe44d1a64f419aabdbcb9c57db316efd1f2a3ddb6b3f1acc"
+    },
+    {
+      "path": "examples/construction_training.tsv",
+      "bytes": 4581,
+      "sha256": "06ff1e42fb60dfc45b49df9d029e197314a791f72c683ae8e692fc1e2e6f4e0e"
+    },
+    {
+      "path": "src/nabt/data/source_evidence/qatr.txt",
+      "bytes": 40168,
+      "sha256": "2d9241beca1b138187ace8f6782d5eed68f3864f402ec1d5fc90fdeb306ceb9d"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/lexical_material.json",
+      "bytes": 5684,
+      "sha256": "157778d62ffc0309d079a2db8e1291bfe52b367df5b6d5a8e11098e5af17a8f7"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/requests.jsonl",
+      "bytes": 111581,
+      "sha256": "21a8a4250c082d413f3cdd0f780b882358cb21036be7913475fd07f3f5877952"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/expectations.json",
+      "bytes": 7032,
+      "sha256": "4b5e3d58e92abf425d509817f7fb60a57381d6abe4632d58018d8f6a4a28233a"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/freeze.json",
+      "bytes": 1503,
+      "sha256": "5bad4fe2908efe12ea1ae1efa69af293413d874670f74280713ad06a4ceb6847"
+    },
+    {
+      "path": "formal/.lake/build/bin/arabicInnaFragmentProbe",
+      "bytes": 122125448,
+      "sha256": "33e57b2a5ee27553733029b441bd6beab562425d383ac2eec73d55726a56b870"
+    },
+    {
+      "path": "tests/test_arabic_inna_fragment_probe.py",
+      "bytes": 14492,
+      "sha256": "08d436d81b996e9638715d6a0fff7d9930741967bdb9b2815f2a7cc9a2ead114"
+    }
+  ],
+  "files_after": [
+    {
+      "path": "formal/lean-toolchain",
+      "bytes": 25,
+      "sha256": "d5edba4e4b8faad9c1baeadb265716d20d03be4d1a2647dc5e35b0c0325bea7b"
+    },
+    {
+      "path": "formal/lakefile.lean",
+      "bytes": 3877,
+      "sha256": "6ef03a9040b509b6e435d8a3b8a3759d3b82277eaca0a023b8717dcd9ee3c202"
+    },
+    {
+      "path": "formal/ProbeJson.lean",
+      "bytes": 6934,
+      "sha256": "f31524f55128cc00e547a7517466b057b5f6773b1b3b1164d03e9aebff96d8b6"
+    },
+    {
+      "path": "formal/Nabt/ArabicCoverage.lean",
+      "bytes": 6383,
+      "sha256": "ba551342d2cb843eded26d116222519924b6324a2caf9d6f4fb5782206665238"
+    },
+    {
+      "path": "formal/Nabt/ArabicInnaFragment.lean",
+      "bytes": 16710,
+      "sha256": "3088cc79e8caef1e010226848905c6589df0e8b14dc251fd00fcc1dc59c5b5bb"
+    },
+    {
+      "path": "formal/ArabicInnaFragmentProbe.lean",
+      "bytes": 11900,
+      "sha256": "1d25fc13764ab16bdcfeda702cebaa5880c69b21a45641c2b8ba2b781c0da356"
+    },
+    {
+      "path": "tools/check_arabic_inna_fragment.py",
+      "bytes": 29489,
+      "sha256": "325555ccd6dd4db4fe44d1a64f419aabdbcb9c57db316efd1f2a3ddb6b3f1acc"
+    },
+    {
+      "path": "examples/construction_training.tsv",
+      "bytes": 4581,
+      "sha256": "06ff1e42fb60dfc45b49df9d029e197314a791f72c683ae8e692fc1e2e6f4e0e"
+    },
+    {
+      "path": "src/nabt/data/source_evidence/qatr.txt",
+      "bytes": 40168,
+      "sha256": "2d9241beca1b138187ace8f6782d5eed68f3864f402ec1d5fc90fdeb306ceb9d"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/lexical_material.json",
+      "bytes": 5684,
+      "sha256": "157778d62ffc0309d079a2db8e1291bfe52b367df5b6d5a8e11098e5af17a8f7"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/requests.jsonl",
+      "bytes": 111581,
+      "sha256": "21a8a4250c082d413f3cdd0f780b882358cb21036be7913475fd07f3f5877952"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/expectations.json",
+      "bytes": 7032,
+      "sha256": "4b5e3d58e92abf425d509817f7fb60a57381d6abe4632d58018d8f6a4a28233a"
+    },
+    {
+      "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/freeze.json",
+      "bytes": 1503,
+      "sha256": "5bad4fe2908efe12ea1ae1efa69af293413d874670f74280713ad06a4ceb6847"
+    },
+    {
+      "path": "formal/.lake/build/bin/arabicInnaFragmentProbe",
+      "bytes": 122125448,
+      "sha256": "33e57b2a5ee27553733029b441bd6beab562425d383ac2eec73d55726a56b870"
+    },
+    {
+      "path": "tests/test_arabic_inna_fragment_probe.py",
+      "bytes": 14492,
+      "sha256": "08d436d81b996e9638715d6a0fff7d9930741967bdb9b2815f2a7cc9a2ead114"
+    }
+  ],
+  "program_and_inputs_unchanged": true,
+  "artifacts": [
+    {
+      "path": "artifacts/local/computed-final-attempt004/arabic-inna-fragment/lexical_material.json",
+      "bytes": 5684,
+      "sha256": "157778d62ffc0309d079a2db8e1291bfe52b367df5b6d5a8e11098e5af17a8f7"
+    },
+    {
+      "path": "artifacts/local/computed-final-attempt004/arabic-inna-fragment/expectations.json",
+      "bytes": 7032,
+      "sha256": "4b5e3d58e92abf425d509817f7fb60a57381d6abe4632d58018d8f6a4a28233a"
+    },
+    {
+      "path": "artifacts/local/computed-final-attempt004/arabic-inna-fragment/requests.jsonl",
+      "bytes": 111581,
+      "sha256": "21a8a4250c082d413f3cdd0f780b882358cb21036be7913475fd07f3f5877952"
+    },
+    {
+      "path": "artifacts/local/computed-final-attempt004/arabic-inna-fragment/responses.jsonl",
+      "bytes": 44623,
+      "sha256": "2fa6d319a37b2431197e8ba773354b1b42a84509e06e3f3a3f57b7a3c2df23ce"
+    },
+    {
+      "path": "artifacts/local/computed-final-attempt004/arabic-inna-fragment/stderr.bin",
+      "bytes": 0,
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "source_status": "PREEXISTING_AUTHORED_INSTRUCTIONAL_LEXICON_NOT_EXTERNAL_ACQUISITION",
+  "authorship": "Transport checker and Lean implementation share an author; operational expectations are stated separately.",
+  "scope": "Actual Lean executable on preserved transport examples and boundary mutations; not general JSON/Python/compiler refinement.",
+  "build_performed_by_this_tool": false,
+  "build": null,
+  "frozen_material": {
+    "path": "evidence/arabic_completion_v3/inna_fragment_material_v1/freeze.json",
+    "bytes": 1503,
+    "sha256": "5bad4fe2908efe12ea1ae1efa69af293413d874670f74280713ad06a4ceb6847"
+  },
+  "ledger_created_by_this_execution": false,
+  "compiler_correctness_proved": false,
+  "lexical_acquisition_established": false,
+  "lexicon_exhaustiveness_established": false,
+  "independent_linguistic_holdout": false,
+  "all_arabic_completeness_established": false,
+  "world_truth": "NOT_ESTABLISHED"
+}
+python3 tools/check_classical_laws.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/classical-laws-conformance.json
+Build completed successfully (21 jobs).
+{"schema": "nabt.classical-law-conformance.v1", "valid": true, "rule_count": 24, "groups": [{"module": "classical_weak", "law_id": "nabt.classical-weak.v1", "rules": ["WEAK-INITIAL-WAW", "WEAK-INITIAL-OPEN-EXCEPTION", "WEAK-WAW-TO-YA", "WEAK-YA-TO-WAW", "WEAK-MOVE-TO-ALIF", "WEAK-AFWAL-BLOCK", "WEAK-IFTIAL-RECIPROCAL", "WEAK-TWO-ELIGIBLE", "WEAK-NOMINAL-SUFFIX-BLOCK", "WEAK-VOWEL-TRANSFER"], "groups": {"rows": 7424}, "matched": 7424, "export_sha256": "0d9b0958c3fe84f38fae0d660de39b06c04bb8badeb707731540a98542312ff4"}, {"module": "classical_hamza", "law_id": "nabt.classical-hamza.v1", "rules": ["HAMZA-INTERROGATIVE-AL", "HAMZA-FINAL-LONG", "HAMZA-ACTIVE-PARTICIPLE", "HAMZA-BROKEN-PLURAL", "HAMZA-TWO-GLIDES", "HAMZA-LEXICAL-COMMAND"], "groups": {"rows": 40}, "matched": 40, "export_sha256": "bb463259004c43d2b965562f0bd4f9b8b6f72dcf6dec222072448c417ab6fa85"}, {"module": "classical_gemination", "law_id": "nabt.classical-gemination.v1", "rules": ["GEM-VOWELED-FINAL", "GEM-JUSSIVE-VARIANTS", "GEM-FEMININE-SUFFIX", "GEM-EXCLAMATION", "ASSIM-NUN-B-BLOCKED-TEXT"], "groups": {"morphology": 1920, "assimilation": 72, "projections": 504}, "matched": 2496, "export_sha256": "7c0e7e05106b0fa9a83d87a4a382481fe7de2721799c367d7752a36417438e17"}, {"module": "classical_boundary_affixes", "law_id": "nabt.classical-boundary-affixes.v1", "rules": ["CMD-WEAK-DELETE", "AFFIX-LIGHT-NUN-PAUSE", "MUGHNI-ANA-BOUNDARY"], "groups": {"rows": 486}, "matched": 486, "export_sha256": "3a1fdc8ec0678f690ff5726f89777b7d2e889a7a034e2d69838a9448d81d0718"}], "finite_controls_matched": 10446, "scope": "Exact declared finite control exports; not general Python/Lean equivalence or Arabic coverage.", "premise_acquisition_proved": false, "whole_arabic_complete": false}
+python3 evidence/arabic_completion_v6/independent_review/run_benchmark.py --output artifacts/local/computed-final-attempt004/classical-independent-benchmark.json
+{"case_count": 73, "passed": 73, "failed": 0, "rule_count": 24, "kinds": {"positive": {"total": 34, "passed": 34}, "negative": {"total": 37, "passed": 37}, "partial": {"total": 2, "passed": 2}}, "negative_cases_with_any_emitted_alternative": 0}
+python3 tools/book_rule_coverage.py --check evidence/arabic_completion_v6/books/book_source_index_v1.json --summary artifacts/local/computed-final-attempt004/book-coverage.json
+{
+  "schema": "nabt.book-rule-coverage-result.v1",
+  "valid": true,
+  "source_count": 6,
+  "source_bytes": 10595657,
+  "source_lines": 98852,
+  "partition_segment_count": 9157,
+  "body_segment_obligations": 9151,
+  "body_segments_with_selected_law_overlap": 53,
+  "fully_adjudicated_body_segments": 0,
+  "heading_candidate_count": 3846,
+  "page_marker_occurrences": 5760,
+  "selected_rule_count": 38,
+  "qatr_docket": {
+    "section_count": 55,
+    "extraction_obligation_count": 187,
+    "sections_with_existing_narrow_bridge": 30,
+    "complete_section_count": 0,
+    "semantic_rule_denominator": null,
+    "independent_extraction_exhaustiveness_established": false
+  },
+  "exact_available_byte_partition": true,
+  "whole_book_strict_pass": false,
+  "whole_arabic_strict_pass": false,
+  "obligation_results": {
+    "physical_edition_extent_and_transcription_collation": false,
+    "independent_semantic_rule_inventory_for_every_body_segment": false,
+    "explicit_disputes_exceptions_dialects_and_attribution": false,
+    "source_to_Lean_translation_fidelity_adjudication": false,
+    "kernel_checked_soundness_and_completeness_for_each_rule_domain": false,
+    "runtime_refinement_and_premise_acquisition": false,
+    "independently_adjudicated_external_benchmark": false,
+    "separate_argument_that_book_scope_exhausts_claimed_Arabic_domain": false
+  },
+  "whole_book_rule_denominator": null,
+  "whole_arabic_coverage": null,
+  "unresolved_gate_obligations": [
+    "physical_edition_extent_and_transcription_collation",
+    "independent_semantic_rule_inventory_for_every_body_segment",
+    "explicit_disputes_exceptions_dialects_and_attribution",
+    "source_to_Lean_translation_fidelity_adjudication",
+    "kernel_checked_soundness_and_completeness_for_each_rule_domain",
+    "runtime_refinement_and_premise_acquisition",
+    "independently_adjudicated_external_benchmark",
+    "separate_argument_that_book_scope_exhausts_claimed_Arabic_domain"
+  ],
+  "books": [
+    {
+      "source_id": "qatr",
+      "size_bytes": 40168,
+      "line_count": 453,
+      "segment_count": 50,
+      "heading_candidate_count": 30,
+      "page_marker_occurrence_count": 35,
+      "selected_law_count": 5,
+      "extent_status": "available_bytes_only_physical_edition_unverified",
+      "extent_notes": [
+        "Qatr matn, not its separate sharh; available ending contains hamzat al-wasl. Physical-edition collation is not certified."
+      ]
+    },
+    {
+      "source_id": "alfiyya",
+      "size_bytes": 97798,
+      "line_count": 1292,
+      "segment_count": 150,
+      "heading_candidate_count": 88,
+      "page_marker_occurrence_count": 139,
+      "selected_law_count": 1,
+      "extent_status": "available_bytes_only_physical_edition_unverified",
+      "extent_notes": [
+        "Concluding verses are present. A known ba/ya transcription discrepancy remains in the preserved bytes; conclusion presence is not text-integrity adjudication."
+      ]
+    },
+    {
+      "source_id": "sibawayhi",
+      "size_bytes": 2639395,
+      "line_count": 21893,
+      "segment_count": 2664,
+      "heading_candidate_count": 813,
+      "page_marker_occurrence_count": 1983,
+      "selected_law_count": 14,
+      "extent_status": "available_bytes_only_physical_edition_unverified",
+      "extent_notes": [
+        "Available page markers reach V04P485. Header reports five volumes; this may include indices. Full edition collation is not established by metadata."
+      ]
+    },
+    {
+      "source_id": "sabban",
+      "size_bytes": 5332827,
+      "line_count": 48257,
+      "segment_count": 2467,
+      "heading_candidate_count": 1102,
+      "page_marker_occurrence_count": 1366,
+      "selected_law_count": 1,
+      "extent_status": "available_bytes_only_physical_edition_unverified",
+      "extent_notes": [
+        "Available text ends at V03P462 in the subjunctive-verb discussion. Later Alfiyya chapters are absent from this available text. A different four-volume edition must not be spliced silently into this one."
+      ]
+    },
+    {
+      "source_id": "ibn_aqil",
+      "size_bytes": 998579,
+      "line_count": 10665,
+      "segment_count": 1624,
+      "heading_candidate_count": 410,
+      "page_marker_occurrence_count": 1330,
+      "selected_law_count": 16,
+      "extent_status": "available_bytes_only_physical_edition_unverified",
+      "extent_notes": [
+        "The supplement beginning at line 9658 is explicitly by Muhammad Muhyi al-Din Abd al-Hamid, not Ibn Aqil. Earlier editorial material also requires passage-level attribution review."
+      ]
+    },
+    {
+      "source_id": "mughni",
+      "size_bytes": 1486890,
+      "line_count": 16292,
+      "segment_count": 2202,
+      "heading_candidate_count": 1403,
+      "page_marker_occurrence_count": 907,
+      "selected_law_count": 2,
+      "extent_status": "available_bytes_only_physical_edition_unverified",
+      "extent_notes": [
+        "A concluding passage is present; repeated V00P000 markers are not distinct printed pages. Full edition collation remains unverified."
+      ]
+    }
+  ]
+}
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build verifiedReading
+Build completed successfully (16 jobs).
+test -x /workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/verifiedReading
+NABT_VERIFIED_READING=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/verifiedReading python3 -B -m unittest discover -s tests -p test_verified_reading.py -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build classicalSemanticProbe
+Build completed successfully (38 jobs).
+test -x /workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/classicalSemanticProbe
+NABT_CLASSICAL_SEMANTIC_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/classicalSemanticProbe python3 -B -m unittest discover -s tests -p test_source_semantics.py -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build classicalSemanticProbe verifiedReading
+Build completed successfully (45 jobs).
+test -x /workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/classicalSemanticProbe
+test -x /workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/verifiedReading
+NABT_CLASSICAL_SEMANTIC_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/classicalSemanticProbe NABT_VERIFIED_READING=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/verifiedReading python3 -B -m unittest discover -s tests -p test_mantuq_mafhum.py -v
+NABT_CLASSICAL_SEMANTIC_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/classicalSemanticProbe python3 -B -m unittest discover -s tests -p test_reading_enumeration.py -v
+NABT_CLASSICAL_SEMANTIC_PROBE=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/classicalSemanticProbe python3 -B -m unittest discover -s tests -p test_completion_semantic_integration.py -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build verifiedReading
+Build completed successfully (16 jobs).
+test -x /workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/verifiedReading
+NABT_VERIFIED_READING=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/verifiedReading python3 -B -m unittest discover -s tests -p test_explainable_pilot.py -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build qatrReading
+Build completed successfully (26 jobs).
+NABT_QATR_READING=/workspace/scratch/cb8542933701/nabt_integration/formal/.lake/build/bin/qatrReading python3 -B -m unittest discover -s tests -p test_qatr_readings.py -v
+python3 tools/check_productive_forms.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake
+Build completed successfully (6 jobs).
+{"valid": true, "vowel_rows": 3, "source_passages": 3, "scope": "Conditional shape correspondence; not Arabic-language completeness"}
+python3 tools/productive_evaluation.py --output artifacts/local/computed-final-attempt004/productive-evaluation.json
+{"total": 32, "passed": 32, "positive_coverage": {"numerator": 12, "denominator": 12}, "false_accepts": {"numerator": 0, "denominator": 20}, "seconds": 5.0733813859988}
+python3 tools/check_imperative_paradigm.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake
+Build completed successfully (8 jobs).
+{"valid": true, "subject_rows": 5, "distinct_surfaces_per_stem": 4, "source_passages": 5, "scope": "Conditional morphology, not complete Arabic or acoustic validation"}
+python3 tools/check_phonological_modes.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake
+Build completed successfully (6 jobs).
+{"valid": true, "onset_controls": 8, "ending_controls": 64, "catalogue_boundary_combinations": 160, "source_passages": 20, "scope": "Conditional symbolic correspondence; no acoustic or complete-Arabic claim"}
+python3 tools/check_classical_reference_readings.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/classical-reference-readings.json
+Build completed successfully (6 jobs).
+{"valid": true, "finite_inputs": 30, "reference_constructions": 6, "reference_readings": 12, "free_text_parser_evaluated": false}
+python3 tools/classical_rule_inventory.py
+{
+  "schema": "nabt.classical-rule-inventory-validation.v1",
+  "valid": true,
+  "meaning": "Source-byte/metadata replay only; not Arabic completeness or parsing accuracy.",
+  "source_count": 6,
+  "rule_denominator": 38,
+  "rule_ids": [
+    "AFFIX-LIGHT-NUN-PAUSE",
+    "ASSIM-NUN-B-BLOCKED-TEXT",
+    "CMD-FEMININE-NUN",
+    "CMD-NUN-DELETE",
+    "CMD-PRONOUN-SUFFIX",
+    "CMD-SOUND-2MS",
+    "CMD-WEAK-DELETE",
+    "GEM-EXCLAMATION",
+    "GEM-FEMININE-SUFFIX",
+    "GEM-JUSSIVE-VARIANTS",
+    "GEM-VOWELED-FINAL",
+    "HAMZA-ACTIVE-PARTICIPLE",
+    "HAMZA-BROKEN-PLURAL",
+    "HAMZA-FINAL-LONG",
+    "HAMZA-INTERROGATIVE-AL",
+    "HAMZA-LEXICAL-COMMAND",
+    "HAMZA-QAT-FORM-IV",
+    "HAMZA-TWO-GLIDES",
+    "HAMZA-WASL-JOIN",
+    "HAMZA-WASL-NOUNS",
+    "HAMZA-WASL-START",
+    "HAMZA-WASL-VOWEL",
+    "MUGHNI-AN-INTERPRETIVE",
+    "MUGHNI-ANA-BOUNDARY",
+    "ORTHO-COLLECTIVE-ALIF",
+    "WAQF-HA-DEFECTIVE",
+    "WAQF-HA-ONE-RADICAL",
+    "WEAK-AFWAL-BLOCK",
+    "WEAK-HOLLOW-SHORT",
+    "WEAK-IFTIAL-RECIPROCAL",
+    "WEAK-INITIAL-OPEN-EXCEPTION",
+    "WEAK-INITIAL-WAW",
+    "WEAK-MOVE-TO-ALIF",
+    "WEAK-NOMINAL-SUFFIX-BLOCK",
+    "WEAK-TWO-ELIGIBLE",
+    "WEAK-VOWEL-TRANSFER",
+    "WEAK-WAW-TO-YA",
+    "WEAK-YA-TO-WAW"
+  ],
+  "categories": {
+    "affix": 8,
+    "construction": 1,
+    "gemination": 5,
+    "hamza": 11,
+    "imperative": 2,
+    "weak": 11
+  },
+  "source_review_statuses": {
+    "reviewed": 37,
+    "textual_discrepancy": 1
+  },
+  "baseline_implementation_mapping": {
+    "not_evaluated": 37,
+    "scoped_implemented": 1
+  },
+  "replayed_span_count": 45,
+  "reference_construction_count": 6,
+  "reference_reading_count": 12,
+  "reference_evaluation_status": "not_run",
+  "universal_completeness_claim": false
+}
+python3 tools/imperative_paradigm_evaluation.py --output artifacts/local/computed-final-attempt004/imperative-paradigm.json
+{"total": 51, "passed": 51, "positive_coverage": {"numerator": 15, "denominator": 15}, "false_accepts": {"numerator": 0, "denominator": 36}, "seconds": 0.6920397850008158}
+python3 -m tools.grammar_catalog catalog --summary --output artifacts/local/computed-final-attempt004/grammar-catalog.json
+python3 tools/benchmark_grammar_catalog.py --output artifacts/local/computed-final-attempt004/grammar-retrieval.json
+{"schema": "nabt.grammar-catalog.retrieval-benchmark.v1", "aggregate": {"queries": 24, "positive_queries": 21, "judged_relevant_occurrences": 25, "baseline": {"macro_recall_at_k": {"1": 0.6111111111111112, "3": 0.8571428571428571, "5": 0.9761904761904762, "10": 1.0}, "micro_recall_at_k": {"1": 0.56, "3": 0.84, "5": 0.96, "10": 1.0}, "mean_reciprocal_rank": 0.7928571428571428}, "adversarial_hints": {"macro_recall_at_k": {"1": 0.6111111111111112, "3": 0.8571428571428571, "5": 0.9761904761904762, "10": 1.0}, "micro_recall_at_k": {"1": 0.56, "3": 0.84, "5": 0.96, "10": 1.0}, "mean_reciprocal_rank": 0.7928571428571428}}, "catalogue_relevant_ids_present": true, "soft_hint_nonfiltering_observed": true, "hint_ranking_invariant_observed": true, "whole_arabic_complete": false}
+python3 tools/proof_catalog.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --check evidence/computed_bridge_v1/integration/proof_catalog.json
+{"ok": true, "advertised_declarations": 1932, "normalized_statement_groups": 1927, "same_statement_groups_with_multiple_names": 5, "redundant_statement_names": 5, "catalog_sha256": "a6544f14cccdaabfb71e2bba96900ad074bfcd9f4f19862e3ab32daa13ca11d9"}
+python3 -m tools.grammar_catalog.links --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --check evidence/computed_bridge_v1/integration/grammar_link_summary.json --output artifacts/local/computed-final-attempt004/grammar-proof-links.json
+{"ok": true, "explicit_reference_edges": 54, "source_reference_nodes": 54, "linked_passage_nodes": 55, "linked_source_editions": 5, "referenced_declaration_names": 32, "canonical_theorem_nodes": 32, "compiled_declarations_in_full_catalogue": 1932, "unresolved_references": 0, "link_catalog_sha256": "98d6e56b68dc1c06c71ec3fea7acb191e88b8fbd3e0dde0f307f1bbe1ec2467b"}
+python3 tools/check_rule_routing.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/routing-conformance.json
+{"ok": true, "law_id": "nabt.rule-routing.v1", "schedules": 341, "budget_cases": 1705, "checker_cases": 2728, "scope": "three installed IDs, one unknown ID, rankings of length 0 through 4", "python_lean_refinement_theorem": false, "arabic_completeness_claim": false}
+PYTHONPATH=src:. python3 -m unittest tests.test_operation_rag -v
+PYTHONPATH=src:. python3 -m tools.grammar_catalog rag --request examples/operation_rag/contrast.json --output artifacts/local/computed-final-attempt004/operation-rag-contrast.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog rag --request examples/operation_rag/contrast.json --verify artifacts/local/computed-final-attempt004/operation-rag-contrast.json
+{
+  "valid": true,
+  "status": "VERIFIED_REPLAY",
+  "semantic_rank_promoted": false,
+  "scope": "SAME_REQUEST_AND_INSTALLED_OWNERS; deferred owner results remain deferred"
+}
+PYTHONPATH=src:. python3 -m unittest tests.test_awamil_agent tests.test_awamil_occurrence -v
+PYTHONPATH=src:. python3 -m tools.grammar_catalog awamil curriculum --output artifacts/local/computed-final-attempt004/awamil-curriculum.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog awamil check --request examples/awamil_agent/case.json --output artifacts/local/computed-final-attempt004/awamil-case.json
+PYTHONPATH=src:. python3 -m unittest tests.test_progressive_agent_plan -v
+PYTHONPATH=src:. python3 -m tools.grammar_catalog agents catalog --summary --output artifacts/local/computed-final-attempt004/progressive-agents.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog agents transport --request examples/progressive_agents/utf16.json --output artifacts/local/computed-final-attempt004/utf-transport.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog agents transport --request examples/progressive_agents/utf16.json --verify artifacts/local/computed-final-attempt004/utf-transport.json
+{
+  "valid": true,
+  "verification": "FRESH_EXPLICIT_ENCODING_REPLAY",
+  "a116_license_established": false
+}
+PYTHONPATH=src:. python3 -m tools.grammar_catalog agents gate --request examples/awamil_agent/nominal.json --output artifacts/local/computed-final-attempt004/progressive-factor-gate.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog agents gate --request examples/awamil_agent/nominal.json --verify artifacts/local/computed-final-attempt004/progressive-factor-gate.json
+{
+  "valid": true,
+  "verification": "FRESH_OWNER_AND_INPUT_REPLAY",
+  "application_license_granted": false
+}
+PYTHONPATH=src:. NABT_REQUIRE_UNIT_NATIVE=1 python3 -m unittest tests.test_unit_composition_agent tests.test_unit_article_bridge -v
+PYTHONPATH=src:. python3 -m tools.grammar_catalog units catalog --summary --output artifacts/local/computed-final-attempt004/unit-catalog.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog units run --request examples/unit_composition/long_vowel.json --output artifacts/local/computed-final-attempt004/unit-composition.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog units run --request examples/unit_composition/long_vowel.json --verify artifacts/local/computed-final-attempt004/unit-composition.json
+{
+  "valid": true,
+  "verification": "FRESH_INDEPENDENT_REQUEST_AND_OWNER_REPLAY",
+  "general_grammar_license": false
+}
+PYTHONPATH=src:. python3 -m tools.grammar_catalog units run --request examples/unit_composition/enumerate.json --output artifacts/local/computed-final-attempt004/unit-quotas.json
+PYTHONPATH=src:tests:. python3 -m unittest tests.test_irab_agent -v
+PYTHONPATH=src:. python3 -m tools.grammar_catalog irab analyze --request examples/irab_agent/jussive.json --output artifacts/local/computed-final-attempt004/irab-jussive.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog irab analyze --request examples/irab_agent/jussive.json --verify artifacts/local/computed-final-attempt004/irab-jussive.json
+{
+  "valid": true,
+  "verification": "FRESH_OWNER_AND_SOURCE_REPLAY",
+  "authority": "SOURCE_RELATIVE_NOT_WORLD_TRUTH"
+}
+PYTHONPATH=src:. NABT_REQUIRE_CONTEXT_NATIVE=1 python3 -m unittest tests.test_temporal_context tests.test_context_application -v
+PYTHONPATH=src:. python3 -m tools.grammar_catalog application analyze --request examples/context_application/application.json --output artifacts/local/computed-final-attempt004/context-application.json
+PYTHONPATH=src:. python3 -m tools.grammar_catalog application analyze --request examples/context_application/application.json --verify artifacts/local/computed-final-attempt004/context-application.json
+{
+  "valid": true,
+  "verification": "INDEPENDENT_SOURCE_CONTEXT_LOWER_AND_OWNER_REPLAY",
+  "application_license_granted": false
+}
+PYTHONPATH=src:. python3 -m tools.lexical_training.teaching --request examples/context_application/quotation_lesson.json --output artifacts/local/computed-final-attempt004/temporal-lesson.json
+{"status": "CHECKED", "execution_measured": true, "valid": null, "report": "artifacts/local/computed-final-attempt004/temporal-lesson.json"}
+PYTHONPATH=src:. python3 -m tools.lexical_training.teaching --request examples/context_application/quotation_lesson.json --verify artifacts/local/computed-final-attempt004/temporal-lesson.json
+{
+  "valid": true,
+  "replay_matches": true,
+  "status": "CHECKED"
+}
+set -e; for unit in Ifada Additive Usul Indication Recovery; do /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean -j1 -DwarningAsError=true integrations/fiber116/slge/$unit.lean; done
+'Ifada.relative_soundness' does not depend on any axioms
+'Ifada.unique_answer' does not depend on any axioms
+'Ifada.no_vacuous_answer' does not depend on any axioms
+'Ifada.unresolved_projection' does not depend on any axioms
+'Ifada.coarsen' does not depend on any axioms
+'Ifada.prune_iff' does not depend on any axioms
+'Ifada.add_iff' depends on axioms: [propext]
+'Ifada.withdrawal_exact' does not depend on any axioms
+'Ifada.license_before' does not depend on any axioms
+'Ifada.coverage_after' does not depend on any axioms
+'Ifada.certified_after_iff' does not depend on any axioms
+'Ifada.restore_exact' depends on axioms: [propext, Quot.sound]
+'Ifada.answer_restored' depends on axioms: [propext, Quot.sound]
+'Ifada.no_score_upgrade' does not depend on any axioms
+'Ifada.ranked_answer' does not depend on any axioms
+'Ifada.undo_additive' depends on axioms: [propext, Quot.sound]
+'Ifada.both_active' depends on axioms: [propext]
+'Ifada.singleton_answer' depends on axioms: [propext]
+'Ifada.detailed_ambiguity' depends on axioms: [propext]
+'Ifada.answer_lost_on_addition' depends on axioms: [propext]
+'Ifada.coarse_answer' depends on axioms: [propext]
+'Ifada.pruning_can_hide_ambiguity' depends on axioms: [propext]
+'Ifada.alternative_survives' depends on axioms: [propext]
+'Ifada.alternatives_lost' depends on axioms: [propext]
+'Ifada.Additive.diagonal_gap' depends on axioms: [propext, Quot.sound]
+'Ifada.Additive.equal_sums' depends on axioms: [propext, Quot.sound]
+'Ifada.Additive.no_separate_diagonal' depends on axioms: [propext, Quot.sound]
+'Ifada.Additive.match_accepts' depends on axioms: [propext]
+'Ifada.Additive.match_rejects' depends on axioms: [propext]
+'Ifada.Additive.match_diagonal_iff' depends on axioms: [propext]
+'Ifada.Additive.answer_types_differ' depends on axioms: [propext]
+'Ifada.Additive.disagreement_example' depends on axioms: [propext]
+'Ifada.Additive.alignment_example' depends on axioms: [propext]
+'Ifada.Usul.restrict_every' does not depend on any axioms
+'Ifada.Usul.excluded' does not depend on any axioms
+'Ifada.Usul.every_to_one' does not depend on any axioms
+'Ifada.Usul.one_iff_pick' does not depend on any axioms
+'Ifada.Usul.one_is_weaker' does not depend on any axioms
+'Ifada.Usul.pick_does_not_force_uniqueness' does not depend on any axioms
+'Ifada.Usul.route_gate' does not depend on any axioms
+'Ifada.Usul.open_not_refuted' does not depend on any axioms
+'Ifada.Usul.unknown_is_unsettled' does not depend on any axioms
+'Ifada.Usul.conflict_never_clears' does not depend on any axioms
+'Ifada.Usul.alternative_survives' does not depend on any axioms
+'Ifada.Usul.failed_route_does_not_refute' does not depend on any axioms
+'Ifada.Usul.exact_entails_minimum' does not depend on any axioms
+'Ifada.Usul.minimum_can_exceed' does not depend on any axioms
+'Ifada.Usul.analogy' does not depend on any axioms
+'Ifada.Usul.shared_feature_insufficient' does not depend on any axioms
+'Ifada.Usul.preserve_unaffected' does not depend on any axioms
+'Ifada.Usul.preserve_earlier' does not depend on any axioms
+'Ifada.Usul.preserve_outside' does not depend on any axioms
+'Ifada.Usul.replace_from_boundary' does not depend on any axioms
+'Ifada.Usul.stronger_case' does not depend on any axioms
+'Ifada.Usul.contrary_case' does not depend on any axioms
+'Ifada.Usul.sufficiency_is_not_necessity' does not depend on any axioms
+'Ifada.Indication.adequate_literal_blocks' does not depend on any axioms
+'Ifada.Indication.no_empty_repair_set' does not depend on any axioms
+'Ifada.Indication.common_part' does not depend on any axioms
+'Ifada.Indication.competing_repairs_have_equal_cost' does not depend on any axioms
+'Ifada.Indication.no_unique_repair' does not depend on any axioms
+'Ifada.Indication.disputed_detail' does not depend on any axioms
+'Ifada.Indication.no_empty_models' does not depend on any axioms
+'Ifada.Indication.contiguous_remainder' depends on axioms: [propext, Quot.sound]
+'Ifada.Indication.gap_loses_exact_value' does not depend on any axioms
+'Ifada.Indication.gap_preserves_upper_bound' depends on axioms: [propext, Quot.sound]
+'Ifada.Indication.entailment_alone_does_not_prove_intent' depends on axioms: [propext, Quot.sound]
+'Ifada.Indication.coincidence_does_not_identify_contrast' does not depend on any axioms
+'Ifada.Indication.bare_pair_is_insufficient' does not depend on any axioms
+'Ifada.Indication.cues_alone_do_not_transfer' does not depend on any axioms
+'Ifada.Indication.branch_sound' does not depend on any axioms
+'Ifada.Indication.withdrawn_branch' does not depend on any axioms
+'Ifada.Indication.other_branch_unchanged' does not depend on any axioms
+'Ifada.Indication.restore_branch' does not depend on any axioms
+python3 -B integrations/fiber116/instantiate.py "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean"
+{"bit_checks": 812, "checks": 822, "gate_checks": 10, "instance_sha256": "43f38a410c2733e93b56de05e4b0796d37e23e31f4a596e9230bdeca470802cf", "instance_theorems": 4, "weights_sha256": "9af620676e099b038f0be68e4e9acd63bccfc9add7d7d469ec67cd2271ada131"}
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean -j1 -DwarningAsError=true ../integrations/fiber116/Closure.lean
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean -j1 -DwarningAsError=true ../integrations/fiber116/Minimum.lean
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean -j1 -DwarningAsError=true ../integrations/fiber116/AllRequired.lean
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean -j1 -DwarningAsError=true --run ../integrations/fiber116/Roles.lean | python3 -B ../integrations/fiber116/compare.py
+{"declared": 12288, "lean_rows": 1152, "owner_replays": 13824, "unscoped": 1536}
+mkdir -p artifacts/local/computed-final-attempt004
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build lexicalDenotation
+Build completed successfully (50 jobs).
+PYTHONPATH=src:. python3 -m unittest tests.test_morphology_matrix -v
+PYTHONPATH=src:. python3 -m tools.ntp run --request examples/io_gateway/maqayis_concept_matrix.json --output artifacts/local/computed-final-attempt004/maqayis-matrix.json
+python3 -c 'import json,sys; result=json.load(open(sys.argv[1]))["execution"]["owner_result"]["owner_result"]["morphology_matrix"]; assert result["common_indications"] == ["iltizam"], result["readings"][0]["denotation"]' artifacts/local/computed-final-attempt004/maqayis-matrix.json
+PYTHONPATH=src:. python3 -m tools.ntp verify --request examples/io_gateway/maqayis_concept_matrix.json --receipt artifacts/local/computed-final-attempt004/maqayis-matrix.json
+{"scope": "SAME_REQUEST_CURRENT_PROOF_TEST_SNAPSHOT_AND_ORIGINAL_OWNER_RESULT", "semantic_rank_promoted": false, "status": "VERIFIED_IO_REPLAY", "valid": true}
+PYTHONPATH=src:. python3 -B -m unittest tests.test_masdar_matrix tests.test_masdar_frames -v
+PYTHONPATH=src:. python3 -B integrations/fiber116/masdar_check.py --lean "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lean"
+{"extra": {"ANALOGY": 3, "ATTESTED": 28, "DEFER": 4}, "groups": 25, "human_adjudication": false, "hypotheses": 61, "independent_accuracy": false, "lean_states": 32, "local": {"NO_PAIR_MATCH": 13, "UNVOCALIZED_PAIR_CONTEXT": 39, "VOCALIZED_PAIR": 15}, "positions": 67, "prior_frames": 0, "prior_shapes": 42, "restored": 67, "status": {"ATTESTED": 66, "BLOCKED": 1}}
+LAKE="/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake" sh integrations/usul_ledger/check.sh
+Build completed successfully (17 jobs).
+'UsulLedger.all_yes_exact' depends on axioms: [propext, Quot.sound]
+'UsulLedger.some_no_exact' depends on axioms: [propext, Quot.sound]
+'UsulLedger.defective_exact' depends on axioms: [propext]
+'UsulLedger.qualified_case_evidence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lineage.complete_exact' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Lineage.carries_exact' depends on axioms: [propext, Quot.sound]
+'Lineage.foreign_cause_insufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+'MasdarSlots.readForms_exact' depends on axioms: [propext, Quot.sound]
+'MasdarSlots.plus_exact' depends on axioms: [propext, Quot.sound]
+'MasdarSlots.minus_exact' depends on axioms: [propext, Quot.sound]
+'MasdarReference.select_exact' depends on axioms: [propext, Quot.sound]
+'MasdarReference.ziraa_shape' depends on axioms: [propext, Classical.choice, Quot.sound]
+PYTHONPATH=src:. NABT_REQUIRE_RELATIONAL_NATIVE=1 python3 -m unittest tests.test_relational_bridge tests.test_ontological_continuity tests.test_relational_alignment tests.test_genus_chains tests.test_valency tests.test_named_matrix tests.test_usul_ledger tests.test_lineage_roles tests.test_masdar_frames tests.test_event_roles -v
+PYTHONPATH=src:. python3 -B -m unittest tests.test_school_apprentice tests.test_school_ib_catalog tests.test_school_jordan_catalog tests.test_apprentice_readout tests.test_knowledge_assessment tests.test_sim_aql_guardian tests.test_sim_aql_engine tests.test_sim_aql_lesson tests.test_dictionary_deposit -v
+PYTHONPATH=src:. NABT_REQUIRE_IO_GATEWAY_NATIVE=1 python3 -m unittest tests.test_lesson_dispatch_regression tests.test_ntl_witness_pilot tests.test_ntl_curriculum tests.test_ntl_course tests.test_ntl_core tests.test_context_transfer tests.test_corpus_concepts tests.test_literal_event_roles tests.test_event_scene tests.test_derived_event_roles tests.test_pr113_regressions tests.test_ifadah_programs -v
+PYTHONPATH=src:. python3 -m unittest tests.test_fiber116 tests.test_fiber116_styles tests.test_fiber116_open tests.test_fiber116_raw tests.test_fiber116_gateway tests.test_fiber116_continuation tests.test_slge15 -v
+PYTHONPATH=src:. NABT_REQUIRE_IO_GATEWAY_NATIVE=1 python3 -B -m unittest tests.test_ntp_recursive tests.test_io_gateway tests.test_relational_input_regression tests.post_segmentation_routing.test_ayat_al_dayn_routing tests.post_segmentation_routing.test_ayat_cognition tests.post_segmentation_routing.test_report_rank -v
+PYTHONPATH=src:. NABT_REQUIRE_UPDATE_MEMORY_NATIVE=1 python3 -m unittest tests.test_ntl_update_memory -v
+PYTHONPATH=src:. python3 -m tools.lexical_training.train_update_memory --check
+{
+  "reproduced": true,
+  "model_sha256": "94db3cad29577278eff0e8a650784ae8f3b478037c8e7355feb48b3eb3434de9",
+  "metrics": {
+    "single_step": {
+      "count": 352,
+      "untrained_correct": 11,
+      "trained_correct": 352
+    },
+    "two_step": {
+      "count": 3872,
+      "untrained_correct": 121,
+      "trained_correct": 3872
+    },
+    "current_classes": 16,
+    "update_classes": 32,
+    "answer_only_best_single_step_correct": 336,
+    "answer_only_single_step_count": 352,
+    "alternative_support": {
+      "count": 4372,
+      "correct": 4369
+    }
+  },
+  "max_gradient_error": 3.5456082514429e-12
+}
+PYTHONPATH=src:. python3 -m unittest tests.test_composition_application_contracts -v
+PYTHONPATH=src:. NABT_REQUIRE_OPENCYC_NATIVE=1 python3 -B -m unittest tests.test_opencyc_slice tests.test_opencyc_boundary tests.test_opencyc_inquiry tests.test_opencyc_source_binding -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build Nabt
+⚠ [106/115] Replayed Nabt.A116UnpackProof
+warning: Nabt/A116UnpackProof.lean:10:42: try 'simp' instead of 'simpa'
+
+Note: This linter can be disabled with `set_option linter.unnecessarySimpa false`
+Build completed successfully (115 jobs).
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake env python3 ../tools/check_a116_packing_refinement.py --check-mutation --output "/workspace/scratch/cb8542933701/nabt_integration/artifacts/local/computed-final-attempt004/lafz-packing-binding.json"
+{
+  "schema": "nabt.a116-packing-source-binding.v1",
+  "status": "SOURCE_AST_BOUND",
+  "source_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+  "ast_sha256": "c33b74b6cfd9f96a92c37ab9962427295603f6945c81033b208f79675a834ece",
+  "program": {
+    "append": [
+      "bor",
+      [
+        "shl",
+        [
+          "buffer"
+        ],
+        [
+          "lit",
+          7
+        ]
+      ],
+      [
+        "atom"
+      ]
+    ],
+    "increment": [
+      "add",
+      [
+        "bits"
+      ],
+      [
+        "lit",
+        7
+      ]
+    ],
+    "threshold": 8,
+    "decrement": [
+      "sub",
+      [
+        "bits"
+      ],
+      [
+        "lit",
+        8
+      ]
+    ],
+    "emission": [
+      "band",
+      [
+        "shr",
+        [
+          "buffer"
+        ],
+        [
+          "bits"
+        ]
+      ],
+      [
+        "lit",
+        255
+      ]
+    ],
+    "retain": [
+      "band",
+      [
+        "buffer"
+      ],
+      [
+        "sub",
+        [
+          "shl",
+          [
+            "lit",
+            1
+          ],
+          [
+            "bits"
+          ]
+        ],
+        [
+          "lit",
+          1
+        ]
+      ]
+    ],
+    "padding": [
+      "shl",
+      [
+        "buffer"
+      ],
+      [
+        "sub",
+        [
+          "lit",
+          8
+        ],
+        [
+          "bits"
+        ]
+      ]
+    ]
+  },
+  "scope": "validated finite A116 lists, packing loop and padding; source extraction and CPython trusted",
+  "theorem": "Nabt.A116PackingPython.python_payload_refines",
+  "whole_runtime_refinement": false,
+  "decoder_refinement": false,
+  "header_builtin_refinement": false,
+  "external_truth_established": false,
+  "mutation": {
+    "status": "REJECTED_BY_LEAN_REFINEMENT",
+    "mutation": "append shift 7 to 6",
+    "accepted_mutant_ast_compiled": true,
+    "mutated_ast_sha256": "e285e468affc4ee76ccda88c89978b05a8e5c88f2dc2baed5c3445d91fe5c413",
+    "proof_exit_code": 1,
+    "diagnostics": "Nabt/A116PackingPython.lean:8:61: error: Tactic `rfl` failed: The left-hand side\n  executeOnce extractedCode b w a\nis not definitionally equal to the right-hand side\n  pythonStep b w a\n\nb w a : Nat\n⊢ executeOnce extractedCode b w a = pythonStep b w a\n"
+  }
+}
+cd formal && PYTHONPATH=../src:.. /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake env python3 ../tools/check_a116_unpack_refinement.py --check-mutation --check-comparison --output "/workspace/scratch/cb8542933701/nabt_integration/artifacts/local/computed-final-attempt004/lafz-unpacking-binding.json"
+{
+  "schema": "nabt.a116-unpack-source-binding.v1",
+  "status": "SOURCE_AST_BOUND",
+  "source_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+  "ast_sha256": "a3800e690d5e17f6f5a0b4926e1efeec40c9ead75e831acbac2752c68b5cf03a",
+  "program": {
+    "append": [
+      "bor",
+      [
+        "shl",
+        [
+          "buffer"
+        ],
+        [
+          "lit",
+          8
+        ]
+      ],
+      [
+        "atom"
+      ]
+    ],
+    "increment": [
+      "add",
+      [
+        "bits"
+      ],
+      [
+        "lit",
+        8
+      ]
+    ],
+    "threshold": 7,
+    "decrement": [
+      "sub",
+      [
+        "bits"
+      ],
+      [
+        "lit",
+        7
+      ]
+    ],
+    "emission": [
+      "band",
+      [
+        "shr",
+        [
+          "buffer"
+        ],
+        [
+          "bits"
+        ]
+      ],
+      [
+        "lit",
+        127
+      ]
+    ],
+    "retain": [
+      "band",
+      [
+        "buffer"
+      ],
+      [
+        "sub",
+        [
+          "shl",
+          [
+            "lit",
+            1
+          ],
+          [
+            "bits"
+          ]
+        ],
+        [
+          "lit",
+          1
+        ]
+      ]
+    ]
+  },
+  "host_sha256": "efbe4f85b4629410d2452a4ca06e043faae24ce2e4aea277c8919c34081ead60",
+  "control_template_sha256": "631803e140c6aa4dd63abf3fd1cb43fc1f355b66d62eb609d457769875b694fa",
+  "packing_source_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+  "extractor_sha256": "b3ae278a452c0d34ffdd64f9852e1a5d7183176852d90aa054294597261c50c9",
+  "packing_extractor_sha256": "b69b2e6831d2390f3e813e0bb4e21b5b1580f1eb026f8c4671edb6601999fccc",
+  "theorem": "Nabt.A116UnpackProof.extracted_actual_loop",
+  "roundtrip_theorem": "Nabt.A116Roundtrip.extracted_pack_unpack_roundtrip",
+  "scope": "Numeric decoder loop and payload roundtrip for finite Fin116 lists; framing, input objects and CPython remain separate.",
+  "source_extractor_formally_verified": false,
+  "whole_runtime_refinement": false,
+  "header_builtin_refinement": false,
+  "external_truth_established": false,
+  "proof_executed_this_check": false,
+  "mutation": {
+    "status": "REJECTED_BY_LEAN_REFINEMENT",
+    "mutation": "append shift 8 to 7",
+    "accepted_mutant_ast_compiled": true,
+    "mutated_ast_sha256": "381c514ed61a2688995f70286a989b196e26abd7eef1e948ceb18760cf065327",
+    "proof_source_sha256": "dd27b9bb58155c3c1a9dce16a9f2f866b025480dee2d9adf9ed7a2a54ca7d1f9",
+    "proof_exit_code": 1,
+    "diagnostics": "Nabt/A116UnpackProof.lean:8:2: error: 'change' tactic failed, pattern\n  { buffer := s.buffer <<< 8 ||| ↑byte, width := s.width + 8, cells := s.cells } =\n    { buffer := s.buffer * 256 + ↑byte, width := s.width + 8, cells := s.cells }\nis not definitionally equal to target\n  (extractedMachine extractedCode).append s byte = arithmeticMachine.append s byte\n"
+  },
+  "comparison": {
+    "status": "FINITE_ACTUAL_LEAN_PYTHON_COMPARISON_PASSED",
+    "unpack_cases": 153,
+    "roundtrip_cases": 24,
+    "lean_source_sha256": "0a604e714b677b417f85c79ddd2a03408114dda4e1c4a593f454252c22cd6c12",
+    "lean_stdout_sha256": "8ce2bdec9b662ac2448ca0e66827cc35fb1734572d10747cdd0761480a019849",
+    "lean_exit_code": 0,
+    "lean_results": [
+      {
+        "family": "unpack",
+        "id": 0,
+        "kind": "ok",
+        "cells": [],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "unpack",
+        "id": 1,
+        "kind": "ok",
+        "cells": [
+          0
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 2,
+        "kind": "ok",
+        "cells": [
+          1
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 3,
+        "kind": "ok",
+        "cells": [
+          2
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 4,
+        "kind": "ok",
+        "cells": [
+          3
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 5,
+        "kind": "ok",
+        "cells": [
+          4
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 6,
+        "kind": "ok",
+        "cells": [
+          5
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 7,
+        "kind": "ok",
+        "cells": [
+          6
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 8,
+        "kind": "ok",
+        "cells": [
+          7
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 9,
+        "kind": "ok",
+        "cells": [
+          8
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 10,
+        "kind": "ok",
+        "cells": [
+          9
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 11,
+        "kind": "ok",
+        "cells": [
+          10
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 12,
+        "kind": "ok",
+        "cells": [
+          11
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 13,
+        "kind": "ok",
+        "cells": [
+          12
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 14,
+        "kind": "ok",
+        "cells": [
+          13
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 15,
+        "kind": "ok",
+        "cells": [
+          14
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 16,
+        "kind": "ok",
+        "cells": [
+          15
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 17,
+        "kind": "ok",
+        "cells": [
+          16
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 18,
+        "kind": "ok",
+        "cells": [
+          17
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 19,
+        "kind": "ok",
+        "cells": [
+          18
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 20,
+        "kind": "ok",
+        "cells": [
+          19
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 21,
+        "kind": "ok",
+        "cells": [
+          20
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 22,
+        "kind": "ok",
+        "cells": [
+          21
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 23,
+        "kind": "ok",
+        "cells": [
+          22
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 24,
+        "kind": "ok",
+        "cells": [
+          23
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 25,
+        "kind": "ok",
+        "cells": [
+          24
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 26,
+        "kind": "ok",
+        "cells": [
+          25
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 27,
+        "kind": "ok",
+        "cells": [
+          26
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 28,
+        "kind": "ok",
+        "cells": [
+          27
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 29,
+        "kind": "ok",
+        "cells": [
+          28
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 30,
+        "kind": "ok",
+        "cells": [
+          29
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 31,
+        "kind": "ok",
+        "cells": [
+          30
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 32,
+        "kind": "ok",
+        "cells": [
+          31
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 33,
+        "kind": "ok",
+        "cells": [
+          32
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 34,
+        "kind": "ok",
+        "cells": [
+          33
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 35,
+        "kind": "ok",
+        "cells": [
+          34
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 36,
+        "kind": "ok",
+        "cells": [
+          35
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 37,
+        "kind": "ok",
+        "cells": [
+          36
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 38,
+        "kind": "ok",
+        "cells": [
+          37
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 39,
+        "kind": "ok",
+        "cells": [
+          38
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 40,
+        "kind": "ok",
+        "cells": [
+          39
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 41,
+        "kind": "ok",
+        "cells": [
+          40
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 42,
+        "kind": "ok",
+        "cells": [
+          41
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 43,
+        "kind": "ok",
+        "cells": [
+          42
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 44,
+        "kind": "ok",
+        "cells": [
+          43
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 45,
+        "kind": "ok",
+        "cells": [
+          44
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 46,
+        "kind": "ok",
+        "cells": [
+          45
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 47,
+        "kind": "ok",
+        "cells": [
+          46
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 48,
+        "kind": "ok",
+        "cells": [
+          47
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 49,
+        "kind": "ok",
+        "cells": [
+          48
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 50,
+        "kind": "ok",
+        "cells": [
+          49
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 51,
+        "kind": "ok",
+        "cells": [
+          50
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 52,
+        "kind": "ok",
+        "cells": [
+          51
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 53,
+        "kind": "ok",
+        "cells": [
+          52
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 54,
+        "kind": "ok",
+        "cells": [
+          53
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 55,
+        "kind": "ok",
+        "cells": [
+          54
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 56,
+        "kind": "ok",
+        "cells": [
+          55
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 57,
+        "kind": "ok",
+        "cells": [
+          56
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 58,
+        "kind": "ok",
+        "cells": [
+          57
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 59,
+        "kind": "ok",
+        "cells": [
+          58
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 60,
+        "kind": "ok",
+        "cells": [
+          59
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 61,
+        "kind": "ok",
+        "cells": [
+          60
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 62,
+        "kind": "ok",
+        "cells": [
+          61
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 63,
+        "kind": "ok",
+        "cells": [
+          62
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 64,
+        "kind": "ok",
+        "cells": [
+          63
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 65,
+        "kind": "ok",
+        "cells": [
+          64
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 66,
+        "kind": "ok",
+        "cells": [
+          65
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 67,
+        "kind": "ok",
+        "cells": [
+          66
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 68,
+        "kind": "ok",
+        "cells": [
+          67
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 69,
+        "kind": "ok",
+        "cells": [
+          68
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 70,
+        "kind": "ok",
+        "cells": [
+          69
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 71,
+        "kind": "ok",
+        "cells": [
+          70
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 72,
+        "kind": "ok",
+        "cells": [
+          71
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 73,
+        "kind": "ok",
+        "cells": [
+          72
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 74,
+        "kind": "ok",
+        "cells": [
+          73
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 75,
+        "kind": "ok",
+        "cells": [
+          74
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 76,
+        "kind": "ok",
+        "cells": [
+          75
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 77,
+        "kind": "ok",
+        "cells": [
+          76
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 78,
+        "kind": "ok",
+        "cells": [
+          77
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 79,
+        "kind": "ok",
+        "cells": [
+          78
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 80,
+        "kind": "ok",
+        "cells": [
+          79
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 81,
+        "kind": "ok",
+        "cells": [
+          80
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 82,
+        "kind": "ok",
+        "cells": [
+          81
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 83,
+        "kind": "ok",
+        "cells": [
+          82
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 84,
+        "kind": "ok",
+        "cells": [
+          83
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 85,
+        "kind": "ok",
+        "cells": [
+          84
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 86,
+        "kind": "ok",
+        "cells": [
+          85
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 87,
+        "kind": "ok",
+        "cells": [
+          86
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 88,
+        "kind": "ok",
+        "cells": [
+          87
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 89,
+        "kind": "ok",
+        "cells": [
+          88
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 90,
+        "kind": "ok",
+        "cells": [
+          89
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 91,
+        "kind": "ok",
+        "cells": [
+          90
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 92,
+        "kind": "ok",
+        "cells": [
+          91
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 93,
+        "kind": "ok",
+        "cells": [
+          92
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 94,
+        "kind": "ok",
+        "cells": [
+          93
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 95,
+        "kind": "ok",
+        "cells": [
+          94
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 96,
+        "kind": "ok",
+        "cells": [
+          95
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 97,
+        "kind": "ok",
+        "cells": [
+          96
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 98,
+        "kind": "ok",
+        "cells": [
+          97
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 99,
+        "kind": "ok",
+        "cells": [
+          98
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 100,
+        "kind": "ok",
+        "cells": [
+          99
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 101,
+        "kind": "ok",
+        "cells": [
+          100
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 102,
+        "kind": "ok",
+        "cells": [
+          101
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 103,
+        "kind": "ok",
+        "cells": [
+          102
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 104,
+        "kind": "ok",
+        "cells": [
+          103
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 105,
+        "kind": "ok",
+        "cells": [
+          104
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 106,
+        "kind": "ok",
+        "cells": [
+          105
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 107,
+        "kind": "ok",
+        "cells": [
+          106
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 108,
+        "kind": "ok",
+        "cells": [
+          107
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 109,
+        "kind": "ok",
+        "cells": [
+          108
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 110,
+        "kind": "ok",
+        "cells": [
+          109
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 111,
+        "kind": "ok",
+        "cells": [
+          110
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 112,
+        "kind": "ok",
+        "cells": [
+          111
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 113,
+        "kind": "ok",
+        "cells": [
+          112
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 114,
+        "kind": "ok",
+        "cells": [
+          113
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 115,
+        "kind": "ok",
+        "cells": [
+          114
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 116,
+        "kind": "ok",
+        "cells": [
+          115
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 117,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 116
+      },
+      {
+        "family": "unpack",
+        "id": 118,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 117
+      },
+      {
+        "family": "unpack",
+        "id": 119,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 118
+      },
+      {
+        "family": "unpack",
+        "id": 120,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 119
+      },
+      {
+        "family": "unpack",
+        "id": 121,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 120
+      },
+      {
+        "family": "unpack",
+        "id": 122,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 121
+      },
+      {
+        "family": "unpack",
+        "id": 123,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 122
+      },
+      {
+        "family": "unpack",
+        "id": 124,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 123
+      },
+      {
+        "family": "unpack",
+        "id": 125,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 124
+      },
+      {
+        "family": "unpack",
+        "id": 126,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 125
+      },
+      {
+        "family": "unpack",
+        "id": 127,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 126
+      },
+      {
+        "family": "unpack",
+        "id": 128,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 127
+      },
+      {
+        "family": "unpack",
+        "id": 129,
+        "kind": "ok",
+        "cells": [
+          0,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 130,
+        "kind": "ok",
+        "cells": [
+          0,
+          115
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 131,
+        "kind": "ok",
+        "cells": [
+          115,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 132,
+        "kind": "ok",
+        "cells": [
+          115,
+          115
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 133,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 116
+      },
+      {
+        "family": "unpack",
+        "id": 134,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 116
+      },
+      {
+        "family": "unpack",
+        "id": 135,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 127
+      },
+      {
+        "family": "unpack",
+        "id": 136,
+        "kind": "ok",
+        "cells": [
+          1,
+          2
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 137,
+        "kind": "ok",
+        "cells": [
+          64,
+          64
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 138,
+        "kind": "ok",
+        "cells": [
+          3,
+          32,
+          61
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "unpack",
+        "id": 139,
+        "kind": "ok",
+        "cells": [
+          4,
+          33,
+          62,
+          91
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "unpack",
+        "id": 140,
+        "kind": "ok",
+        "cells": [
+          5,
+          34,
+          63,
+          92,
+          5
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "unpack",
+        "id": 141,
+        "kind": "ok",
+        "cells": [
+          6,
+          35,
+          64,
+          93,
+          6,
+          35
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "unpack",
+        "id": 142,
+        "kind": "ok",
+        "cells": [
+          7,
+          36,
+          65,
+          94,
+          7,
+          36,
+          65
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "unpack",
+        "id": 143,
+        "kind": "ok",
+        "cells": [
+          8,
+          37,
+          66,
+          95,
+          8,
+          37,
+          66,
+          95
+        ],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "unpack",
+        "id": 144,
+        "kind": "ok",
+        "cells": [
+          9,
+          38,
+          67,
+          96,
+          9,
+          38,
+          67,
+          96,
+          9
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 145,
+        "kind": "ok",
+        "cells": [
+          10,
+          39,
+          68,
+          97,
+          10,
+          39,
+          68,
+          97,
+          10,
+          39
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 146,
+        "kind": "ok",
+        "cells": [
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "unpack",
+        "id": 147,
+        "kind": "ok",
+        "cells": [
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "unpack",
+        "id": 148,
+        "kind": "ok",
+        "cells": [
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "unpack",
+        "id": 149,
+        "kind": "ok",
+        "cells": [
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "unpack",
+        "id": 150,
+        "kind": "ok",
+        "cells": [
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "unpack",
+        "id": 151,
+        "kind": "ok",
+        "cells": [
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103
+        ],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "unpack",
+        "id": 152,
+        "kind": "ok",
+        "cells": [
+          17,
+          46,
+          75,
+          104,
+          17,
+          46,
+          75,
+          104,
+          17,
+          46,
+          75,
+          104,
+          17,
+          46,
+          75,
+          104,
+          17
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 0,
+        "input": [],
+        "body": [],
+        "kind": "ok",
+        "cells": [],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "roundtrip",
+        "id": 1,
+        "input": [
+          0
+        ],
+        "body": [
+          0
+        ],
+        "kind": "ok",
+        "cells": [
+          0
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 2,
+        "input": [
+          115
+        ],
+        "body": [
+          230
+        ],
+        "kind": "ok",
+        "cells": [
+          115
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 3,
+        "input": [
+          0,
+          0
+        ],
+        "body": [
+          0,
+          0
+        ],
+        "kind": "ok",
+        "cells": [
+          0,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 4,
+        "input": [
+          0,
+          1
+        ],
+        "body": [
+          0,
+          4
+        ],
+        "kind": "ok",
+        "cells": [
+          0,
+          1
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 5,
+        "input": [
+          1,
+          0
+        ],
+        "body": [
+          2,
+          0
+        ],
+        "kind": "ok",
+        "cells": [
+          1,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 6,
+        "input": [
+          115,
+          115
+        ],
+        "body": [
+          231,
+          204
+        ],
+        "kind": "ok",
+        "cells": [
+          115,
+          115
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 7,
+        "input": [
+          0,
+          0,
+          115
+        ],
+        "body": [
+          0,
+          3,
+          152
+        ],
+        "kind": "ok",
+        "cells": [
+          0,
+          0,
+          115
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "roundtrip",
+        "id": 8,
+        "input": [
+          1
+        ],
+        "body": [
+          2
+        ],
+        "kind": "ok",
+        "cells": [
+          1
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 9,
+        "input": [
+          2,
+          31
+        ],
+        "body": [
+          4,
+          124
+        ],
+        "kind": "ok",
+        "cells": [
+          2,
+          31
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 10,
+        "input": [
+          3,
+          32,
+          61
+        ],
+        "body": [
+          6,
+          129,
+          232
+        ],
+        "kind": "ok",
+        "cells": [
+          3,
+          32,
+          61
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "roundtrip",
+        "id": 11,
+        "input": [
+          4,
+          33,
+          62,
+          91
+        ],
+        "body": [
+          8,
+          133,
+          245,
+          176
+        ],
+        "kind": "ok",
+        "cells": [
+          4,
+          33,
+          62,
+          91
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "roundtrip",
+        "id": 12,
+        "input": [
+          5,
+          34,
+          63,
+          92,
+          5
+        ],
+        "body": [
+          10,
+          137,
+          253,
+          192,
+          160
+        ],
+        "kind": "ok",
+        "cells": [
+          5,
+          34,
+          63,
+          92,
+          5
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "roundtrip",
+        "id": 13,
+        "input": [
+          6,
+          35,
+          64,
+          93,
+          6,
+          35
+        ],
+        "body": [
+          12,
+          142,
+          5,
+          208,
+          200,
+          192
+        ],
+        "kind": "ok",
+        "cells": [
+          6,
+          35,
+          64,
+          93,
+          6,
+          35
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "roundtrip",
+        "id": 14,
+        "input": [
+          7,
+          36,
+          65,
+          94,
+          7,
+          36,
+          65
+        ],
+        "body": [
+          14,
+          146,
+          13,
+          224,
+          233,
+          32,
+          128
+        ],
+        "kind": "ok",
+        "cells": [
+          7,
+          36,
+          65,
+          94,
+          7,
+          36,
+          65
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "roundtrip",
+        "id": 15,
+        "input": [
+          8,
+          37,
+          66,
+          95,
+          8,
+          37,
+          66,
+          95
+        ],
+        "body": [
+          16,
+          150,
+          21,
+          241,
+          9,
+          97,
+          95
+        ],
+        "kind": "ok",
+        "cells": [
+          8,
+          37,
+          66,
+          95,
+          8,
+          37,
+          66,
+          95
+        ],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "roundtrip",
+        "id": 16,
+        "input": [
+          9,
+          38,
+          67,
+          96,
+          9,
+          38,
+          67,
+          96,
+          9
+        ],
+        "body": [
+          18,
+          154,
+          30,
+          1,
+          41,
+          161,
+          224,
+          18
+        ],
+        "kind": "ok",
+        "cells": [
+          9,
+          38,
+          67,
+          96,
+          9,
+          38,
+          67,
+          96,
+          9
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 17,
+        "input": [
+          10,
+          39,
+          68,
+          97,
+          10,
+          39,
+          68,
+          97,
+          10,
+          39
+        ],
+        "body": [
+          20,
+          158,
+          38,
+          17,
+          73,
+          226,
+          97,
+          20,
+          156
+        ],
+        "kind": "ok",
+        "cells": [
+          10,
+          39,
+          68,
+          97,
+          10,
+          39,
+          68,
+          97,
+          10,
+          39
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 18,
+        "input": [
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69
+        ],
+        "body": [
+          22,
+          162,
+          46,
+          33,
+          106,
+          34,
+          226,
+          22,
+          162,
+          40
+        ],
+        "kind": "ok",
+        "cells": [
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "roundtrip",
+        "id": 19,
+        "input": [
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99
+        ],
+        "body": [
+          24,
+          166,
+          54,
+          49,
+          138,
+          99,
+          99,
+          24,
+          166,
+          54,
+          48
+        ],
+        "kind": "ok",
+        "cells": [
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "roundtrip",
+        "id": 20,
+        "input": [
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13
+        ],
+        "body": [
+          26,
+          170,
+          62,
+          65,
+          170,
+          163,
+          228,
+          26,
+          170,
+          62,
+          65,
+          160
+        ],
+        "kind": "ok",
+        "cells": [
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "roundtrip",
+        "id": 21,
+        "input": [
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43
+        ],
+        "body": [
+          28,
+          174,
+          70,
+          81,
+          202,
+          228,
+          101,
+          28,
+          174,
+          70,
+          81,
+          202,
+          192
+        ],
+        "kind": "ok",
+        "cells": [
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "roundtrip",
+        "id": 22,
+        "input": [
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73
+        ],
+        "body": [
+          30,
+          178,
+          78,
+          97,
+          235,
+          36,
+          230,
+          30,
+          178,
+          78,
+          97,
+          235,
+          36,
+          128
+        ],
+        "kind": "ok",
+        "cells": [
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "roundtrip",
+        "id": 23,
+        "input": [
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103
+        ],
+        "body": [
+          32,
+          182,
+          86,
+          114,
+          11,
+          101,
+          103,
+          32,
+          182,
+          86,
+          114,
+          11,
+          101,
+          103
+        ],
+        "kind": "ok",
+        "cells": [
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103
+        ],
+        "buffer": 0,
+        "width": 0
+      }
+    ],
+    "codec_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+    "whole_runtime_refinement": false,
+    "all_inputs_exhausted_by_test": false
+  },
+  "bound_inputs": {
+    "src/nabt/codec.py": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+    "src/nabt/alphabet.py": "07014c0ddd129cd821ab35e7b332f730f9341dc110e6b7e4517b9a89df8d0abe",
+    "src/nabt/errors.py": "bbe25cbd5eae2c81cc226c2897dc9600d74c26d740567d90fde72bc3174e0974",
+    "tools/check_a116_packing_refinement.py": "b69b2e6831d2390f3e813e0bb4e21b5b1580f1eb026f8c4671edb6601999fccc",
+    "tools/check_a116_unpack_refinement.py": "b3ae278a452c0d34ffdd64f9852e1a5d7183176852d90aa054294597261c50c9",
+    "formal/Nabt/A116Packing.lean": "503666adfb5726891e01ed08cae49f1f26511e112976ac96874cfd5676ac7132",
+    "formal/Nabt/A116PackingPythonSemantics.lean": "ccacb1feddb41562eb130f48153b324d94ce213b38b2e3387d9fec525b0efc0b",
+    "formal/Nabt/A116PackingPythonSource.lean": "7809e6e61da0e12e53261bf83f8f444fb963ec6cb3b47442d8226b67c66a3e44",
+    "formal/Nabt/A116PackingPython.lean": "d0bb1b46273c82b3af733f0a4699f9dcc6366914bb1a9c84da50963a5d9b8ffe",
+    "formal/Nabt/A116UnpackSemantics.lean": "80e658f1e18d7a94dbacf698679077ac6b217dd0ae12542fdc0dca4718c3a8e9",
+    "formal/Nabt/A116UnpackSource.lean": "2196d5e5f97d7f3d2245af6ae593bfac3fa7647c2550ed6016ea372425ce43b6",
+    "formal/Nabt/A116UnpackProof.lean": "dd27b9bb58155c3c1a9dce16a9f2f866b025480dee2d9adf9ed7a2a54ca7d1f9",
+    "formal/Nabt/A116UnpackCorrectness.lean": "27a7bc41f7e23660dbb72d9537229b8d857cff53f146b5444d5bf08d1f65b946",
+    "formal/Nabt/A116UnpackValue.lean": "a9932f067aa7cbc6d51927844ef30235be1419155d2a942580feec343d57ea3f",
+    "formal/Nabt/A116UnpackDeterminism.lean": "0110d40aa032ebfa5fce221b17709bb68c68781a98dcbae0c7ee53720d86c945",
+    "formal/Nabt/A116UncheckedDecode.lean": "88f0b0e2fb809f7bfba636527e752d0c5fd06db693c699c107c1901f7d13f1bd",
+    "formal/Nabt/A116DigitUnique.lean": "8ac35167b85f581bce6065d38bf5a1ea45144c2f94b299aacf398e05b607edce",
+    "formal/Nabt/A116PackedPayload.lean": "f26693311b30b15480ad6ba4f715bce9b56a64e106869c7e10349790a6fa6a79",
+    "formal/Nabt/A116Roundtrip.lean": "844499eb5c7bc81b1d39b46e1370fbbf6452450efeb77611e88ba34a16b5510f",
+    "formal/.lake/build/lib/lean/Nabt/A116Packing.olean": "f28628b388fcdc0f633f60adedf1691a7de307910953a4f463e2c2a77e9188a8",
+    "formal/.lake/build/lib/lean/Nabt/A116PackingPythonSemantics.olean": "ab8aea256dcb3a3b66408ac2edb5256c7d01dd36199ccececcbb0a3970028a76",
+    "formal/.lake/build/lib/lean/Nabt/A116PackingPythonSource.olean": "7c8e418408c372b37124f58c58592cda231161c3f8890cd8d4267d9659039cbc",
+    "formal/.lake/build/lib/lean/Nabt/A116PackingPython.olean": "edb71f39d618be71ab56ce9815c51b88d7e8a215bb3b6d3f5babe51418e68000",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackSemantics.olean": "94ff2c6e7670168e2ae406857a42967fe99297318a221af1df21867723a015a9",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackSource.olean": "64245ad24480cb2774218008fdd7bbb3e86cab54e9eca4fd288a720eda8e0d94",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackProof.olean": "9069a5ba88846437f76eb607f087e058d90e51bfbae2f0c3ac9440b72cd324b3",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackCorrectness.olean": "09417c5f2d569d94b9909768d48e0ba833c29a3e76cea60b319657f234164759",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackValue.olean": "72596736385ab08757d2fbdc47076327cab4fe580f5a9d708a16f3eab835aae2",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackDeterminism.olean": "b031632610dea213c29f08023829f066660d9d272d13ae2b24c209c3f3d4d0f6",
+    "formal/.lake/build/lib/lean/Nabt/A116UncheckedDecode.olean": "536ab9bffd834ba478c31a4a786e394fb700d2887b7c854a070429d77da3a88e",
+    "formal/.lake/build/lib/lean/Nabt/A116DigitUnique.olean": "f2b9d4373a07a1976c7dbf4aa986ddfde48b367c56ed76ceec74b1135271e82e",
+    "formal/.lake/build/lib/lean/Nabt/A116PackedPayload.olean": "459d5fa1593ff097359f22b7291b6a424873c1ac6a0a058ec63258981a6e8d88",
+    "formal/.lake/build/lib/lean/Nabt/A116Roundtrip.olean": "3964feac93629023f137dc83d531f12e7adadc6c72a841feaf40f25e10bb5c7d"
+  },
+  "bound_inputs_unchanged": true
+}
+PYTHONPATH=src:. python3 -m tools.check_lafz_raw_cells --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/lafz-raw-conformance
+{
+  "status": "PASSED_FINITE_CURRENT_SOURCE",
+  "finite_cases": 1241,
+  "distinct_inputs": 1237,
+  "projected": 437,
+  "deferred": 804,
+  "source_before": {
+    "formal/Nabt/Cell.lean": "43a0651ccf01136c179d11c79ed41905201e5a78a6b0cd31e34521bb31edbf3d",
+    "formal/Nabt/Sequence.lean": "534ead12aa2b9c5fabb2c026566a05a3883df163c8b843238fcdeb0415bc674a",
+    "formal/Nabt/Bridges.lean": "f0c339a76dcabfef9b2b854a6ea3d5d284c4646506c6028d257dcf772ae203c1",
+    "formal/Nabt/Transition.lean": "a36ccc129c35f1fec7bbad0f68972acbffdf0e364b414394bdcac28ed1a9ed00",
+    "formal/Nabt/LafzRawCells.lean": "2b90d6e518ca284e67c652cb9e3c19fc2e269b7c1d4068a845e352fdef3df501",
+    "formal/ExportLafzRawCells.lean": "2d0283d4560cf3417c6d87e4fa45bc495321b0ded21a392c9cd89887db70b916",
+    "src/nabt/lafz_raw_cells.py": "2e8c31f4e803670e9225c5d9bf5af66e1a84671f70d654e64646e692f27fcc90",
+    "tools/check_lafz_raw_cells.py": "a2024bb3d70134d1876633edafd12cd2db1f8abc8cbe0573e97cb1be815ac7cd"
+  },
+  "source_after": {
+    "formal/Nabt/Cell.lean": "43a0651ccf01136c179d11c79ed41905201e5a78a6b0cd31e34521bb31edbf3d",
+    "formal/Nabt/Sequence.lean": "534ead12aa2b9c5fabb2c026566a05a3883df163c8b843238fcdeb0415bc674a",
+    "formal/Nabt/Bridges.lean": "f0c339a76dcabfef9b2b854a6ea3d5d284c4646506c6028d257dcf772ae203c1",
+    "formal/Nabt/Transition.lean": "a36ccc129c35f1fec7bbad0f68972acbffdf0e364b414394bdcac28ed1a9ed00",
+    "formal/Nabt/LafzRawCells.lean": "2b90d6e518ca284e67c652cb9e3c19fc2e269b7c1d4068a845e352fdef3df501",
+    "formal/ExportLafzRawCells.lean": "2d0283d4560cf3417c6d87e4fa45bc495321b0ded21a392c9cd89887db70b916",
+    "src/nabt/lafz_raw_cells.py": "2e8c31f4e803670e9225c5d9bf5af66e1a84671f70d654e64646e692f27fcc90",
+    "tools/check_lafz_raw_cells.py": "a2024bb3d70134d1876633edafd12cd2db1f8abc8cbe0573e97cb1be815ac7cd"
+  },
+  "commands": [
+    {
+      "name": "build",
+      "argv": [
+        "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake",
+        "build",
+        "Nabt"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "d1ab8155d15ac999df757355fc1fc5e67c30cc85175274318dcd226cddb4b78f",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "name": "export",
+      "argv": [
+        "/workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake",
+        "env",
+        "lean",
+        "-j1",
+        "--run",
+        "ExportLafzRawCells.lean"
+      ],
+      "exit_code": 0,
+      "stdout_sha256": "28f4b31968b6f0f057a3d1c292f6d0015fe47cbd1850d76f2574e79603c29ca8",
+      "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "started_at": "2027-01-01T14:01:18.271754+00:00",
+  "finished_at": "2027-01-01T14:01:20.595021+00:00",
+  "general_python_refinement": false,
+  "utf8_decoder_proved": false,
+  "axioms_audited_by_this_command": false,
+  "ntp_admission_granted": false,
+  "semantic_authority": "NONE"
+}
+python3 tools/check_axioms.py --lake /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake --output artifacts/local/computed-final-attempt004/lafz-axioms.json
+{
+  "ok": true,
+  "theorem_count": 1932,
+  "observed_axioms": [
+    "Classical.choice",
+    "Quot.sound",
+    "propext"
+  ],
+  "project_axioms_allowed": false,
+  "all_nabt_declarations_scanned": true
+}
+PYTHONPATH=src:. python3 -m unittest tests.test_lafz_build_gate tests.test_a116_packing_refinement tests.test_a116_unpack_refinement tests.test_lafz_raw_cells tests.test_lafz_semantic_projection tests.test_orchestration_semantic_projection tests.test_ntp_lafz_cells tests.test_semantic_projection_residuals.SemanticResiduals -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build linguisticTruth lexicalDenotation
+Build completed successfully (69 jobs).
+PYTHONPATH=src:. NABT_RUN_RESIDUALS_NATIVE=1 python3 -m unittest tests.test_semantic_projection_residuals.NativeSemanticResiduals -v
+PYTHONPATH=src:. NABT_RUN_SIGNED_SUPPORT_NATIVE=1 NABT_TYPED_SUPPORT_GATEWAY_LIVE=1 python3 -m unittest tests.test_signed_support_certificate tests.test_fde_typed_support -v
+PYTHONPATH=src:. python3 -m tools.ntp run --request examples/io_gateway/slge_matrix.json --output artifacts/local/computed-final-attempt004/slge-matrix.json
+PYTHONPATH=src:. python3 -m tools.ntp verify --request examples/io_gateway/slge_matrix.json --receipt artifacts/local/computed-final-attempt004/slge-matrix.json
+{"scope": "SAME_REQUEST_CURRENT_PROOF_TEST_SNAPSHOT_AND_ORIGINAL_OWNER_RESULT", "semantic_rank_promoted": false, "status": "VERIFIED_IO_REPLAY", "valid": true}
+PYTHONPATH=src:. NABT_REQUIRE_ORCHESTRATION_NATIVE=1 python3 -m unittest tests.test_slge_pipeline -v
+PYTHONPATH=src:. NABT_REQUIRE_IO_GATEWAY_NATIVE=1 python3 -m unittest tests.test_ntp_recursive tests.test_ntp_cli tests.test_ntp_takmil tests.test_ntl_takmil tests.test_ntp_document tests.test_document_clause tests.test_document_lexicon tests.test_document_composition tests.test_ntp_runtime_integration tests.test_ntp_learning_contract tests.test_report_draft tests.test_ntp_ifadah_learning tests.test_ntp_ifadah_gradients tests.test_ntp_ifadah_v2 tests.test_io_gateway tests.test_relational_rag tests.test_lexical_ontolex tests.test_relational_root_sense tests.test_definition_network tests.test_interpretation_chains tests.test_question_cognition tests.test_question_answer_cycle tests.test_graded_questions tests.test_witness_recall tests.test_licensed_speech tests.test_partial_speech tests.test_graph_interventions tests.test_ntl_pr_integration tests.test_ntl_atlas -v
+cd formal && /workspace/scratch/cb8542933701/toolchain/lean-4.34.1-linux/bin/lake build evidenceLifecycleV1
+✔ [9/12] Built Nabt.EvidenceLifecycleV1:c.o (1.4s)
+✔ [10/12] Built EvidenceLifecycleV1Main (6.1s)
+✔ [11/12] Built EvidenceLifecycleV1Main:c.o (2.1s)
+✔ [12/12] Built evidenceLifecycleV1:exe (3.1s)
+Build completed successfully (12 jobs).
+PYTHONPATH=src:. NABT_REQUIRE_SHARED_NATIVE=1 python3 -m unittest tests.test_shared_cognition tests.test_contextual_alignment tests.test_cognitive_graph -v

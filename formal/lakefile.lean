@@ -173,3 +173,11 @@ lean_lib ScopedQuantifier
 
 lean_exe scopedCompositionProbe where
   root := `ScopedCompositionProbe
+
+lean_lib SignedSupportProtocol
+
+lean_lib LinguisticTruthProtocol
+
+-- Exact known-target arithmetic; no witness/meaning admission.
+lean_exe d30Completion where
+  root := `D30CompletionMain

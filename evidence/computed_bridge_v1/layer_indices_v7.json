@@ -1,0 +1,74 @@
+{
+  "schema": "nabt.computed-bridge-layer-indices.v7",
+  "reason": "MISSING_CURRENT_LAYER_INDICES",
+  "previous_status": "CI_FAILED_MISSING_LAYER_INDICES",
+  "release_approval": false,
+  "proof_failure": false,
+  "semantic_change": false,
+  "previous_dependencies": {
+    "path": "evidence/computed_bridge_v1/oracle_dependency_freeze_v11.json",
+    "bytes": 144878,
+    "sha256": "11be377833a2a7400fe94e1f95bbc06252342d6dbf0921b737f02af76e661ce2",
+    "entries": 821
+  },
+  "previous_migration": {
+    "path": "evidence/computed_bridge_v1/runtime_migration_v6.json",
+    "bytes": 3287,
+    "sha256": "66db86d06bf3eec9e40b4167017462c1a7eb9c26d6a4ad5879d680e6e677dcb4"
+  },
+  "source_archive": {
+    "path": "evidence/computed_bridge_v1/layer_indices_before_v7.tar.gz",
+    "bytes": 20994,
+    "sha256": "28f93d373d4afa020c52fcbde7ebcae3546f49bb01012dab7378473f0cd91174",
+    "files": {
+      "tools/computed_bridge_successor.py": {
+        "bytes": 14550,
+        "sha256": "6f3ddac1484f5d229558106e270d0ea2821638256f967c79e2e20e4fd86d4c9c"
+      },
+      "tools/interpretive_links_regression.py": {
+        "bytes": 45717,
+        "sha256": "46921049f7071f9c492aad5ccc9bced05e6c4ab996530f4e03af1dd11c4d6eba"
+      },
+      "tests/test_computed_bridge_successor.py": {
+        "bytes": 14224,
+        "sha256": "d95f7000b2092a253426a2ff84e219026c9cb1a5217d55438e1ce42c0dbbda35"
+      },
+      "docs/COMPUTED_KNOWLEDGE_INTEGRATION_AR.md": {
+        "bytes": 5680,
+        "sha256": "f0c07e92c0fdaadc7e5f63465d5db7c0a8a363f200e7f1f4db8836c27605d79b"
+      }
+    }
+  },
+  "required_assets": [
+    "proof_catalog.json",
+    "grammar_link_summary.json",
+    "mantuq_proof_links.json",
+    "linguistic_proof_links.json",
+    "licensed_proof_links.json",
+    "article_proof_links.json",
+    "sourced_proof_links.json"
+  ],
+  "missing_assets": [
+    "article_proof_links.json",
+    "sourced_proof_links.json"
+  ],
+  "existing_test": {
+    "path": "tests/test_current_proof_references.py",
+    "name": "CurrentProofReferencesTests.test_all_layer_indices_bind_the_same_current_compiled_snapshot",
+    "bytes": 4828,
+    "sha256": "08ae90729333067e462fdb7248baee8dd55171fc466f88828609d547e77644fb",
+    "failure": "Required current-layer files missing; local 36-test suites did not include this test."
+  },
+  "retained_local_checks": {
+    "versions": [
+      "3.11.18",
+      "3.13.5"
+    ],
+    "tests_per_version": 36,
+    "pass_events": 72,
+    "skip_events": 0,
+    "fail_events": 0,
+    "manifest_sha256": "56d98a7bb69ac89008e3e33f3d0ecb4bfab934ebaad1609742113b458f78ea40",
+    "scope": "19 native/NTP plus17 successor; not final make or release"
+  }
+}

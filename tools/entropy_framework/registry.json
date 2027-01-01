@@ -1766,6 +1766,16 @@
           "Nabt.A116PackingPythonSemantics",
           "Nabt.A116PackingPythonSource",
           "Nabt.A116PackingPython",
+          "Nabt.A116UnpackSemantics",
+          "Nabt.A116UnpackSource",
+          "Nabt.A116UnpackProof",
+          "Nabt.A116UnpackCorrectness",
+          "Nabt.A116UnpackValue",
+          "Nabt.A116UnpackDeterminism",
+          "Nabt.A116UncheckedDecode",
+          "Nabt.A116DigitUnique",
+          "Nabt.A116PackedPayload",
+          "Nabt.A116Roundtrip",
           "Nabt.LafzRawCells"
         ],
         "runtime_paths": [
@@ -1802,7 +1812,8 @@
           "tools/lexical_training/cumulative_v14_audit.py",
           "integrations/document_concept/DocumentProof.lean",
           "tools/check_a116_packing_refinement.py",
-          "tools/check_lafz_raw_cells.py"
+          "tools/check_lafz_raw_cells.py",
+          "tools/check_a116_unpack_refinement.py"
         ],
         "test_paths": [
           "tests/test_cumulative_outcomes.py",
@@ -1821,7 +1832,8 @@
           "tests/test_lafz_raw_cells.py",
           "tests/test_ntp_lafz_cells.py",
           "tests/test_a116_packing_refinement.py",
-          "tests/test_lafz_build_gate.py"
+          "tests/test_lafz_build_gate.py",
+          "tests/test_a116_unpack_refinement.py"
         ],
         "doc_paths": [
           "docs/CUMULATIVE_OUTCOMES_AR.md",
@@ -1838,7 +1850,8 @@
           "docs/CUMULATIVE_V14_AR.md",
           "docs/FDE_THREE_LAYER_CONTRACT_AR.md",
           "docs/LAFZ_BINARY_BRIDGE_V2_CONTRACT_AR.md",
-          "docs/A116_PACKING_REFINEMENT_AR.md"
+          "docs/A116_PACKING_REFINEMENT_AR.md",
+          "docs/A116_UNPACK_ROUNDTRIP_REFINEMENT_AR.md"
         ],
         "scope": "A116 is 29 carriers times four declared marks; reversible sequence numbering and versioned alphabet conversion preserve the selected representation.",
         "open_debts": [
@@ -2281,16 +2294,25 @@
         "id": "numeric-program",
         "title_ar": "البرنامج العددي القابل لإعادة التنفيذ",
         "formal_modules": [
-          "Nabt.Program"
+          "Nabt.Program",
+          "Nabt.PatternCompletion",
+          "Nabt.CompletionMask",
+          "Nabt.PatternDictionary",
+          "Nabt.CanonicalLegacy",
+          "Nabt.PatternMinimalCover",
+          "Nabt.CertifiedPatternBoundary"
         ],
         "runtime_paths": [
           "src/nabt/program.py",
           "tools/grammar_catalog/operation_runtime.py",
           "tools/lexical_training/ntl_curriculum.py",
           "tools/lexical_training/ntl_course.py",
-          "tools/lexical_training/ntl_core.py"
+          "tools/lexical_training/ntl_core.py",
+          "tools/grammar_catalog/d30_completion.py"
         ],
-        "native_targets": [],
+        "native_targets": [
+          "d30Completion"
+        ],
         "entrypoint_ids": [
           "core",
           "grammar-catalog"
@@ -2304,16 +2326,19 @@
           "tests/test_operation_rag.py",
           "tests/test_ntl_curriculum.py",
           "tests/test_ntl_course.py",
-          "tests/test_ntl_core.py"
+          "tests/test_ntl_core.py",
+          "tests/test_ntp_d30_completion.py"
         ],
         "doc_paths": [
           "docs/INTEGRATION.md",
           "docs/OPERATION_RAG_V1_AR.md",
-          "docs/NTL_CURRICULUM_AR.md"
+          "docs/NTL_CURRICULUM_AR.md",
+          "docs/D30_COMPLETION_NTP_AR.md"
         ],
         "scope": "The existing inert instruction language compiles and replays shape, learning, source revision and controlled text-query workflows with typed domains.",
         "open_debts": [
-          "Program serialization and domain preservation do not prove a full refinement of the Python interpreter or confer theorem authority on a number."
+          "Program serialization and domain preservation do not prove a full refinement of the Python interpreter or confer theorem authority on a number.",
+          "D30 canonical decimal TSV is proved for the actual answer function under the pinned Lean library. Dictionary minima are relative to a supplied catalogue; a minimum may complete another candidate, and necessary intersection alone need not complete any. JSON/stdio/compiler/Python refinement, corpus binding and NTP adapter replay are separate obligations; no semantic license follows."
         ]
       },
       {
@@ -2919,7 +2944,9 @@
           "Nabt.ComputedFDEPythonSemantics",
           "Nabt.ComputedFDEPythonSource",
           "Nabt.ComputedFDEPython",
-          "Nabt.ComputedGoalContract"
+          "Nabt.ComputedGoalContract",
+          "Nabt.D30WitnessLedgerDraft",
+          "Nabt.D30CompletionRefinement"
         ],
         "runtime_paths": [
           "src/nabt/semantics.py",
@@ -3052,7 +3079,8 @@
           "The pilot explanation renderer is replay-checked and tested, not formally refined. Exact ground application does not establish external case applicability, source truth or action authority; a book-policy-to-ground-rule bridge is not supplied.",
           "The acquired-knowledge adapter reuses this family for bounded controlled text and whole-source support sets; free-Arabic acquisition and a general Python/Lean refinement proof remain open.",
           "The bounded warehouse case application composes existing source and lifecycle owners; its policy instantiation and Python display are replay-tested, not a general refinement or evidence of physical truth.",
-          "Goal alternative plans are refined in the extracted Python fragment. External-source acquisition and finite semantic mapping remain premises; general Arabic, the extractor, CPython, I/O receipt assembly and neural deployment are not universally refined."
+          "Goal alternative plans are refined in the extracted Python fragment. External-source acquisition and finite semantic mapping remain premises; general Arabic, the extractor, CPython, I/O receipt assembly and neural deployment are not universally refined.",
+          "D30 formal occurrence/withdrawal contracts use supplied predicates and ledgers. The ComputedFDE.gap bridge maps declared bit coordinates, not textual meaning, signed source acquisition, or witness admission. Integrated replay and source applicability remain required."
         ]
       },
       {
@@ -3404,7 +3432,9 @@
         "title_ar": "الوضع والعرف وواقعة الاستعمال",
         "formal_modules": [
           "Nabt.LinguisticTruth",
-          "Nabt.LafzSemanticBridge"
+          "Nabt.LafzSemanticBridge",
+          "Nabt.SignedSupport",
+          "Nabt.SignedSupportCertificate"
         ],
         "runtime_paths": [
           "tools/linguistic_truth/__main__.py",
@@ -3423,7 +3453,9 @@
           "tools/cognitive_fde/linguistic_profile.py",
           "tools/cognitive_fde/owner.py",
           "tools/grammar_catalog/semantic_projection.py",
-          "tools/grammar_catalog/orchestration.py"
+          "tools/grammar_catalog/orchestration.py",
+          "tools/cognitive_fde/signed_support.py",
+          "tools/cognitive_fde/typed_support.py"
         ],
         "native_targets": [
           "linguisticTruth"
@@ -3435,7 +3467,9 @@
           "grammar-catalog"
         ],
         "checker_paths": [
-          "tools/check_linguistic_truth.py"
+          "tools/check_linguistic_truth.py",
+          "formal/SignedSupportProtocol.lean",
+          "formal/LinguisticTruthProtocol.lean"
         ],
         "test_paths": [
           "tests/test_linguistic_truth_runtime.py",
@@ -3448,7 +3482,9 @@
           "tests/test_fde_native.py",
           "tests/test_fde_linguistic.py",
           "tests/test_lafz_semantic_projection.py",
-          "tests/test_orchestration_semantic_projection.py"
+          "tests/test_orchestration_semantic_projection.py",
+          "tests/test_signed_support_certificate.py",
+          "tests/test_fde_typed_support.py"
         ],
         "doc_paths": [
           "docs/LINGUISTIC_TRUTH_AR.md",
@@ -3460,13 +3496,15 @@
           "docs/SLGE_PIPELINE_V1_AR.md",
           "docs/COGNITIVE_FDE_NATIVE_V1_AR.md",
           "docs/FDE_LINGUISTIC_MAP_AR.md",
-          "docs/LAFZ_SEMANTIC_PROJECTION_AR.md"
+          "docs/LAFZ_SEMANTIC_PROJECTION_AR.md",
+          "docs/SIGNED_SUPPORT_BRIDGE_AR.md"
         ],
         "scope": "Existing convention profiles and occurrence records keep source usage, interpretation, and linguistic consistency distinct.",
         "open_debts": [
           "Finite installed conventional readings do not authenticate current speaker intention or cover all historical communities.",
           "The use-witness adapter admits conditional source-use applications and one authored lion-sense identity alignment; independent semantic adjudication, general Arabic acquisition, and world grounding remain open. The ordered orchestration path still requires all lower owners before consuming a use witness.",
-          "The opt-in semantic projection reuses complete existing usage candidates and exact raw occurrences only after original mantuq closure. Finite rival exclusion licenses conditional source use, not grammar completion, independent editorial alignment, actual speaker intent, general Arabic coverage, world truth, or general Python/Lean refinement."
+          "The opt-in semantic projection reuses complete existing usage candidates and exact raw occurrences only after original mantuq closure. Finite rival exclusion licenses conditional source use, not grammar completion, independent editorial alignment, actual speaker intent, general Arabic coverage, world truth, or general Python/Lean refinement.",
+          "Signed atom completion is exact for the supplied finite candidate guards. Native checking does not authenticate source witnesses, CPython execution, current-state admission, or external truth."
         ]
       },
       {

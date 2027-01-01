@@ -92,6 +92,13 @@ def historical_bytes(value=None):
 
 def predecessor_bytes(name, raw):
     require(type(raw) is bytes, "Budget predecessor input must be bytes")
+    # Invert the exact current bridge before this owner's unchanged v3 inverse.
+    # This must precede the PATHS test: its selector/helper changes are not all v3 paths.
+    try:
+        from tools import computed_bridge_successor
+    except ModuleNotFoundError:
+        import computed_bridge_successor
+    raw = computed_bridge_successor.predecessor_bytes(name, raw)
     if name not in PATHS:
         return raw
     value = manifest()
