@@ -10,8 +10,10 @@ from hashlib import sha256
 import json
 from pathlib import Path
 
+from nabt.errors import NabtError
 from tools import evidence_lifecycle_v1 as wire
 from tools.grammar_catalog import awamil_occurrence as awamil, classical_roles
+from tools.grammar_catalog import question_particles as particles
 from tools.grammar_catalog.source_evidence_view import pinned_excerpts
 from tools.grammar_catalog.licensed_speech import under_question
 from tools.grammar_catalog.operations import exact_terms
@@ -107,22 +109,66 @@ def realize(tree):
     cue = {'emphasis': 'إِنَّ', 'wish': 'لَيْتَ', 'hope': 'لَعَلَّ',
            'past': 'كَانَ', 'negation': 'لَيْسَ'}.get(name if force in ('wish', 'hope') else frame)
     text = ' '.join(x for x in (cue, s, p) if x)
-    return 'هَلْ ' + text + '؟' if force == 'ask' else text
+    if force != 'ask':
+        return text
+    # hal is restricted to affirmative matrices; a negation is asked with the joined hamza.
+    return ('أَ' + text if frame == 'negation' else 'هَلْ ' + text) + '؟'
 
 
 def understand(text, source_id):
-    """All supported readings, each with the original complete owner record."""
-    wrapper = under_question(text)
-    body, offset = (wrapper[0], wrapper[1]) if wrapper else (text, 0)
-    rows, owner_status = awamil.read(body)
-    question_source = pinned_excerpts(classical_roles.inventory(), ['question']) if wrapper else {}
-    readings = []
+    """All supported readings, each with the original complete owner record.
+
+    Question particles are tried as declared segmentations (question_particles); a particle
+    reading exists only when the remainder is fully read by the authored owner.
+    """
+    readings, statuses, exclusions = [], [], []
     bank, _ = awamil.curriculum()
+    for candidate in particles.candidates(text):
+        rows, status = awamil.read(candidate['body'])
+        statuses.append(status)
+        readings += _particle_readings(text, source_id, bank, candidate, rows, exclusions)
+    owner_status = 'MATCHED_AUTHORED_READING' if 'MATCHED_AUTHORED_READING' in statuses else statuses[0]
+    owner = {'status': 'SCOPED_READINGS' if readings else 'OUTSIDE_FRAGMENT',
+             'owner_status': owner_status, 'readings': readings,
+             'scope': 'AUTHORED_FULL_PATTERN_AND_LEXICAL_FACE', 'native_checked': False}
+    if exclusions:
+        owner['rule_exclusions'] = exclusions
+    if not readings:
+        owner['stop_analysis'] = particles.stop_analysis(text, awamil)
+        # Beside the authored programs: a bounded verbal-clause reading through existing owners
+        # over the pinned attested lexicon. It never changes this owner's status or program.
+        from tools.grammar_catalog import verbal_clause
+        try:
+            owner['clause_reading'] = verbal_clause.read_text(text, source_id)
+        except NabtError as error:
+            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'SIDE_READING_DEFER',
+                                       'authority': verbal_clause.AUTHORITY,
+                                       'reasons': [{'reason': 'READER_ERROR', 'code': error.code}]}
+        except (OSError, ValueError, TypeError, KeyError, AttributeError) as error:
+            # A pinned witness or input that does not replay defers the side reading; it never
+            # takes down the owner's own result.
+            owner['clause_reading'] = {'schema': verbal_clause.SCHEMA, 'status': 'SIDE_READING_DEFER',
+                                       'authority': verbal_clause.AUTHORITY,
+                                       'reasons': [{'reason': 'READER_ERROR', 'error': type(error).__name__}]}
+    return owner
+
+
+def _particle_readings(text, source_id, bank, candidate, rows, exclusions):
+    particle, offset = candidate['particle'], candidate['offset']
+    wrapper = particle is not None
+    question_source = {}
+    if particle == 'hal':
+        question_source = pinned_excerpts(classical_roles.inventory(), ['question'])
+    readings = []
     for row in rows:
         name = FACTORS.get(row['factor'])
-        if name is None or (wrapper and name not in ('plain', 'past', 'negation')):
+        if name is None:
             continue
         if wrapper:
+            rule = particles.excluded(particle, name)
+            if rule is not None:
+                exclusions.append({**rule, 'particle': particle, 'frame': name, 'cue_span': candidate['cue_span']})
+                continue
             name = {'plain': 'ask', 'past': 'ask_past', 'negation': 'ask_negation'}[name]
         # Identity comes from exact owner-attested forms, not a neural gender/kind guess.
         bindings = deepcopy(row['bindings'])
@@ -136,21 +182,30 @@ def understand(text, source_id):
             token['source_sha256'] = sha256(text.encode()).hexdigest()
         subject_form = bindings['subject']['surface']
         predicate_form = bindings['predicate']['surface']
-        s = next(i for i in range(6) if subject_form in
-                 (bank['slots']['person_u'][i], bank['slots']['person_a'][i]))
-        p = next(i for i in range(6) if predicate_form in
-                 (bank['slots']['adj_u'][i], bank['slots']['adj_a'][i]))
+        # The written forms may order a vowel and shadda either way; compare canonically.
+        canon = awamil.canonical_marks
+        s = next(i for i in range(6) if canon(subject_form) in
+                 (canon(bank['slots']['person_u'][i]), canon(bank['slots']['person_a'][i])))
+        p = next(i for i in range(6) if canon(predicate_form) in
+                 (canon(bank['slots']['adj_u'][i]), canon(bank['slots']['adj_a'][i])))
         force, frame = PROGRAMS[name]
+        senses = particles.sense_range(particle, frame)
+        cue = None
+        if wrapper:
+            span = candidate['cue_span']
+            cue = {'utf8_span': span, 'surface': text.encode()[slice(*span)].decode(), 'particle': particle,
+                   'witnesses': question_source if particle == 'hal' else senses['witnesses']}
+        obligations = ['SPEAKER_AND_REFERENCE_CONTEXT_NOT_GROUNDED',
+                       'GENUS_PROPERTIES_AND_INDIVIDUAL_CAPABILITY_NOT_ESTABLISHED']
+        if senses:
+            obligations.append(senses['obligation'])
         readings.append({'program': program(name, s, p), 'name': name, 'bindings': bindings,
                          'force': force, 'frame': frame, 'owner': row,
-                         'outer_question_cue': {'utf8_span': wrapper[2], 'surface': text.encode()[slice(*wrapper[2])].decode(), 'witnesses': question_source}
-                         if wrapper else None,
+                         'outer_question_cue': cue,
+                         'question_sense_range': {k: v for k, v in senses.items() if k != 'witnesses'} if senses else None,
                          'source_commitment': force == 'assert', 'world_truth_established': False,
-                         'obligations': ['SPEAKER_AND_REFERENCE_CONTEXT_NOT_GROUNDED',
-                                         'GENUS_PROPERTIES_AND_INDIVIDUAL_CAPABILITY_NOT_ESTABLISHED']})
-    return {'status': 'SCOPED_READINGS' if readings else 'OUTSIDE_FRAGMENT',
-            'owner_status': owner_status, 'readings': readings,
-            'scope': 'AUTHORED_FULL_PATTERN_AND_LEXICAL_FACE', 'native_checked': False}
+                         'obligations': obligations})
+    return readings
 
 
 @lru_cache(maxsize=1024)
@@ -271,10 +326,32 @@ def run(request):
             result.update(status='EVIDENCE_UNAVAILABLE', execution_measured=False, evidence_failure=type(exc).__name__)
             return result
         result['owner'] = owner  # Keep alternatives even when the proposal fails.
+        # The owner's rules decide; the proposal (authority NONE) neither licenses nor vetoes nor
+        # selects. One distinct owner program is accepted; several distinct programs defer.
+        programs = []
+        for a in owner['readings']:
+            if a['program'] not in programs:
+                programs.append(a['program'])
         matching = [a for a in owner['readings'] if a['name'] == proposal.get('name')]
-        if matching:
-            result.update(status='CHECKED_IN_AUTHORED_FRAGMENT', accepted_program=matching[0]['program'])
+        if len(programs) == 1:
+            result.update(status='CHECKED_IN_AUTHORED_FRAGMENT', accepted_program=programs[0],
+                          acceptance_basis='UNIQUE_OWNER_PROGRAM')
+        elif programs:
+            result['defer_reason'] = 'SEVERAL_OWNER_PROGRAMS_NOT_SELECTED_BY_PROPOSAL'
+        else:
+            result['defer_reason'] = 'NO_OWNER_READING'
         result['proposal_agrees_with_owner'] = bool(matching)
+        if 'clause_reading' in owner:
+            # The side reading carries the owner's verdict beside it; the verdict is NABT's, not the side reading's.
+            side = owner['clause_reading']
+            owner['clause_reading'] = {'owner_verdict': None}   # the binding verdict is the first key
+            owner['clause_reading'].update(side)
+            owner['clause_reading']['owner_verdict'] = {
+                'authority': 'BINDING_NABT_VERDICT', 'result_status': result.get('status'),
+                'defer_reason': result.get('defer_reason'), 'owner_status': owner['status'],
+                'owner_connectives': [{k: c.get(k) for k in ('surface', 'applied', 'reason')}
+                                      for c in owner.get('stop_analysis', {}).get('connectives', [])],
+                'side_reading_changes_it': False}
     elif proposal.get('name') is not None:
         tree = program(proposal['name'], r['subject'], r['predicate'])
         try:
