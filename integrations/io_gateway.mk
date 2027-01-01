@@ -31,7 +31,7 @@ io-gateway:
 	PYTHONPATH=src:. $(PYTHON) -m tools.grammar_catalog gateway verify --request examples/io_gateway/contrast.json --receipt $(EVIDENCE_DIR)/io-contrast.json
 
 io-gateway-build:
-	cd formal && $(LAKE) build verifiedReading classicalSemanticProbe progressiveUnitProbe alignedAcquisition connectedAcquisitionV3 temporalContextProbe recursiveBridgeProbe epistemicMeasurement lexicalDenotation scopedCompositionProbe linguisticTruth updateMemoryProbe
+	cd formal && $(LAKE) build verifiedReading classicalSemanticProbe progressiveUnitProbe alignedAcquisition connectedAcquisitionV3 temporalContextProbe recursiveBridgeProbe epistemicMeasurement lexicalDenotation scopedCompositionProbe linguisticTruth updateMemoryProbe acousticAlignmentProbe
 
 .PHONY: ntl-course-check
 ntl-course-check: io-gateway-build
@@ -155,3 +155,12 @@ masdar-matrix:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/masdar_check.py --lean "$(LEAN)"
 
 check relational-bridge: masdar-matrix
+
+.PHONY: phonemic-acoustic-check
+phonemic-acoustic-check: io-gateway-build
+	PYTHONPATH=src:. NABT_REQUIRE_ACOUSTIC_NATIVE=1 $(PYTHON) -B -m unittest tests.test_acoustic_alignment -v
+	mkdir -p $(EVIDENCE_DIR)
+	PYTHONPATH=src:. $(PYTHON) -m tools.ntp run --request examples/io_gateway/phonemic_acoustic.json --output $(EVIDENCE_DIR)/phonemic-acoustic.json
+	PYTHONPATH=src:. $(PYTHON) -m tools.ntp verify --request examples/io_gateway/phonemic_acoustic.json --receipt $(EVIDENCE_DIR)/phonemic-acoustic.json
+
+check io-gateway-native: phonemic-acoustic-check

@@ -97,3 +97,6 @@ import Nabt.A116PackingPythonSource
 import Nabt.LafzSemanticBridge
 import Nabt.LafzRawCells
 import Nabt.A116PackingPython
+
+import Nabt.MaterialClosure
+import Nabt.AcousticAlignment

@@ -13,6 +13,8 @@ FIBER_FAMILIES = ("identity", "progressive-units", "discourse", "arabic-governor
                   "lexical-denotation", "mantuq-mafhum", "evidence-lifecycle")
 TAKMIL_OPERATION = "takmil.evaluate"
 TAKMIL_FAMILIES = ("identity", "progressive-units", "lexical-denotation", "linguistic-truth")
+ACOUSTIC_ALIGNMENT_OPERATION = "phonemic.acoustic"
+ACOUSTIC_ALIGNMENT_FAMILIES = ("progressive-units",)
 LAFZ_CELLS_OPERATION = "lafz.cells"
 LAFZ_CELLS_FAMILIES = ("identity",)
 DOCUMENT_OPERATION = "document.compose"
@@ -172,6 +174,9 @@ def execute(route, payload, *, inside_worker=False):
 
 
 def _execute_owner(route, payload, *, inside_worker=False):
+    if route == ACOUSTIC_ALIGNMENT_OPERATION:
+        from .acoustic_alignment import evaluate
+        return evaluate(payload)
     if route == LAFZ_CELLS_OPERATION:
         from .lafz_cells import evaluate
         return evaluate(payload)

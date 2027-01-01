@@ -1929,7 +1929,9 @@
           "Nabt.UnitCarrier",
           "Nabt.LicensedDerivation",
           "Nabt.ProsodicUnits",
-          "Nabt.BinaryUnitDomain"
+          "Nabt.BinaryUnitDomain",
+          "Nabt.MaterialClosure",
+          "Nabt.AcousticAlignment"
         ],
         "runtime_paths": [
           "src/nabt/machine.py",
@@ -1938,10 +1940,12 @@
           "tools/grammar_catalog/agent_cli.py",
           "tools/arabic_training/unit_composition.py",
           "tools/grammar_catalog/unit_catalog.py",
-          "tools/grammar_catalog/unit_cli.py"
+          "tools/grammar_catalog/unit_cli.py",
+          "tools/grammar_catalog/acoustic_alignment.py"
         ],
         "native_targets": [
-          "progressiveUnitProbe"
+          "progressiveUnitProbe",
+          "acousticAlignmentProbe"
         ],
         "entrypoint_ids": [
           "progressive",
@@ -1958,7 +1962,8 @@
           "tests/test_sign_curriculum.py",
           "tests/test_progressive_agent_plan.py",
           "tests/test_unit_composition_agent.py",
-          "tests/test_unit_article_bridge.py"
+          "tests/test_unit_article_bridge.py",
+          "tests/test_acoustic_alignment.py"
         ],
         "doc_paths": [
           "docs/PROGRESSIVE_UNITS.md",
@@ -1967,12 +1972,14 @@
           "docs/PROGRESSIVE_AGENT_RAG_AR.md",
           "docs/UNIT_COMPOSITION_AGENT_AR.md",
           "docs/UNIT_COMPOSITION_AGENT_SPEC_AR.md",
-          "docs/UNIT_ARTICLE_BRIDGE_V1_AR.md"
+          "docs/UNIT_ARTICLE_BRIDGE_V1_AR.md",
+          "docs/ACOUSTIC_ALIGNMENT_V1_AR.md"
         ],
         "scope": "Exact payload restoration, effect composition and licensed atom/join/wrap/substitute/lift derivations are exercised by the installed native probe. Machine effects implement the lower operational projection.",
         "open_debts": [
           "Generic progressive derivations are not yet the common parse representation of every default reader.",
-          "Grade, source scope, boundary conditions and semantic premises cannot be inferred from a large numeric address."
+          "Grade, source scope, boundary conditions and semantic premises cannot be inferred from a large numeric address.",
+          "One independently published annotation only; no independent Arabic-script reading, no observed internal syllable boundary, no general phonetic license."
         ]
       },
       {
