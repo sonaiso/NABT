@@ -15,7 +15,8 @@ concurrency:
 jobs:
   task-control:
     runs-on: ubuntu-24.04
-    timeout-minutes: 8
+    # Preserve the cancelled 8-minute run; retain the full counterexample gate.
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -61,4 +62,79 @@ jobs:
             artifacts/local/repo-agent/ci-counterexample/candidate/*.stdout
             artifacts/local/repo-agent/ci-counterexample/candidate/*.stderr
           if-no-files-found: warn
+          retention-days: 14
+
+  standalone-release-gates:
+    name: Standalone proof and CLI gates (Python 3.12)
+    runs-on: ubuntu-24.04
+    # Initial bounded CI budget; the first run supplies the actual duration.
+    timeout-minutes: 45
+    env:
+      PYTHONPATH: src:.
+      PYTHONDONTWRITEBYTECODE: '1'
+      EVIDENCE_DIR: artifacts/local/standalone-release-gates
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12'
+      - name: Record source and actual Python version
+        run: |
+          set -euo pipefail
+          mkdir -p "$EVIDENCE_DIR"
+          {
+            git rev-parse HEAD
+            git rev-parse HEAD^{tree}
+            python --version
+          } | tee "$EVIDENCE_DIR/environment.log"
+      - name: Install hash-verified Lean 4.34.1
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y zstd
+          python tools/bootstrap_lean.py --destination "$RUNNER_TEMP/nabt-tools"
+          lean_bin="$RUNNER_TEMP/nabt-tools/lean-4.34.1-linux/bin"
+          test -x "$lean_bin/lean"
+          test -x "$lean_bin/lake"
+          "$lean_bin/lean" --version | tee "$EVIDENCE_DIR/lean-version.log"
+          echo "LEAN=$lean_bin/lean" >> "$GITHUB_ENV"
+          echo "LAKE=$lean_bin/lake" >> "$GITHUB_ENV"
+      - name: Rebuild Fiber116 proofs and compare all emitted role cases
+        run: |
+          set -euo pipefail
+          make -j1 fiber116-proof \
+            PYTHON=python LAKE="$LAKE" LEAN="$LEAN" \
+            SHELL=/bin/bash '.SHELLFLAGS=-eu -o pipefail -c' \
+            2>&1 | tee "$EVIDENCE_DIR/fiber116-proof.log"
+      - name: Rebuild Takmil integration and require independent NTP replay
+        run: |
+          set -euo pipefail
+          make -j1 check-takmil \
+            PYTHON=python LAKE="$LAKE" LEAN="$LEAN" \
+            SHELL=/bin/bash '.SHELLFLAGS=-eu -o pipefail -c' \
+            2>&1 | tee "$EVIDENCE_DIR/takmil-verification.log"
+      - name: Exercise the remaining Awamil CLI paths
+        run: |
+          set -euo pipefail
+          python -B -m tools.grammar_catalog awamil curriculum \
+            --output "$EVIDENCE_DIR/awamil-curriculum.json"
+          python -B -m tools.grammar_catalog awamil check \
+            --request examples/awamil_agent/case.json \
+            --output "$EVIDENCE_DIR/awamil-case.json"
+          test -s "$EVIDENCE_DIR/awamil-curriculum.json"
+          test -s "$EVIDENCE_DIR/awamil-case.json"
+      - name: Retain verification logs and CLI outputs
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: standalone-release-gates-evidence
+          path: artifacts/local/standalone-release-gates/
+          if-no-files-found: error
           retention-days: 14
