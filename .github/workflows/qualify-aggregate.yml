@@ -1,0 +1,598 @@
+# REVIEW CANDIDATE: source pins are materialized; no branch publication is performed by this file.
+# Isolated qualification harness; never merge this branch into the product.
+name: Qualify pinned NABT ce65a337 aggregate check
+
+on:
+  push:
+    branches:
+      - codex/qualify-ce65a337-001
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nabt-aggregate-ce65a337-001
+  cancel-in-progress: false
+
+jobs:
+  aggregate:
+    name: Source-bound make check on product ce65a337
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      PRODUCT_HEAD: ce65a337b333486db427ace3bef9a1866658c917
+      PRODUCT_TREE: 411112c11f44a83dcf90c4cf64c4582664a0cfd5
+      PYTHONPATH: src:.
+      PYTHONDONTWRITEBYTECODE: '1'
+      PYTHONOPTIMIZE: '0'
+      OPENBLAS_NUM_THREADS: '1'
+      OMP_NUM_THREADS: '1'
+      OPENBLAS_CORETYPE: Haswell
+      NPY_DISABLE_CPU_FEATURES: AVX512F,AVX512CD,AVX512_SKX,AVX512_CLX,AVX512_CNL,AVX512_ICL,AVX512_SPR
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Retain harness identity separately from the tested product
+        run: |
+          set -euo pipefail
+          export SETUP_DIR="$RUNNER_TEMP/nabt-aggregate-setup-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          export MONITOR_OUT="$RUNNER_TEMP/nabt-aggregate-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          printf 'SETUP_DIR=%s\nMONITOR_OUT=%s\n' "$SETUP_DIR" "$MONITOR_OUT" >> "$GITHUB_ENV"
+          mkdir "$SETUP_DIR"
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          fields = ("GITHUB_SHA", "GITHUB_REF", "GITHUB_WORKFLOW_REF", "GITHUB_WORKFLOW_SHA",
+                    "GITHUB_RUN_ID", "GITHUB_RUN_ATTEMPT", "GITHUB_EVENT_NAME",
+                    "GITHUB_REPOSITORY", "GITHUB_WORKSPACE", "RUNNER_OS", "RUNNER_ARCH",
+                    "PRODUCT_HEAD", "PRODUCT_TREE", "OPENBLAS_NUM_THREADS", "OMP_NUM_THREADS",
+                    "OPENBLAS_CORETYPE", "NPY_DISABLE_CPU_FEATURES")
+          payload = {k: os.environ.get(k) for k in fields}
+          payload["scope"] = "GitHub check-run belongs to harness SHA; product qualification is an explicit source-bound execution."
+          payload["monitor_review_git_blob"] = "d3f68a12336222bd5b992788770d2b1b4d054dcb"
+          Path(os.environ["SETUP_DIR"], "harness.json").write_text(
+              json.dumps(payload, sort_keys=True, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(payload, sort_keys=True))
+          PY
+          [[ "$PRODUCT_HEAD" =~ ^[0-9a-f]{40}$ ]]
+          [[ "$PRODUCT_TREE" =~ ^[0-9a-f]{40}$ ]]
+          test "$PRODUCT_HEAD" != "3c269706fd8e51a63a2e2cfdd549b654db337b00"
+          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE" | tee "$SETUP_DIR/disk-before.log"
+      - name: Check out the exact product into the original workspace root
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ env.PRODUCT_HEAD }}
+          persist-credentials: false
+          clean: true
+          fetch-depth: 1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.12.16'
+      - name: Verify product checkout and write the reviewed monitor outside it
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$PRODUCT_HEAD"
+          test "$(git rev-parse 'HEAD^{tree}')" = "$PRODUCT_TREE"
+          test -z "$(git status --porcelain=v1 --untracked-files=all)"
+          cat > "$RUNNER_TEMP/nabt-make-monitor.py" <<'NABT_MONITOR_PY'
+          #!/usr/bin/env python3
+          """Run one authorized make check; preserve product and harness identities separately."""
+          import argparse
+          import datetime as dt
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import platform
+          import re
+          import shutil
+          import signal
+          import stat
+          import subprocess
+          import sys
+          import time
+          
+          EXPECTED_HEAD = "ce65a337b333486db427ace3bef9a1866658c917"
+          EXPECTED_TREE = "411112c11f44a83dcf90c4cf64c4582664a0cfd5"
+          WALL_SECONDS = 315 * 60
+          TERM_GRACE_SECONDS = 30
+          POLL_SECONDS = 5
+          HEARTBEAT_SECONDS = 60
+          MAX_LOG_BYTES = 512 * 1024 * 1024
+          MIN_FREE_BYTES = 256 * 1024 * 1024
+          MAKE_ENV_GUARDS = ("MAKEFLAGS", "MFLAGS", "MAKEFILES", "GNUMAKEFLAGS", "MAKEOVERRIDES")
+          
+          def now():
+              return dt.datetime.now(dt.timezone.utc).isoformat()
+          
+          def encoded(value):
+              return (json.dumps(value, sort_keys=True, ensure_ascii=True,
+                                 separators=(",", ":")) + "\n").encode("ascii")
+          
+          def sha(raw):
+              return hashlib.sha256(raw).hexdigest()
+          
+          def write_json(path, value):
+              temporary = path.with_suffix(path.suffix + ".tmp")
+              with temporary.open("xb") as handle:
+                  handle.write(encoded(value))
+                  handle.flush()
+                  os.fsync(handle.fileno())
+              os.replace(temporary, path)
+          
+          def file_row(path):
+              try:
+                  before = path.lstat()
+              except FileNotFoundError:
+                  return {"kind": "missing"}
+              row = {"mode": oct(stat.S_IMODE(before.st_mode))}
+              if stat.S_ISLNK(before.st_mode):
+                  target = os.readlink(os.fsencode(path))
+                  row.update(kind="symlink", target=os.fsdecode(target),
+                             size=len(target), sha256=sha(target))
+              elif stat.S_ISREG(before.st_mode):
+                  h = hashlib.sha256()
+                  with path.open("rb") as handle:
+                      for block in iter(lambda: handle.read(1024 * 1024), b""):
+                          h.update(block)
+                  row.update(kind="file", size=before.st_size, sha256=h.hexdigest())
+              else:
+                  row.update(kind="unsupported", file_type=stat.S_IFMT(before.st_mode))
+              after = path.lstat()
+              stamp = lambda s: (s.st_dev, s.st_ino, s.st_mode, s.st_size,
+                                 s.st_mtime_ns, s.st_ctime_ns)
+              if stamp(before) != stamp(after):
+                  raise RuntimeError("file changed during read: " + str(path))
+              return row
+          
+          def git(root, *args):
+              return subprocess.check_output(["git", "-C", str(root), *args],
+                                             stderr=subprocess.PIPE, timeout=120)
+          
+          def snapshot(root):
+              head = git(root, "rev-parse", "HEAD").decode().strip()
+              tree = git(root, "rev-parse", "HEAD^{tree}").decode().strip()
+              def listing():
+                  return git(root, "ls-files", "--cached", "--others",
+                             "--exclude-standard", "-z")
+              names = listing()
+              rows = {}
+              for name in sorted(set(names.split(b"\0")) - {b""}):
+                  relative = os.fsdecode(name)
+                  if Path(relative).is_absolute() or ".." in Path(relative).parts:
+                      raise RuntimeError("invalid Git path")
+                  rows[relative] = file_row(root / relative)
+              if listing() != names:
+                  raise RuntimeError("Git source enumeration changed during read")
+              if (git(root, "rev-parse", "HEAD").decode().strip(),
+                  git(root, "rev-parse", "HEAD^{tree}").decode().strip()) != (head, tree):
+                  raise RuntimeError("Git identity changed during read")
+              status = git(root, "status", "--porcelain=v1", "-z", "--untracked-files=all")
+              return {"root": str(root), "head": head, "tree": tree, "rows": rows,
+                      "file_count": len(rows), "identity_sha256": sha(encoded(rows)),
+                      "git_status_porcelain_z": os.fsdecode(status),
+                      "scope": "Git tracked plus nonignored untracked paths; ignored build outputs excluded"}
+          
+          def differences(before, after):
+              left, right = before["rows"], after["rows"]
+              return [{"path": p, "before": left.get(p), "after": right.get(p)}
+                      for p in sorted(left.keys() | right.keys()) if left.get(p) != right.get(p)]
+          
+          def tool_inventory(paths):
+              rows = {}
+              for name, path in paths.items():
+                  if not path.is_absolute():
+                      raise RuntimeError("absolute executable path required: " + name)
+                  resolved = path.resolve(strict=True)
+                  entry, target = file_row(path), file_row(resolved)
+                  if target["kind"] != "file" or not os.access(resolved, os.X_OK):
+                      raise RuntimeError("executable unavailable: " + name)
+                  rows[name] = {"requested_path": str(path), "resolved_path": str(resolved),
+                                "entry": entry, "target": target}
+              return rows
+          
+          def resources(root, out):
+              log_sizes = {}
+              for name in ("stdout.log", "stderr.log"):
+                  path = out / name
+                  log_sizes[name] = path.stat().st_size if path.exists() else 0
+              return {"at": now(), "log_sizes": log_sizes,
+                      "log_bytes": sum(log_sizes.values()),
+                      "product_free_bytes": shutil.disk_usage(root).free,
+                      "output_free_bytes": shutil.disk_usage(out).free}
+          
+          def resource_violation(sample):
+              if sample["log_bytes"] > MAX_LOG_BYTES:
+                  return {"code": "RESOURCE_LIMIT", "kind": "RAW_LOG_BYTES",
+                          "observed": sample["log_bytes"], "limit": MAX_LOG_BYTES}
+              for key in ("product_free_bytes", "output_free_bytes"):
+                  if sample[key] < MIN_FREE_BYTES:
+                      return {"code": "RESOURCE_LIMIT", "kind": key,
+                              "observed": sample[key], "minimum": MIN_FREE_BYTES}
+              return None
+          
+          def stop_owned(process):
+              actions = []
+              for sig, grace in ((signal.SIGTERM, TERM_GRACE_SECONDS), (signal.SIGKILL, 5)):
+                  try:
+                      os.killpg(process.pid, sig)
+                      actions.append({"signal": sig.name, "at": now()})
+                  except ProcessLookupError:
+                      break
+                  deadline = time.monotonic() + grace
+                  while True:
+                      process.poll()
+                      try:
+                          os.killpg(process.pid, 0)
+                      except ProcessLookupError:
+                          return actions
+                      remaining = deadline - time.monotonic()
+                      if remaining <= 0:
+                          break
+                      time.sleep(min(0.1, remaining))
+              return actions
+          
+          def interrupted(number, frame):
+              raise KeyboardInterrupt("supervisor received signal " + str(number))
+          
+          def main():
+              parser = argparse.ArgumentParser()
+              parser.add_argument("--product", type=Path, required=True)
+              parser.add_argument("--output", type=Path, required=True)
+              parser.add_argument("--lean", type=Path, required=True)
+              parser.add_argument("--lake", type=Path, required=True)
+              args = parser.parse_args()
+              root = args.product.resolve(strict=True)
+              out = args.output.resolve()
+              if root == out or root in out.parents or out in root.parents:
+                  raise SystemExit("output and product must be disjoint")
+              out.mkdir(parents=True, exist_ok=False)
+              signal.signal(signal.SIGTERM, interrupted)
+              signal.signal(signal.SIGINT, interrupted)
+              run_id, attempt = os.environ.get("GITHUB_RUN_ID", ""), os.environ.get("GITHUB_RUN_ATTEMPT", "")
+              evidence_dir = "artifacts/local/ci-aggregate-" + run_id + "-" + attempt
+              command = ["make", "-j1", "check", "PYTHON=" + sys.executable,
+                         "LEAN=" + str(args.lean), "LAKE=" + str(args.lake),
+                         "EVIDENCE_DIR=" + evidence_dir]
+              tool_paths = {"python": Path(sys.executable), "lean": args.lean, "lake": args.lake}
+              result = {
+                  "schema": "nabt.make-check-monitor.v4", "status": "INCOMPLETE",
+                  "qualification": "INCOMPLETE", "make_outcome": "NOT_STARTED",
+                  "expected_product_head": EXPECTED_HEAD, "expected_product_tree": EXPECTED_TREE,
+                  "harness_github_sha": os.environ.get("GITHUB_SHA"),
+                  "harness_repository": os.environ.get("GITHUB_REPOSITORY"),
+                  "harness_run_id": run_id, "harness_run_attempt": attempt,
+                  "harness_event_name": os.environ.get("GITHUB_EVENT_NAME"),
+                  "github_workspace_original": os.environ.get("GITHUB_WORKSPACE"),
+                  "identity_adapter": {
+                      "name": "explicit-product-child-github-sha.v1", "applied": False,
+                      "parent_GITHUB_SHA": os.environ.get("GITHUB_SHA"),
+                      "child_GITHUB_SHA": EXPECTED_HEAD,
+                      "reason": "ProofLab _code_sha expects the checked-out product HEAD",
+                      "workspace_override": False, "check_run_head_relabelled": False},
+                  "product_root": str(root), "command": command, "evidence_dir": evidence_dir,
+                  "python": sys.version, "python_optimize": sys.flags.optimize,
+                  "platform": platform.platform(), "make_path": shutil.which("make"),
+                  "wall_limit_seconds": WALL_SECONDS, "term_grace_seconds": TERM_GRACE_SECONDS,
+                  "poll_seconds": POLL_SECONDS, "heartbeat_seconds": HEARTBEAT_SECONDS,
+                  "max_raw_log_bytes": MAX_LOG_BYTES, "min_free_bytes": MIN_FREE_BYTES,
+                  "make_environment_guard": {
+                      "policy": "Reject nonempty inherited Make control variables; do not override recipes or shell",
+                      "observed": {k: os.environ.get(k) for k in MAKE_ENV_GUARDS}},
+                  "environment": {k: os.environ[k] for k in
+                                  ("PATH", "PYTHONPATH", "PYTHONOPTIMIZE", "NABT_CODE_FREEZE", "NABT_FREEZE_VERSION")
+                                  if k in os.environ},
+                  "started_at": now(), "make_started_at": None, "make_exit_code": None,
+                  "stop_reason": None, "observer_errors": [], "termination_actions": [],
+                  "source_unchanged": False, "tools_unchanged": False,
+                  "scope": "One make check on the pinned product; not a relabelled GitHub check-run head or universal coverage",
+                  "limits": ["Before/after identity does not rule out transient restored changes.",
+                             "Ignored build outputs are outside the source invariant.",
+                             "Resource caps are sampled every five seconds, not kernel quotas.",
+                             "Only the owned process group is signalled; escaped children are not claimed terminated.",
+                             "SKIP remains SKIP; make exit zero does not prove every test identity ran.",
+                             "Missing final result is INCOMPLETE, including hard platform cancellation or disk exhaustion."]}
+              before = after = tools_before = tools_after = process = None
+              run_start = None
+              began = time.monotonic()
+              try:
+                  write_json(out / "started.json", result)
+                  workspace = os.environ.get("GITHUB_WORKSPACE")
+                  if not workspace or Path(workspace).resolve(strict=True) != root:
+                      raise RuntimeError("product must equal original GITHUB_WORKSPACE")
+                  if sys.flags.optimize != 0 or os.environ.get("PYTHONOPTIMIZE", "") not in ("", "0"):
+                      raise RuntimeError("Python optimization must be disabled for supervisor and children")
+                  if not re.fullmatch(r"[1-9][0-9]*", run_id) or not re.fullmatch(r"[1-9][0-9]*", attempt):
+                      raise RuntimeError("numeric GitHub run ID and attempt required")
+                  if any(os.environ.get(k, "") for k in MAKE_ENV_GUARDS):
+                      raise RuntimeError("inherited Make control variable is nonempty")
+                  if not result["make_path"]:
+                      raise RuntimeError("make unavailable")
+                  sample = resources(root, out)
+                  result["last_resources"] = sample
+                  result["stop_reason"] = resource_violation(sample)
+                  if result["stop_reason"]:
+                      raise RuntimeError("initial resource reserve unavailable")
+                  before = snapshot(root)
+                  write_json(out / "source_before.json", before)
+                  if (before["head"], before["tree"]) != (EXPECTED_HEAD, EXPECTED_TREE):
+                      raise RuntimeError("unexpected product HEAD/tree")
+                  if before["git_status_porcelain_z"] or any(
+                          row["kind"] not in ("file", "symlink") for row in before["rows"].values()):
+                      raise RuntimeError("product is not initially clean and complete")
+                  tools_before = tool_inventory(tool_paths)
+                  write_json(out / "tools_before.json", tools_before)
+                  versions = {}
+                  for name, path in tool_paths.items():
+                      probe = subprocess.run([str(path), "--version"], capture_output=True,
+                                             timeout=15, check=True)
+                      versions[name] = {"stdout": probe.stdout.decode("utf-8", "replace"),
+                                        "stderr": probe.stderr.decode("utf-8", "replace")}
+                  write_json(out / "tool_versions.json", versions)
+                  child_env = os.environ.copy()
+                  child_env["GITHUB_SHA"] = EXPECTED_HEAD
+                  with (out / "stdout.log").open("xb") as stdout, (out / "stderr.log").open("xb") as stderr:
+                      result["make_started_at"] = now()
+                      run_start = time.monotonic()
+                      process = subprocess.Popen(command, cwd=root, env=child_env,
+                                                 stdout=stdout, stderr=stderr, start_new_session=True)
+                      result["make_outcome"] = "RUNNING"
+                      result["identity_adapter"]["applied"] = True
+                      write_json(out / "child.json",
+                                 {"pid": process.pid, "pgid": process.pid, "command": command,
+                                  "started_at": result["make_started_at"],
+                                  "product_head": before["head"], "product_tree": before["tree"],
+                                  "identity_adapter": result["identity_adapter"]})
+                      deadline, next_heartbeat = run_start + WALL_SECONDS, run_start
+                      while True:
+                          sample = resources(root, out)
+                          result["last_resources"] = sample
+                          violation = resource_violation(sample)
+                          if violation:
+                              result["stop_reason"] = violation
+                              break
+                          elapsed = time.monotonic() - run_start
+                          if time.monotonic() >= next_heartbeat:
+                              print(json.dumps({"event": "HEARTBEAT", "elapsed_seconds": elapsed,
+                                                "product_head": EXPECTED_HEAD, "resources": sample}), flush=True)
+                              next_heartbeat = time.monotonic() + HEARTBEAT_SECONDS
+                          if process.poll() is not None:
+                              break
+                          remaining = deadline - time.monotonic()
+                          if remaining <= 0:
+                              result["stop_reason"] = {"code": "RESOURCE_LIMIT", "kind": "WALL_TIME",
+                                                       "limit_seconds": WALL_SECONDS}
+                              break
+                          try:
+                              process.wait(timeout=min(POLL_SECONDS, remaining))
+                          except subprocess.TimeoutExpired:
+                              pass
+                      result["make_pre_cleanup_duration_seconds"] = time.monotonic() - run_start
+              except BaseException as exc:
+                  result["observer_errors"].append(type(exc).__name__ + ": " + str(exc))
+                  if isinstance(exc, KeyboardInterrupt) and result["stop_reason"] is None:
+                      result["stop_reason"] = {"code": "INTERRUPTED", "detail": str(exc)}
+              finally:
+                  signal.signal(signal.SIGTERM, signal.SIG_IGN)
+                  signal.signal(signal.SIGINT, signal.SIG_IGN)
+                  if process is not None:
+                      try:
+                          cleanup = stop_owned(process)
+                          result["termination_actions"] += cleanup
+                          if cleanup and not result["stop_reason"] and not result["observer_errors"]:
+                              result["observer_errors"].append("owned process group outlived make")
+                      except BaseException as exc:
+                          result["observer_errors"].append("cleanup: " + repr(exc))
+                      result["make_exit_code"] = process.poll()
+                      result["make_duration_seconds"] = time.monotonic() - run_start
+                      code = result["make_exit_code"]
+                      result["make_outcome"] = ("NO_TERMINAL_EXIT" if code is None else
+                                               "EXIT_ZERO" if code == 0 else
+                                               "TERMINATED_BY_SIGNAL" if code < 0 else "EXIT_NONZERO")
+                      if code is not None and code < 0:
+                          result["make_signal"] = -code
+                  try:
+                      after = snapshot(root)
+                      write_json(out / "source_after.json", after)
+                      if before is not None:
+                          delta = differences(before, after)
+                          write_json(out / "source_changes.json", delta)
+                          result["source_changes_count"] = len(delta)
+                          result["source_unchanged"] = (
+                              not delta and (after["head"], after["tree"]) == (EXPECTED_HEAD, EXPECTED_TREE)
+                              and after["git_status_porcelain_z"] == before["git_status_porcelain_z"])
+                  except BaseException as exc:
+                      result["observer_errors"].append("source_after: " + repr(exc))
+                  try:
+                      tools_after = tool_inventory(tool_paths)
+                      write_json(out / "tools_after.json", tools_after)
+                      result["tools_unchanged"] = tools_before is not None and tools_after == tools_before
+                  except BaseException as exc:
+                      result["observer_errors"].append("tools_after: " + repr(exc))
+                  try:
+                      final_resources = resources(root, out)
+                      result["last_resources"] = final_resources
+                      if result["stop_reason"] is None:
+                          result["stop_reason"] = resource_violation(final_resources)
+                      for name in ("stdout.log", "stderr.log"):
+                          path = out / name
+                          if path.exists():
+                              with path.open("rb") as handle:
+                                  os.fsync(handle.fileno())
+                  except BaseException as exc:
+                      result["observer_errors"].append("final_resources_logs: " + repr(exc))
+                  result["source_before_sha256"] = before["identity_sha256"] if before else None
+                  result["source_after_sha256"] = after["identity_sha256"] if after else None
+                  result["finished_at"] = now()
+                  result["duration_seconds"] = time.monotonic() - began
+                  result["artifacts"] = {}
+                  try:
+                      for path in sorted(out.iterdir()):
+                          if path.is_file() and path.suffix != ".tmp":
+                              result["artifacts"][path.name] = file_row(path)
+                  except BaseException as exc:
+                      result["observer_errors"].append("artifact_manifest: " + repr(exc))
+                  if result["stop_reason"] or result["observer_errors"] or result["make_exit_code"] is None:
+                      qualification = "INCOMPLETE"
+                  elif (result["make_exit_code"] == 0 and result["source_unchanged"]
+                        and result["tools_unchanged"]):
+                      qualification = "PASS"
+                  else:
+                      qualification = "FAIL"
+                  result["qualification"] = result["status"] = qualification
+                  try:
+                      write_json(out / "result.json", result)
+                  except BaseException as exc:
+                      print(json.dumps({"status": "INCOMPLETE", "reason": "FINAL_RECEIPT_WRITE_FAILED",
+                                        "error": repr(exc), "make_outcome": result["make_outcome"],
+                                        "make_exit_code": result["make_exit_code"]}), file=sys.stderr, flush=True)
+                      return 2
+              print(json.dumps({k: result[k] for k in
+                                ("qualification", "make_outcome", "make_exit_code",
+                                 "stop_reason", "source_unchanged", "tools_unchanged")}), flush=True)
+              return 0 if result["qualification"] == "PASS" else 1
+          
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          NABT_MONITOR_PY
+          python -m py_compile "$RUNNER_TEMP/nabt-make-monitor.py"
+          python "$RUNNER_TEMP/nabt-make-monitor.py" --help
+          {
+            git rev-parse HEAD
+            git rev-parse 'HEAD^{tree}'
+            python --version
+            git --version
+            make --version
+            sha256sum "$RUNNER_TEMP/nabt-make-monitor.py"
+          } | tee "$SETUP_DIR/source-and-tools.log"
+      - name: Install hash-verified Lean and the declared Python dependencies
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y zstd
+          python tools/bootstrap_lean.py --destination "$RUNNER_TEMP/nabt-tools" 2>&1 | tee "$SETUP_DIR/lean-install.log"
+          lean_bin="$RUNNER_TEMP/nabt-tools/lean-4.34.1-linux/bin"
+          test -x "$lean_bin/lean"
+          test -x "$lean_bin/lake"
+          echo "LEAN=$lean_bin/lean" >> "$GITHUB_ENV"
+          echo "LAKE=$lean_bin/lake" >> "$GITHUB_ENV"
+          echo "$lean_bin" >> "$GITHUB_PATH"
+          python -m pip install --disable-pip-version-check --require-hashes -r integrations/proof_lab/requirements.txt 2>&1 | tee "$SETUP_DIR/proof-lab-install.log"
+          python -m pip install --disable-pip-version-check numpy==2.3.5 2>&1 | tee "$SETUP_DIR/numpy-install.log"
+          python -m pip freeze | tee "$SETUP_DIR/python-packages.txt"
+          df -h "$RUNNER_TEMP" "$GITHUB_WORKSPACE" | tee "$SETUP_DIR/disk-after-setup.log"
+      - name: Run one actual aggregate check with preserved raw output
+        run: |
+          set -euo pipefail
+          python "$RUNNER_TEMP/nabt-make-monitor.py" \
+            --product "$GITHUB_WORKSPACE" --output "$MONITOR_OUT" \
+            --lean "$LEAN" --lake "$LAKE"
+      - name: Display the complete result and bounded raw-log summaries
+        if: always()
+        run: |
+          set -euo pipefail
+          python - <<'NABT_REPORT_PY'
+          #!/usr/bin/env python3
+          """Display a bounded view of existing aggregate evidence; never rerun tests."""
+          from collections import deque
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+          import re
+          import sys
+          
+          MAX_RESULT_BYTES = 2 * 1024 * 1024
+          MAX_LINE_BYTES = 1200
+          FIRST_MATCHES = 20
+          LAST_MATCHES = 20
+          TAIL_LINES = 40
+          SUMMARY = re.compile(rb"^(?:Ran [0-9]+ tests?\b|OK(?:\s|$)|FAILED\b|FAIL:|ERROR:|Traceback\b|AssertionError\b|make(?:\[[0-9]+\])?: \*\*\*)|[.]{3} (?:FAIL|ERROR|skipped)\b")
+          
+          def clipped(raw):
+              value = raw.rstrip(b"\r\n")
+              return {"text": value[:MAX_LINE_BYTES].decode("utf-8", "replace"),
+                      "line_bytes": len(value), "truncated": len(value) > MAX_LINE_BYTES}
+          
+          def log_view(path):
+              if not path.is_file():
+                  raise FileNotFoundError("Missing raw log: " + path.name)
+              digest = hashlib.sha256()
+              first, last, tail = [], deque(maxlen=LAST_MATCHES), deque(maxlen=TAIL_LINES)
+              total_bytes = total_lines = matches = 0
+              with path.open("rb") as stream:
+                  for number, raw in enumerate(stream, 1):
+                      digest.update(raw); total_bytes += len(raw); total_lines = number
+                      row = {"line": number, **clipped(raw)}
+                      tail.append(row)
+                      if SUMMARY.search(raw):
+                          matches += 1
+                          if len(first) < FIRST_MATCHES:
+                              first.append(row)
+                          last.append(row)
+              chosen = {row["line"]: row for row in first + list(last)}
+              print(json.dumps({"file": path.name, "sha256": digest.hexdigest(),
+                                "bytes": total_bytes, "lines": total_lines,
+                                "matched_lines": matches, "displayed_matches": len(chosen),
+                                "omitted_matches": matches-len(chosen),
+                                "note": "Display selection only; not a unique test count or reclassification of SKIP."}))
+              for number in sorted(chosen):
+                  print(json.dumps({"file": path.name, "view": "summary", **chosen[number]}))
+              for row in tail:
+                  print(json.dumps({"file": path.name, "view": "tail", **row}))
+          
+          def main():
+              directory = os.environ.get("MONITOR_OUT")
+              if not directory:
+                  print("INCOMPLETE: MONITOR_OUT was not initialized; no result may be inferred.")
+                  return 1
+              root = Path(directory)
+              result = root / "result.json"
+              problem = None
+              if not result.is_file():
+                  problem = "Missing final aggregate result."
+              elif result.stat().st_size > MAX_RESULT_BYTES:
+                  problem = "Final result exceeds the bounded display limit; inspect the retained artifact."
+              else:
+                  raw = result.read_bytes()
+                  print(json.dumps({"file": "result.json", "bytes": len(raw),
+                                    "sha256": hashlib.sha256(raw).hexdigest(),
+                                    "scope": "Recorded monitor result, not an independent qualification."}))
+                  try:
+                      value = json.loads(raw)
+                      if not isinstance(value, dict):
+                          raise ValueError("result is not an object")
+                      print("AGGREGATE_RESULT_JSON " + raw.decode("utf-8").rstrip("\r\n"))
+                  except (ValueError, UnicodeError) as error:
+                      problem = "Unreadable final result: " + str(error)
+              for name in ("stdout.log", "stderr.log"):
+                  try:
+                      log_view(root / name)
+                  except (OSError, ValueError) as error:
+                      print(json.dumps({"file": name, "reporter_error": str(error)}))
+                      problem = problem or "Raw-log display failed."
+              if problem:
+                  print("INCOMPLETE_DISPLAY: " + problem)
+                  return 1
+              return 0
+          
+          if __name__ == "__main__":
+              raise SystemExit(main())
+          NABT_REPORT_PY
+      - name: Retain the monitor, identities, raw logs and owner receipts
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: aggregate-ce65a337-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.SETUP_DIR }}/
+            ${{ env.MONITOR_OUT }}/
+            ${{ runner.temp }}/nabt-make-monitor.py
+            artifacts/local/ci-aggregate-${{ github.run_id }}-${{ github.run_attempt }}/
+            artifacts/local/**/*.json
+            artifacts/local/**/*.jsonl
+          if-no-files-found: error
+          retention-days: 30
