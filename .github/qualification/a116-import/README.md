@@ -29,3 +29,11 @@ product branch before fresh product CI and the aggregate release gate can qualif
 that successor. Existing failures and skipped tests remain separate evidence.
 
 Do not open or merge a pull request from this harness branch.
+
+Preparation attempt history:
+- Harness commit `29937a57e657237830c3363c6a1987f444945390`,
+  [run 53216618311](https://github.com/sonaiso/NABT/actions/runs/53216618311),
+  failed before any job was instantiated (zero jobs). No builder or tests ran.
+  Review found unsupported `runner.temp` expressions in job-level `env`.
+  The successor initializes these paths from `RUNNER_TEMP` inside a runner
+  step and retains the failed attempt as historical evidence.
