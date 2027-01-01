@@ -1,0 +1,23 @@
+{
+  "schema": "nabt.ci-failure-diagnosis.v1",
+  "head": "5467ccf46e968ff92649596d4dfa8d2549a260ce",
+  "tree": "9bcf126745fe8fbb5c208777ca011e558b11d04a",
+  "event": "push",
+  "run_id": 53113348353,
+  "job_id": 164472092820,
+  "job_name": "runtime (3.11)",
+  "interpreter": "Python 3.11.18",
+  "command": "python -B tools/interpretive_links_regression.py --output-dir /home/runner/work/NABT/NABT/artifacts/local/ci-arabic-completion-oracle",
+  "environment": {"PYTHONPATH": "src"},
+  "exception": "ModuleNotFoundError: No module named 'tools'",
+  "failing_source_location": "tools/computed_bridge_successor.py:311",
+  "call_chain": ["interpretive_links_regression.main", "execute", "check_dependencies", "dependency_paths", "computed_bridge_successor.dependency_paths"],
+  "cause": "Direct-script entrypoint preserves imports via top-level helper fallback, but the added helper later imports tools.entropy_framework.reuse unconditionally. The exact CI entrypoint has tools on sys.path[0] and src on PYTHONPATH; the repository root is not importable as tools.",
+  "unit_test_failure_observed": false,
+  "exit_code": 1,
+  "raw_log": "logs/job_164472092820.log",
+  "traceback_lines": [7064,7083],
+  "rerun_performed": false,
+  "source_change_performed_by_auditor": false,
+  "scope": "CLI import contract failure, not a Lean theorem or logical-case mismatch"
+}

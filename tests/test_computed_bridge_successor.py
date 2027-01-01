@@ -88,10 +88,10 @@ class ComputedBridgeSuccessor(unittest.TestCase):
             elsewhere=root/'elsewhere';elsewhere.write_bytes(raw);target.symlink_to(elsewhere)
             with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
 
-    def test_v12_retains_historical_rows_and_dynamic_current_sources(self):
+    def test_v13_retains_historical_rows_and_dynamic_current_sources(self):
         checked=oracle.check_dependencies()
         value=json.loads(oracle.DEPENDENCIES.read_bytes())
-        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v12')
+        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v13')
         self.assertEqual(value['storage_repack']['status'],'LOCAL_CHECKED_STORAGE_REPACK')
         self.assertIs(value['storage_repack']['release_approval'],False)
         self.assertEqual(value['supersedes_failed_candidate_v9'],migration.FAILED_FREEZE_SHA256)
@@ -104,7 +104,7 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertIn('tools/cognitive_fde/signed_support.py',paths)
         self.assertIn('formal/Nabt/SignedSupportCertificate.lean',paths)
 
-    def test_v12_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
+    def test_v13_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
         current=json.loads(oracle.DEPENDENCIES.read_bytes())
         for mode in ('omission','lineage','unlisted-byte'):
             value=deepcopy(current)
@@ -288,6 +288,74 @@ class ComputedBridgeSuccessor(unittest.TestCase):
         self.assertEqual(set(migration.layer_source_bytes()),migration.STORAGE_SOURCE_PATHS)
         for key in ('previous_dependencies','previous_migration'):
             row=descriptor[key]
+            self.assertEqual(migration.record((migration.ROOT/row['path']).read_bytes()),
+                             {'bytes':row['bytes'],'sha256':row['sha256']})
+        self.assertEqual(migration.manifest()['base_head'],migration.BASE_HEAD)
+        self.assertEqual(migration.manifest()['previous_dependency_freeze_sha256'],
+                         migration.PREVIOUS_DEPENDENCIES_SHA256)
+
+    def test_v12_all_827_inputs_are_restored_before_direct_entry_repair(self):
+        restored=migration.retained_v12_bytes()
+        frozen=json.loads((migration.ROOT/migration.DIRECT_PREVIOUS_FREEZE).read_bytes())
+        self.assertEqual(len(restored),827)
+        self.assertEqual(set(restored),{row['path'] for row in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(restored[row['path']])},row)
+        self.assertNotIn(migration.DIRECT_TEST,restored)
+        self.assertEqual(set(migration.direct_entry_source_bytes()),migration.STORAGE_SOURCE_PATHS)
+
+    def test_v13_inventory_adds_cli_regression_and_retained_failure_records(self):
+        paths=migration.dependency_paths()
+        self.assertIn(migration.DIRECT_TEST,paths)
+        self.assertTrue(migration.DIRECT_FAILURE_RECORDS <= paths)
+        self.assertIn(migration.DIRECT_PREVIOUS_FREEZE,paths)
+        value=migration.direct_entry_manifest()
+        self.assertEqual(value['reason'],'DIRECT_SCRIPT_IMPORT_PACKAGE_ROOT_MISSING')
+        self.assertEqual(value['previous_status'],'CI_FAILED_DIRECT_SCRIPT_IMPORT')
+        self.assertIs(value['proof_failure'],False)
+        self.assertIs(value['release_approval'],False)
+
+    def test_v12_restoration_rejects_changed_descriptor_freeze_migration_and_archive(self):
+        migration.retained_v12_bytes()
+        descriptor=migration.direct_entry_manifest()
+        names=[migration.DIRECT_DESCRIPTOR,migration.DIRECT_PREVIOUS_FREEZE,
+               descriptor['previous_migration']['path'],descriptor['source_archive']['path']]
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in names:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            for name in names:
+                path=root/name;raw=path.read_bytes();path.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'changed'):
+                    migration.retained_v12_bytes(root)
+                path.write_bytes(raw)
+
+    def test_failed_ci_and_interrupted_make_remain_unqualified_and_tamper_rejected(self):
+        records=migration.direct_entry_failure_bytes()
+        prefix='evidence/computed_bridge_v1/direct_entry_failures_v8/'
+        ci=json.loads(records[prefix+'ci_failure.json'])
+        stopped=json.loads(records[prefix+'make3_final.json'])
+        self.assertEqual(ci['exit_code'],1)
+        self.assertIs(ci['unit_test_failure_observed'],False)
+        self.assertEqual(stopped['status'],'INTERRUPTED')
+        self.assertIs(stopped['release_qualified'],False)
+        self.assertEqual(stopped['commands'][0]['exit_code'],-15)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in migration.DIRECT_FAILURE_RECORDS|{migration.DIRECT_DESCRIPTOR}:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            for name in sorted(migration.DIRECT_FAILURE_RECORDS):
+                path=root/name;raw=path.read_bytes();path.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'failure record changed'):
+                    migration.direct_entry_failure_bytes(root)
+                path.write_bytes(raw)
+
+    def test_v7_v12_remain_byte_exact_and_lineage_is_still_03fb_v8(self):
+        value=migration.direct_entry_manifest()
+        for key in ('previous_dependencies','previous_migration'):
+            row=value[key]
             self.assertEqual(migration.record((migration.ROOT/row['path']).read_bytes()),
                              {'bytes':row['bytes'],'sha256':row['sha256']})
         self.assertEqual(migration.manifest()['base_head'],migration.BASE_HEAD)

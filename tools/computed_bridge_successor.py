@@ -2,9 +2,9 @@
 
 The closed before/after inventory maps current bytes back to PR176's 03fb
 tree once. Older successor owners then apply their own unchanged inverses.
-The v12 inventory binds this v7 successor with all six layer indices and catalogue.
-The exact v11 inputs and its bounded local successes remain independently retained;
-its missing-index CI failure is an integration failure, not a proof failure.
+The v13 inventory binds this v8 successor and its direct-script regression test.
+The exact v12 inputs, CLI import failure and interrupted make remain retained;
+restoring their source identities does not promote them to successful qualification.
 """
 from functools import lru_cache
 from hashlib import sha256
@@ -15,8 +15,8 @@ import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / 'evidence/computed_bridge_v1'
-MIGRATION = DIRECTORY / 'runtime_migration_v7.json'
-MIGRATION_SHA256 = 'e604d5bf75fb750462f033e9f89d9448a59719b49ef88f90089b85e5e1582b87'
+MIGRATION = DIRECTORY / 'runtime_migration_v8.json'
+MIGRATION_SHA256 = '887109c8ebc3fa3b1d4157eaaf5b46e4c9d1aa357d45e3aabc89a7121230dc7a'
 ARCHIVE_SHA256 = '06d54d5ea05e2a646f52eca72c931b7db4145122aedcbe2e51c4f42c2f4a381d'
 FAILED_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v9.json'
 FAILED_FREEZE_SHA256 = 'a80bcff9700802f9521e15b19dfc03b33fcfa2d1cd3665a8dff40aa50ea4aac0'
@@ -36,6 +36,15 @@ LAYER_DESCRIPTOR = 'evidence/computed_bridge_v1/layer_indices_v7.json'
 LAYER_DESCRIPTOR_SHA256 = '9d6e82a073195a2b9b6be61a4c8c758ea335316b72926dc72762ebfb02a31b31'
 LAYER_PREVIOUS_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v11.json'
 LAYER_PREVIOUS_FREEZE_SHA256 = '11be377833a2a7400fe94e1f95bbc06252342d6dbf0921b737f02af76e661ce2'
+DIRECT_DESCRIPTOR = 'evidence/computed_bridge_v1/direct_entry_v8.json'
+DIRECT_DESCRIPTOR_SHA256 = '6f5e7b1ff028a4a150e72ba41134a0b01c0713a888ab21af0b8052ecc963149d'
+DIRECT_PREVIOUS_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v12.json'
+DIRECT_PREVIOUS_FREEZE_SHA256 = '4b4cd91cb8c8177be951addd32542b4359ea98e39012dff5153fb99d1295b41b'
+DIRECT_TEST = 'tests/test_computed_bridge_direct_entry.py'
+DIRECT_FAILURE_RECORDS = frozenset('evidence/computed_bridge_v1/direct_entry_failures_v8/' + name for name in (
+    'ci_failure.json', 'ci_runtime_311.log', 'make3_final.json', 'make3_command_result.json',
+    'make3_stop_request.json', 'make3_stop_delivery.json', 'make3_supervisor_result.json',
+    'make3_partial_events.json'))
 BASE_HEAD = '03fb7faa14a46d7ec9ef3591f60e43c1deaf1193'
 BASE_TREE = 'c06a2976146005f23879374a7e38eb6ffe26927b'
 PREVIOUS_DEPENDENCIES = 'evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json'
@@ -73,7 +82,7 @@ def manifest():
     raw = MIGRATION.read_bytes()
     require(sha256(raw).hexdigest() == MIGRATION_SHA256, 'Unapproved computed bridge migration')
     value = json.loads(raw)
-    require(value['schema'] == 'nabt.computed-bridge-source-migration.v7'
+    require(value['schema'] == 'nabt.computed-bridge-source-migration.v8'
             and value['base_head'] == BASE_HEAD and value['base_tree'] == BASE_TREE
             and value['previous_dependency_freeze_sha256'] == PREVIOUS_DEPENDENCIES_SHA256
             and value['runtime_freeze_sha256'] == RUNTIME_SHA256
@@ -96,6 +105,11 @@ def manifest():
         'reason': 'MISSING_CURRENT_LAYER_INDICES', 'previous_status': 'CI_FAILED_MISSING_LAYER_INDICES',
         'release_approval': False, 'previous_freeze_sha256': LAYER_PREVIOUS_FREEZE_SHA256,
         'descriptor_sha256': LAYER_DESCRIPTOR_SHA256}, 'Computed layer-index lineage differs')
+    require(value['direct_entry_repair'] == {
+        'reason': 'DIRECT_SCRIPT_IMPORT_PACKAGE_ROOT_MISSING',
+        'previous_status': 'CI_FAILED_DIRECT_SCRIPT_IMPORT', 'release_approval': False,
+        'previous_freeze_sha256': DIRECT_PREVIOUS_FREEZE_SHA256,
+        'descriptor_sha256': DIRECT_DESCRIPTOR_SHA256}, 'Computed direct-entry lineage differs')
     return value
 
 @lru_cache(maxsize=4)
@@ -289,6 +303,78 @@ def retained_v11_bytes(root=ROOT):
         rows[name] = raw
     return rows
 
+def direct_entry_manifest(root=ROOT):
+    raw = local(Path(root).resolve(), DIRECT_DESCRIPTOR).read_bytes()
+    require(sha256(raw).hexdigest() == DIRECT_DESCRIPTOR_SHA256, 'Direct-entry descriptor changed')
+    value = json.loads(raw)
+    require(value['schema'] == 'nabt.computed-bridge-direct-entry.v8'
+            and value['reason'] == 'DIRECT_SCRIPT_IMPORT_PACKAGE_ROOT_MISSING'
+            and value['previous_status'] == 'CI_FAILED_DIRECT_SCRIPT_IMPORT'
+            and value['proof_failure'] is False and value['semantic_change'] is False
+            and value['release_approval'] is False and value['added_regression_test'] == DIRECT_TEST,
+            'Direct-entry repair authority changed')
+    require(set(value['failure_records']) == DIRECT_FAILURE_RECORDS,
+            'Direct-entry failure-record inventory differs')
+    return value
+
+def direct_entry_source_bytes(root=ROOT):
+    root = Path(root).resolve()
+    value = direct_entry_manifest(root)['source_archive']
+    raw = local(root, value['path']).read_bytes()
+    require(record(raw) == {'bytes': value['bytes'], 'sha256': value['sha256']},
+            'Direct-entry predecessor source archive changed')
+    require(set(value['files']) == STORAGE_SOURCE_PATHS, 'Direct-entry predecessor inventory differs')
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as saved:
+        members = saved.getmembers()
+        require(len(members) == len(STORAGE_SOURCE_PATHS)
+                and {m.name for m in members} == STORAGE_SOURCE_PATHS
+                and all(m.isfile() for m in members), 'Direct-entry source archive inventory differs')
+        rows = {m.name: saved.extractfile(m).read() for m in members}
+    for name, content in rows.items():
+        require(record(content) == value['files'][name], 'Direct-entry predecessor source differs: ' + name)
+    return rows
+
+def direct_entry_failure_bytes(root=ROOT):
+    root = Path(root).resolve()
+    descriptor = direct_entry_manifest(root)
+    rows = {}
+    for name, wanted in descriptor['failure_records'].items():
+        raw = local(root, name).read_bytes()
+        require(record(raw) == wanted, 'Retained direct-entry failure record changed: ' + name)
+        rows[name] = raw
+    prefix = 'evidence/computed_bridge_v1/direct_entry_failures_v8/'
+    ci = json.loads(rows[prefix + 'ci_failure.json'])
+    stopped = json.loads(rows[prefix + 'make3_final.json'])
+    delivery = json.loads(rows[prefix + 'make3_stop_delivery.json'])
+    require(ci['head'] == descriptor['previous_head'] and ci['exit_code'] == 1
+            and ci['unit_test_failure_observed'] is False
+            and stopped['status'] == 'INTERRUPTED' and stopped['signal'] == 15
+            and stopped['source_unchanged'] is True and stopped['release_qualified'] is False
+            and delivery['signal'] == 15 and delivery['delivered'] is True,
+            'Failed CI or interrupted make cannot become qualification')
+    return rows
+
+def retained_v12_bytes(root=ROOT):
+    """Restore 827 exact inputs without relabeling failed CI or interrupted make."""
+    root = Path(root).resolve()
+    descriptor = direct_entry_manifest(root)
+    freeze = local(root, DIRECT_PREVIOUS_FREEZE).read_bytes()
+    require(sha256(freeze).hexdigest() == DIRECT_PREVIOUS_FREEZE_SHA256,
+            'Retained v12 dependency freeze changed')
+    previous = descriptor['previous_migration']
+    require(record(local(root, previous['path']).read_bytes()) ==
+            {'bytes': previous['bytes'], 'sha256': previous['sha256']}, 'Retained v7 migration changed')
+    frozen = json.loads(freeze)
+    expected = {row['path']: {'bytes': row['bytes'], 'sha256': row['sha256']} for row in frozen['files']}
+    require(len(expected) == len(frozen['files']) == 827, 'Retained v12 inventory differs')
+    before = direct_entry_source_bytes(root)
+    rows = {}
+    for name, wanted in expected.items():
+        raw = before[name] if name in before else local(root, name).read_bytes()
+        require(record(raw) == wanted, 'Retained v12 source differs: ' + name)
+        rows[name] = raw
+    return rows
+
 def failed_candidate_bytes(root=ROOT):
     """Reconstruct the complete failed candidate without declaring it accepted."""
     root = Path(root).resolve()
@@ -317,15 +403,20 @@ def dependency_paths():
         'evidence/computed_bridge_v1/runtime_migration_v5.json',
         'evidence/computed_bridge_v1/runtime_migration_v6.json',
         'evidence/computed_bridge_v1/runtime_migration_v7.json',
+        'evidence/computed_bridge_v1/runtime_migration_v8.json',
         'evidence/computed_bridge_v1/runtime_migration_before_v5.tar.gz',
         'evidence/computed_bridge_v1/storage_repack_before_v6.tar.gz',
         'evidence/computed_bridge_v1/layer_indices_before_v7.tar.gz',
+        'evidence/computed_bridge_v1/direct_entry_before_v8.tar.gz',
+        DIRECT_DESCRIPTOR, DIRECT_PREVIOUS_FREEZE, DIRECT_TEST, *DIRECT_FAILURE_RECORDS,
         LAYER_DESCRIPTOR, LAYER_PREVIOUS_FREEZE,
         PREVIOUS_DEPENDENCIES, FAILED_FREEZE, FAILED_DESCRIPTOR, STORAGE_DESCRIPTOR, CHECKED_FREEZE,
         *STORAGE_PARTS, *STORAGE_SOURCE_PATHS,
     }
     checked_v10_bytes()
     retained_v11_bytes()
+    retained_v12_bytes()
+    direct_entry_failure_bytes()
     paths.update(failed_candidate_bytes())
     paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'tools').rglob('*.py')
                  if '__pycache__' not in p.parts)
