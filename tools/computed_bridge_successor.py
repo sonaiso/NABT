@@ -1,0 +1,268 @@
+"""Exact identity migration to the computed bridge; no release or truth grant.
+
+The closed before/after inventory maps current bytes back to PR176's 03fb
+tree once. Older successor owners then apply their own unchanged inverses.
+The v11 inventory binds this storage-only v6 successor. v10 remains a local
+checked checkpoint; its exact bytes are reconstructible without release approval.
+"""
+from functools import lru_cache
+from hashlib import sha256
+import io
+import json
+from pathlib import Path, PurePosixPath
+import tarfile
+
+ROOT = Path(__file__).resolve().parents[1]
+DIRECTORY = ROOT / 'evidence/computed_bridge_v1'
+MIGRATION = DIRECTORY / 'runtime_migration_v6.json'
+MIGRATION_SHA256 = '66db86d06bf3eec9e40b4167017462c1a7eb9c26d6a4ad5879d680e6e677dcb4'
+ARCHIVE_SHA256 = '06d54d5ea05e2a646f52eca72c931b7db4145122aedcbe2e51c4f42c2f4a381d'
+FAILED_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v9.json'
+FAILED_FREEZE_SHA256 = 'a80bcff9700802f9521e15b19dfc03b33fcfa2d1cd3665a8dff40aa50ea4aac0'
+FAILED_DESCRIPTOR = 'evidence/computed_bridge_v1/failed_candidate_v9.json'
+FAILED_DESCRIPTOR_SHA256 = '0aa4042a6c4299b1ec65a58ae5310afa44f005a29450612c4789f8010190eb48'
+FAILED_ARCHIVE = 'evidence/computed_bridge_v1/failed_candidate_v9_before.tar.gz'
+FAILED_ARCHIVE_SHA256 = '60c0c8c830a0ba43b4bba4070f19aad6e07446ecc2b3d8dc086ca37c62f34b1e'
+STORAGE_DESCRIPTOR = 'evidence/computed_bridge_v1/storage_repack_v6.json'
+STORAGE_DESCRIPTOR_SHA256 = 'a7bc0d9084ad93f0f117da04ed695840e0f6b157e18c5e08270ae9db1850b147'
+CHECKED_FREEZE = 'evidence/computed_bridge_v1/oracle_dependency_freeze_v10.json'
+CHECKED_FREEZE_SHA256 = 'c32664f1d9a42d947dbd8b4b3c8d302dba7d748ce67a09a4b1b1d16c4494f613'
+STORAGE_PARTS = tuple(FAILED_ARCHIVE + '.part%02d' % index for index in (1, 2))
+STORAGE_SOURCE_PATHS = frozenset((
+    'tools/computed_bridge_successor.py', 'tools/interpretive_links_regression.py',
+    'tests/test_computed_bridge_successor.py', 'docs/COMPUTED_KNOWLEDGE_INTEGRATION_AR.md'))
+BASE_HEAD = '03fb7faa14a46d7ec9ef3591f60e43c1deaf1193'
+BASE_TREE = 'c06a2976146005f23879374a7e38eb6ffe26927b'
+PREVIOUS_DEPENDENCIES = 'evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json'
+PREVIOUS_DEPENDENCIES_SHA256 = '78effbd4055d7965f7be6f2acd15313f337943fe6e65a02fef219992f597b5f6'
+RUNTIME = 'evidence/lafz_binary_bridge_v2/code_freeze_v2.json'
+RUNTIME_SHA256 = '7f22ae6480a14ed86719bea476851bd58a42200d31c312bf9244de30d467a8d3'
+PATHS = frozenset((
+    'integrations/current_proof_references.mk',
+    'tools/ci_budget_successor.py',
+    'tools/interpretive_links_regression.py',
+))
+ASSETS = frozenset('evidence/computed_bridge_v1/integration/' + name for name in (
+    'proof_catalog.json', 'grammar_link_summary.json', 'mantuq_proof_links.json',
+    'linguistic_proof_links.json', 'licensed_proof_links.json'))
+
+def require(condition, message):
+    if not condition:
+        raise ValueError(message)
+
+def record(raw):
+    return {'bytes': len(raw), 'sha256': sha256(raw).hexdigest()}
+
+def local(root, name):
+    require(type(name) is str and bool(name) and '\\' not in name, 'Invalid computed successor path')
+    path = PurePosixPath(name)
+    require(not path.is_absolute() and path.as_posix() == name and '..' not in path.parts,
+            'Invalid computed successor path')
+    result = root / name
+    require(result.resolve() == result and result.is_file(),
+            'Missing or symlink computed successor input: ' + name)
+    return result
+
+def manifest():
+    raw = MIGRATION.read_bytes()
+    require(sha256(raw).hexdigest() == MIGRATION_SHA256, 'Unapproved computed bridge migration')
+    value = json.loads(raw)
+    require(value['schema'] == 'nabt.computed-bridge-source-migration.v6'
+            and value['base_head'] == BASE_HEAD and value['base_tree'] == BASE_TREE
+            and value['previous_dependency_freeze_sha256'] == PREVIOUS_DEPENDENCIES_SHA256
+            and value['runtime_freeze_sha256'] == RUNTIME_SHA256
+            and value['phase'] == 'EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT'
+            and value['archive_sha256'] == ARCHIVE_SHA256,
+            'Unapproved computed bridge lineage')
+    require(len(value['files']) == len(PATHS) and {r['path'] for r in value['files']} == PATHS
+            and all(r['before'] != r['after'] for r in value['files']),
+            'Computed bridge migration inventory differs')
+    require(set(value['assets']) == ASSETS, 'Computed bridge asset inventory differs')
+    require(value['supersedes_failed_candidate_v9'] == {
+        'status':'FAILED_NTP_JSON_SHAPE', 'freeze_sha256':FAILED_FREEZE_SHA256,
+        'descriptor_sha256':FAILED_DESCRIPTOR_SHA256, 'archive_sha256':FAILED_ARCHIVE_SHA256},
+        'Computed failed-candidate identity differs')
+    require(value['storage_repack'] == {
+        'status': 'LOCAL_CHECKED_STORAGE_REPACK', 'release_approval': False,
+        'checked_freeze_sha256': CHECKED_FREEZE_SHA256,
+        'descriptor_sha256': STORAGE_DESCRIPTOR_SHA256}, 'Computed storage lineage differs')
+    return value
+
+@lru_cache(maxsize=4)
+def _archive_rows(raw, manifest_raw):
+    value = json.loads(manifest_raw)
+    wanted = {r['path']: r['before'] for r in value['files']}
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as saved:
+        members = saved.getmembers()
+        require(len(members) == len(PATHS) and {m.name for m in members} == PATHS
+                and all(m.isfile() for m in members), 'Computed predecessor archive inventory differs')
+        rows = tuple((m.name, saved.extractfile(m).read()) for m in members)
+    for name, content in rows:
+        require(record(content) == wanted[name], 'Computed archived predecessor differs: ' + name)
+    return rows
+
+def historical_bytes(value=None):
+    value = manifest() if value is None else value
+    require(value == manifest(), 'Unapproved computed bridge archive descriptor')
+    require(value['archive_filename'] == 'runtime_migration_before_v5.tar.gz',
+            'Unexpected computed predecessor archive')
+    raw = local(DIRECTORY, value['archive_filename']).read_bytes()
+    require(sha256(raw).hexdigest() == ARCHIVE_SHA256, 'Computed predecessor archive changed')
+    return dict(_archive_rows(raw, json.dumps(value, sort_keys=True).encode()))
+
+def predecessor_bytes(name, raw):
+    """One inverse only. Unlisted bytes remain their historical owner's duty."""
+    require(type(raw) is bytes, 'Computed predecessor input must be bytes')
+    if name not in PATHS:
+        return raw
+    value = manifest()
+    row = next(r for r in value['files'] if r['path'] == name)
+    require(record(raw) == row['after'], 'Unapproved computed successor source or rollback: ' + name)
+    return historical_bytes(value)[name]
+
+def previous_file_row(path):
+    path = Path(path)
+    name = path.relative_to(ROOT).as_posix()
+    return {'path': name, **record(predecessor_bytes(name, local(ROOT, name).read_bytes()))}
+
+def validate(root=ROOT):
+    root = Path(root).resolve()
+    value = manifest()
+    historical_bytes(value)
+    require(sha256(local(root, PREVIOUS_DEPENDENCIES).read_bytes()).hexdigest()
+            == PREVIOUS_DEPENDENCIES_SHA256, 'Previous v8 dependency freeze changed')
+    require(sha256(local(root, RUNTIME).read_bytes()).hexdigest()
+            == RUNTIME_SHA256, 'Runtime freeze changed during computed bridge transition')
+    for row in value['files']:
+        predecessor_bytes(row['path'], local(root, row['path']).read_bytes())
+    for name, expected in value['assets'].items():
+        require(record(local(root, name).read_bytes()) == expected,
+                'Computed bridge asset changed: ' + name)
+    return value
+
+@lru_cache(maxsize=2)
+def _failed_rows(archive_raw, freeze_raw):
+    frozen = json.loads(freeze_raw)
+    expected = {r['path']: {'bytes':r['bytes'],'sha256':r['sha256']} for r in frozen['files']}
+    require(len(expected) == len(frozen['files']) == 810, 'Failed candidate inventory differs')
+    with tarfile.open(fileobj=io.BytesIO(archive_raw), mode='r:gz') as archive:
+        members = archive.getmembers()
+        require(len(members) == len(expected) and {m.name for m in members} == set(expected)
+                and all(m.isfile() for m in members), 'Failed candidate archive inventory differs')
+        rows = tuple((m.name, archive.extractfile(m).read()) for m in members)
+    for name, raw in rows:
+        require(record(raw) == expected[name], 'Failed candidate archived source differs: ' + name)
+    return rows
+
+def storage_manifest(root=ROOT):
+    raw = local(Path(root).resolve(), STORAGE_DESCRIPTOR).read_bytes()
+    require(sha256(raw).hexdigest() == STORAGE_DESCRIPTOR_SHA256,
+            'Storage descriptor changed')
+    value = json.loads(raw)
+    require(value['schema'] == 'nabt.computed-bridge-storage-repack.v6'
+            and value['status'] == 'LOCAL_CHECKED_STORAGE_REPACK'
+            and value['release_approval'] is False and value['semantic_change'] is False,
+            'Storage repack cannot become a semantic or release approval')
+    require(tuple(part['path'] for part in value['parts']) == STORAGE_PARTS
+            and all(0 < part['bytes'] < 8_000_000 for part in value['parts'])
+            and value['original']['path'] == FAILED_ARCHIVE
+            and value['original']['sha256'] == FAILED_ARCHIVE_SHA256,
+            'Storage part order or original identity differs')
+    return value
+
+def failed_archive_bytes(root=ROOT):
+    """Reassemble exact retained bytes; check both parts before any tar decoding."""
+    root = Path(root).resolve()
+    value = storage_manifest(root)
+    cached = root / FAILED_ARCHIVE
+    require(not cached.exists() and not cached.is_symlink(),
+            'Unapproved assembled archive cache')
+    chunks = []
+    for part in value['parts']:
+        raw = local(root, part['path']).read_bytes()
+        require(record(raw) == {'bytes': part['bytes'], 'sha256': part['sha256']},
+                'Storage part changed: ' + part['path'])
+        chunks.append(raw)
+    raw = b''.join(chunks)
+    require(record(raw) == {'bytes': value['original']['bytes'], 'sha256': FAILED_ARCHIVE_SHA256},
+            'Reassembled failed candidate archive changed')
+    return raw
+
+def storage_source_bytes(root=ROOT):
+    root = Path(root).resolve()
+    value = storage_manifest(root)['source_archive']
+    raw = local(root, value['path']).read_bytes()
+    require(record(raw) == {'bytes': value['bytes'], 'sha256': value['sha256']},
+            'Storage predecessor source archive changed')
+    require(set(value['files']) == STORAGE_SOURCE_PATHS, 'Storage source inventory differs')
+    with tarfile.open(fileobj=io.BytesIO(raw), mode='r:gz') as saved:
+        members = saved.getmembers()
+        require(len(members) == len(STORAGE_SOURCE_PATHS)
+                and {m.name for m in members} == STORAGE_SOURCE_PATHS
+                and all(m.isfile() for m in members), 'Storage source archive inventory differs')
+        rows = {m.name: saved.extractfile(m).read() for m in members}
+    for name, content in rows.items():
+        require(record(content) == value['files'][name], 'Storage predecessor source differs: ' + name)
+    return rows
+
+def checked_v10_bytes(root=ROOT):
+    """Restore all 815 checkpoint inputs without changing their historical status."""
+    root = Path(root).resolve()
+    descriptor = storage_manifest(root)
+    freeze = local(root, CHECKED_FREEZE).read_bytes()
+    require(sha256(freeze).hexdigest() == CHECKED_FREEZE_SHA256,
+            'Checked v10 dependency freeze changed')
+    previous = descriptor['previous_migration']
+    require(record(local(root, previous['path']).read_bytes()) ==
+            {'bytes': previous['bytes'], 'sha256': previous['sha256']}, 'Checked v5 migration changed')
+    frozen = json.loads(freeze)
+    expected = {row['path']: {'bytes': row['bytes'], 'sha256': row['sha256']} for row in frozen['files']}
+    require(len(expected) == len(frozen['files']) == 815, 'Checked v10 inventory differs')
+    before = storage_source_bytes(root)
+    rows = {}
+    for name, wanted in expected.items():
+        raw = (failed_archive_bytes(root) if name == FAILED_ARCHIVE else
+               before[name] if name in before else local(root, name).read_bytes())
+        require(record(raw) == wanted, 'Checked v10 source differs: ' + name)
+        rows[name] = raw
+    return rows
+
+def failed_candidate_bytes(root=ROOT):
+    """Reconstruct the complete failed candidate without declaring it accepted."""
+    root = Path(root).resolve()
+    descriptor = local(root,FAILED_DESCRIPTOR).read_bytes()
+    freeze = local(root,FAILED_FREEZE).read_bytes()
+    archive = failed_archive_bytes(root)
+    require(sha256(descriptor).hexdigest() == FAILED_DESCRIPTOR_SHA256,
+            'Failed candidate descriptor changed')
+    require(sha256(freeze).hexdigest() == FAILED_FREEZE_SHA256,
+            'Failed candidate freeze changed')
+    require(sha256(archive).hexdigest() == FAILED_ARCHIVE_SHA256,
+            'Failed candidate archive changed')
+    value = json.loads(descriptor)
+    require(value['status'] == 'FAILED_NTP_JSON_SHAPE' and value['release_approval'] is False,
+            'Failed candidate must not become approval')
+    return dict(_failed_rows(archive,freeze))
+
+def dependency_paths():
+    """Dynamic current source inventory; compiled native bytes are environment-specific."""
+    from tools.entropy_framework.reuse import current_catalog
+    _, selected, _, inputs = current_catalog(ROOT)
+    require(selected == 'evidence/computed_bridge_v1/integration/proof_catalog.json',
+            'Computed bridge proof selector differs')
+    paths = set(PATHS) | ASSETS | set(inputs) | {
+        'tools/computed_bridge_successor.py', 'tests/test_computed_bridge_successor.py',
+        'evidence/computed_bridge_v1/runtime_migration_v5.json',
+        'evidence/computed_bridge_v1/runtime_migration_v6.json',
+        'evidence/computed_bridge_v1/runtime_migration_before_v5.tar.gz',
+        'evidence/computed_bridge_v1/storage_repack_before_v6.tar.gz',
+        PREVIOUS_DEPENDENCIES, FAILED_FREEZE, FAILED_DESCRIPTOR, STORAGE_DESCRIPTOR, CHECKED_FREEZE,
+        *STORAGE_PARTS, *STORAGE_SOURCE_PATHS,
+    }
+    checked_v10_bytes()
+    paths.update(failed_candidate_bytes())
+    paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'tools').rglob('*.py')
+                 if '__pycache__' not in p.parts)
+    for pattern in ('test_a116*.py', 'test_signed_support*.py', 'test_fde_typed_support.py'):
+        paths.update(p.relative_to(ROOT).as_posix() for p in (ROOT/'tests').glob(pattern))
+    return paths

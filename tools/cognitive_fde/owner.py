@@ -46,6 +46,12 @@ def run(payload):
     request=validate(payload)
     kernel_binding=verify_source_binding()
     profile=build_profile(request['profile'])
+    # Pin the source/profile identity before initial facts or lifecycle events.
+    # The typed view reads this same owner after replay; it builds no profile.
+    typed_source_identity=None
+    if request['profile'] in ('linguistic.asad.figurative.v1','linguistic.asad.conflict.v1'):
+        from .typed_support import profile_identity,wire
+        typed_source_identity=wire(profile_identity(profile))
     engine=profile['engine']
     _require(isinstance(engine,FDEEngine),'Installed profile must provide native FDE engine')
     witnesses,nodes=profile['witnesses'],profile['nodes']
@@ -138,4 +144,12 @@ def run(payload):
         result['support_matrix']=projection.matrix.data()
         result['knowledge_delta']=timeline[-1]['knowledge_delta']
     if 'sufficiency' in timeline[-1]:result['sufficiency']=timeline[-1]['sufficiency']
+    if typed_source_identity is not None:
+        from .typed_support import project
+        try:
+            result['typed_support']=project(profile,request,typed_source_identity,result)
+        except ResourceLimit as error:
+            raise BoundaryResourceLimit(str(error)) from error
+        except (Rejected,KeyError) as error:
+            raise ValueError('Invalid FDE typed support: '+str(error)) from error
     return result

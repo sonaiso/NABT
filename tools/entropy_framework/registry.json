@@ -1766,6 +1766,16 @@
           "Nabt.A116PackingPythonSemantics",
           "Nabt.A116PackingPythonSource",
           "Nabt.A116PackingPython",
+          "Nabt.A116UnpackSemantics",
+          "Nabt.A116UnpackSource",
+          "Nabt.A116UnpackProof",
+          "Nabt.A116UnpackCorrectness",
+          "Nabt.A116UnpackValue",
+          "Nabt.A116UnpackDeterminism",
+          "Nabt.A116UncheckedDecode",
+          "Nabt.A116DigitUnique",
+          "Nabt.A116PackedPayload",
+          "Nabt.A116Roundtrip",
           "Nabt.LafzRawCells"
         ],
         "runtime_paths": [
@@ -1802,7 +1812,8 @@
           "tools/lexical_training/cumulative_v14_audit.py",
           "integrations/document_concept/DocumentProof.lean",
           "tools/check_a116_packing_refinement.py",
-          "tools/check_lafz_raw_cells.py"
+          "tools/check_lafz_raw_cells.py",
+          "tools/check_a116_unpack_refinement.py"
         ],
         "test_paths": [
           "tests/test_cumulative_outcomes.py",
@@ -1821,7 +1832,8 @@
           "tests/test_lafz_raw_cells.py",
           "tests/test_ntp_lafz_cells.py",
           "tests/test_a116_packing_refinement.py",
-          "tests/test_lafz_build_gate.py"
+          "tests/test_lafz_build_gate.py",
+          "tests/test_a116_unpack_refinement.py"
         ],
         "doc_paths": [
           "docs/CUMULATIVE_OUTCOMES_AR.md",
@@ -1838,7 +1850,8 @@
           "docs/CUMULATIVE_V14_AR.md",
           "docs/FDE_THREE_LAYER_CONTRACT_AR.md",
           "docs/LAFZ_BINARY_BRIDGE_V2_CONTRACT_AR.md",
-          "docs/A116_PACKING_REFINEMENT_AR.md"
+          "docs/A116_PACKING_REFINEMENT_AR.md",
+          "docs/A116_UNPACK_ROUNDTRIP_REFINEMENT_AR.md"
         ],
         "scope": "A116 is 29 carriers times four declared marks; reversible sequence numbering and versioned alphabet conversion preserve the selected representation.",
         "open_debts": [
@@ -3404,7 +3417,9 @@
         "title_ar": "الوضع والعرف وواقعة الاستعمال",
         "formal_modules": [
           "Nabt.LinguisticTruth",
-          "Nabt.LafzSemanticBridge"
+          "Nabt.LafzSemanticBridge",
+          "Nabt.SignedSupport",
+          "Nabt.SignedSupportCertificate"
         ],
         "runtime_paths": [
           "tools/linguistic_truth/__main__.py",
@@ -3423,7 +3438,9 @@
           "tools/cognitive_fde/linguistic_profile.py",
           "tools/cognitive_fde/owner.py",
           "tools/grammar_catalog/semantic_projection.py",
-          "tools/grammar_catalog/orchestration.py"
+          "tools/grammar_catalog/orchestration.py",
+          "tools/cognitive_fde/signed_support.py",
+          "tools/cognitive_fde/typed_support.py"
         ],
         "native_targets": [
           "linguisticTruth"
@@ -3435,7 +3452,9 @@
           "grammar-catalog"
         ],
         "checker_paths": [
-          "tools/check_linguistic_truth.py"
+          "tools/check_linguistic_truth.py",
+          "formal/SignedSupportProtocol.lean",
+          "formal/LinguisticTruthProtocol.lean"
         ],
         "test_paths": [
           "tests/test_linguistic_truth_runtime.py",
@@ -3448,7 +3467,9 @@
           "tests/test_fde_native.py",
           "tests/test_fde_linguistic.py",
           "tests/test_lafz_semantic_projection.py",
-          "tests/test_orchestration_semantic_projection.py"
+          "tests/test_orchestration_semantic_projection.py",
+          "tests/test_signed_support_certificate.py",
+          "tests/test_fde_typed_support.py"
         ],
         "doc_paths": [
           "docs/LINGUISTIC_TRUTH_AR.md",
@@ -3460,13 +3481,15 @@
           "docs/SLGE_PIPELINE_V1_AR.md",
           "docs/COGNITIVE_FDE_NATIVE_V1_AR.md",
           "docs/FDE_LINGUISTIC_MAP_AR.md",
-          "docs/LAFZ_SEMANTIC_PROJECTION_AR.md"
+          "docs/LAFZ_SEMANTIC_PROJECTION_AR.md",
+          "docs/SIGNED_SUPPORT_BRIDGE_AR.md"
         ],
         "scope": "Existing convention profiles and occurrence records keep source usage, interpretation, and linguistic consistency distinct.",
         "open_debts": [
           "Finite installed conventional readings do not authenticate current speaker intention or cover all historical communities.",
           "The use-witness adapter admits conditional source-use applications and one authored lion-sense identity alignment; independent semantic adjudication, general Arabic acquisition, and world grounding remain open. The ordered orchestration path still requires all lower owners before consuming a use witness.",
-          "The opt-in semantic projection reuses complete existing usage candidates and exact raw occurrences only after original mantuq closure. Finite rival exclusion licenses conditional source use, not grammar completion, independent editorial alignment, actual speaker intent, general Arabic coverage, world truth, or general Python/Lean refinement."
+          "The opt-in semantic projection reuses complete existing usage candidates and exact raw occurrences only after original mantuq closure. Finite rival exclusion licenses conditional source use, not grammar completion, independent editorial alignment, actual speaker intent, general Arabic coverage, world truth, or general Python/Lean refinement.",
+          "Signed atom completion is exact for the supplied finite candidate guards. Native checking does not authenticate source witnesses, CPython execution, current-state admission, or external truth."
         ]
       },
       {

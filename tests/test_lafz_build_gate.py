@@ -50,6 +50,9 @@ class LafzBuildContract(unittest.TestCase):
         lines=self.dry_recipe('lafz-binary-test')
         position=lambda pattern:next(i for i,line in enumerate(lines) if pattern in line)
         self.assertLess(position('build Nabt'),position('--check-mutation'))
+        self.assertLess(position('check_a116_packing_refinement.py'),position('check_a116_unpack_refinement.py'))
+        self.assertLess(position('check_a116_unpack_refinement.py'),position('tools.check_lafz_raw_cells --lake'))
+        self.assertIn('--check-comparison',lines[position('check_a116_unpack_refinement.py')])
         self.assertLess(position('--check-mutation'),position('tools.check_lafz_raw_cells --lake'))
         self.assertLess(position('tools.check_lafz_raw_cells --lake'),position('tools/check_axioms.py'))
         self.assertLess(position('tools/check_axioms.py'),position('-m unittest'))
@@ -71,6 +74,9 @@ class LafzBuildContract(unittest.TestCase):
     def test_required_proof_modules_are_reachable_from_default_library(self):
         required={'Nabt.A116Packing','Nabt.A116PackingPythonSemantics',
                   'Nabt.A116PackingPythonSource','Nabt.A116PackingPython',
+                  'Nabt.A116UnpackSemantics','Nabt.A116UnpackSource','Nabt.A116UnpackProof',
+                  'Nabt.A116UnpackCorrectness','Nabt.A116UnpackValue','Nabt.A116UnpackDeterminism',
+                  'Nabt.A116UncheckedDecode','Nabt.A116DigitUnique','Nabt.A116PackedPayload','Nabt.A116Roundtrip',
                   'Nabt.LafzRawCells','Nabt.LafzSemanticBridge'}
         self.assertLessEqual(required,reachable_modules())
     def test_new_theorems_are_in_the_single_manifest_and_enforcing_audit(self):
@@ -202,6 +208,7 @@ import json,os,subprocess,sys
 args=sys.argv[1:]
 if args[0]=='env':sys.exit(subprocess.run(args[1:]).returncode)
 if args[0]=='build':stage='build'
+elif any(a.endswith('check_a116_unpack_refinement.py') for a in args):stage='unpack'
 elif '--check-mutation' in args:stage='mutation'
 elif 'tools.check_lafz_raw_cells' in args:stage='raw'
 elif any(a.endswith('check_axioms.py') for a in args):stage='axioms'
@@ -210,7 +217,7 @@ else:raise SystemExit('unexpected command '+repr(args))
 with open(os.environ['GATE_LOG'],'a') as f:f.write(stage+'\\n')
 sys.exit(7 if stage==os.environ.get('FAIL_STAGE') else 0)
 '''
-        order=['build','mutation','raw','axioms','tests']
+        order=['build','mutation','unpack','raw','axioms','tests']
         for failed in order[:-1]:
             with self.subTest(failed=failed),tempfile.TemporaryDirectory() as tmp:
                 base=Path(tmp);(base/'formal').mkdir();command=base/'stub';command.write_text(script);command.chmod(0o700)

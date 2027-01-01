@@ -1,0 +1,2501 @@
+{
+  "schema": "nabt.a116-unpack-source-binding.v1",
+  "status": "SOURCE_AST_BOUND",
+  "source_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+  "ast_sha256": "a3800e690d5e17f6f5a0b4926e1efeec40c9ead75e831acbac2752c68b5cf03a",
+  "program": {
+    "append": [
+      "bor",
+      [
+        "shl",
+        [
+          "buffer"
+        ],
+        [
+          "lit",
+          8
+        ]
+      ],
+      [
+        "atom"
+      ]
+    ],
+    "increment": [
+      "add",
+      [
+        "bits"
+      ],
+      [
+        "lit",
+        8
+      ]
+    ],
+    "threshold": 7,
+    "decrement": [
+      "sub",
+      [
+        "bits"
+      ],
+      [
+        "lit",
+        7
+      ]
+    ],
+    "emission": [
+      "band",
+      [
+        "shr",
+        [
+          "buffer"
+        ],
+        [
+          "bits"
+        ]
+      ],
+      [
+        "lit",
+        127
+      ]
+    ],
+    "retain": [
+      "band",
+      [
+        "buffer"
+      ],
+      [
+        "sub",
+        [
+          "shl",
+          [
+            "lit",
+            1
+          ],
+          [
+            "bits"
+          ]
+        ],
+        [
+          "lit",
+          1
+        ]
+      ]
+    ]
+  },
+  "host_sha256": "efbe4f85b4629410d2452a4ca06e043faae24ce2e4aea277c8919c34081ead60",
+  "control_template_sha256": "631803e140c6aa4dd63abf3fd1cb43fc1f355b66d62eb609d457769875b694fa",
+  "packing_source_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+  "extractor_sha256": "b3ae278a452c0d34ffdd64f9852e1a5d7183176852d90aa054294597261c50c9",
+  "packing_extractor_sha256": "b69b2e6831d2390f3e813e0bb4e21b5b1580f1eb026f8c4671edb6601999fccc",
+  "theorem": "Nabt.A116UnpackProof.extracted_actual_loop",
+  "roundtrip_theorem": "Nabt.A116Roundtrip.extracted_pack_unpack_roundtrip",
+  "scope": "Numeric decoder loop and payload roundtrip for finite Fin116 lists; framing, input objects and CPython remain separate.",
+  "source_extractor_formally_verified": false,
+  "whole_runtime_refinement": false,
+  "header_builtin_refinement": false,
+  "external_truth_established": false,
+  "proof_executed_this_check": false,
+  "comparison": {
+    "status": "FINITE_ACTUAL_LEAN_PYTHON_COMPARISON_PASSED",
+    "unpack_cases": 153,
+    "roundtrip_cases": 24,
+    "lean_source_sha256": "0a604e714b677b417f85c79ddd2a03408114dda4e1c4a593f454252c22cd6c12",
+    "lean_stdout_sha256": "8ce2bdec9b662ac2448ca0e66827cc35fb1734572d10747cdd0761480a019849",
+    "lean_exit_code": 0,
+    "lean_results": [
+      {
+        "family": "unpack",
+        "id": 0,
+        "kind": "ok",
+        "cells": [],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "unpack",
+        "id": 1,
+        "kind": "ok",
+        "cells": [
+          0
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 2,
+        "kind": "ok",
+        "cells": [
+          1
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 3,
+        "kind": "ok",
+        "cells": [
+          2
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 4,
+        "kind": "ok",
+        "cells": [
+          3
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 5,
+        "kind": "ok",
+        "cells": [
+          4
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 6,
+        "kind": "ok",
+        "cells": [
+          5
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 7,
+        "kind": "ok",
+        "cells": [
+          6
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 8,
+        "kind": "ok",
+        "cells": [
+          7
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 9,
+        "kind": "ok",
+        "cells": [
+          8
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 10,
+        "kind": "ok",
+        "cells": [
+          9
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 11,
+        "kind": "ok",
+        "cells": [
+          10
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 12,
+        "kind": "ok",
+        "cells": [
+          11
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 13,
+        "kind": "ok",
+        "cells": [
+          12
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 14,
+        "kind": "ok",
+        "cells": [
+          13
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 15,
+        "kind": "ok",
+        "cells": [
+          14
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 16,
+        "kind": "ok",
+        "cells": [
+          15
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 17,
+        "kind": "ok",
+        "cells": [
+          16
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 18,
+        "kind": "ok",
+        "cells": [
+          17
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 19,
+        "kind": "ok",
+        "cells": [
+          18
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 20,
+        "kind": "ok",
+        "cells": [
+          19
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 21,
+        "kind": "ok",
+        "cells": [
+          20
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 22,
+        "kind": "ok",
+        "cells": [
+          21
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 23,
+        "kind": "ok",
+        "cells": [
+          22
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 24,
+        "kind": "ok",
+        "cells": [
+          23
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 25,
+        "kind": "ok",
+        "cells": [
+          24
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 26,
+        "kind": "ok",
+        "cells": [
+          25
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 27,
+        "kind": "ok",
+        "cells": [
+          26
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 28,
+        "kind": "ok",
+        "cells": [
+          27
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 29,
+        "kind": "ok",
+        "cells": [
+          28
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 30,
+        "kind": "ok",
+        "cells": [
+          29
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 31,
+        "kind": "ok",
+        "cells": [
+          30
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 32,
+        "kind": "ok",
+        "cells": [
+          31
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 33,
+        "kind": "ok",
+        "cells": [
+          32
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 34,
+        "kind": "ok",
+        "cells": [
+          33
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 35,
+        "kind": "ok",
+        "cells": [
+          34
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 36,
+        "kind": "ok",
+        "cells": [
+          35
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 37,
+        "kind": "ok",
+        "cells": [
+          36
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 38,
+        "kind": "ok",
+        "cells": [
+          37
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 39,
+        "kind": "ok",
+        "cells": [
+          38
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 40,
+        "kind": "ok",
+        "cells": [
+          39
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 41,
+        "kind": "ok",
+        "cells": [
+          40
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 42,
+        "kind": "ok",
+        "cells": [
+          41
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 43,
+        "kind": "ok",
+        "cells": [
+          42
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 44,
+        "kind": "ok",
+        "cells": [
+          43
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 45,
+        "kind": "ok",
+        "cells": [
+          44
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 46,
+        "kind": "ok",
+        "cells": [
+          45
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 47,
+        "kind": "ok",
+        "cells": [
+          46
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 48,
+        "kind": "ok",
+        "cells": [
+          47
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 49,
+        "kind": "ok",
+        "cells": [
+          48
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 50,
+        "kind": "ok",
+        "cells": [
+          49
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 51,
+        "kind": "ok",
+        "cells": [
+          50
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 52,
+        "kind": "ok",
+        "cells": [
+          51
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 53,
+        "kind": "ok",
+        "cells": [
+          52
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 54,
+        "kind": "ok",
+        "cells": [
+          53
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 55,
+        "kind": "ok",
+        "cells": [
+          54
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 56,
+        "kind": "ok",
+        "cells": [
+          55
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 57,
+        "kind": "ok",
+        "cells": [
+          56
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 58,
+        "kind": "ok",
+        "cells": [
+          57
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 59,
+        "kind": "ok",
+        "cells": [
+          58
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 60,
+        "kind": "ok",
+        "cells": [
+          59
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 61,
+        "kind": "ok",
+        "cells": [
+          60
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 62,
+        "kind": "ok",
+        "cells": [
+          61
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 63,
+        "kind": "ok",
+        "cells": [
+          62
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 64,
+        "kind": "ok",
+        "cells": [
+          63
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 65,
+        "kind": "ok",
+        "cells": [
+          64
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 66,
+        "kind": "ok",
+        "cells": [
+          65
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 67,
+        "kind": "ok",
+        "cells": [
+          66
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 68,
+        "kind": "ok",
+        "cells": [
+          67
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 69,
+        "kind": "ok",
+        "cells": [
+          68
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 70,
+        "kind": "ok",
+        "cells": [
+          69
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 71,
+        "kind": "ok",
+        "cells": [
+          70
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 72,
+        "kind": "ok",
+        "cells": [
+          71
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 73,
+        "kind": "ok",
+        "cells": [
+          72
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 74,
+        "kind": "ok",
+        "cells": [
+          73
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 75,
+        "kind": "ok",
+        "cells": [
+          74
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 76,
+        "kind": "ok",
+        "cells": [
+          75
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 77,
+        "kind": "ok",
+        "cells": [
+          76
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 78,
+        "kind": "ok",
+        "cells": [
+          77
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 79,
+        "kind": "ok",
+        "cells": [
+          78
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 80,
+        "kind": "ok",
+        "cells": [
+          79
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 81,
+        "kind": "ok",
+        "cells": [
+          80
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 82,
+        "kind": "ok",
+        "cells": [
+          81
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 83,
+        "kind": "ok",
+        "cells": [
+          82
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 84,
+        "kind": "ok",
+        "cells": [
+          83
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 85,
+        "kind": "ok",
+        "cells": [
+          84
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 86,
+        "kind": "ok",
+        "cells": [
+          85
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 87,
+        "kind": "ok",
+        "cells": [
+          86
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 88,
+        "kind": "ok",
+        "cells": [
+          87
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 89,
+        "kind": "ok",
+        "cells": [
+          88
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 90,
+        "kind": "ok",
+        "cells": [
+          89
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 91,
+        "kind": "ok",
+        "cells": [
+          90
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 92,
+        "kind": "ok",
+        "cells": [
+          91
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 93,
+        "kind": "ok",
+        "cells": [
+          92
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 94,
+        "kind": "ok",
+        "cells": [
+          93
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 95,
+        "kind": "ok",
+        "cells": [
+          94
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 96,
+        "kind": "ok",
+        "cells": [
+          95
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 97,
+        "kind": "ok",
+        "cells": [
+          96
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 98,
+        "kind": "ok",
+        "cells": [
+          97
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 99,
+        "kind": "ok",
+        "cells": [
+          98
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 100,
+        "kind": "ok",
+        "cells": [
+          99
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 101,
+        "kind": "ok",
+        "cells": [
+          100
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 102,
+        "kind": "ok",
+        "cells": [
+          101
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 103,
+        "kind": "ok",
+        "cells": [
+          102
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 104,
+        "kind": "ok",
+        "cells": [
+          103
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 105,
+        "kind": "ok",
+        "cells": [
+          104
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 106,
+        "kind": "ok",
+        "cells": [
+          105
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 107,
+        "kind": "ok",
+        "cells": [
+          106
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 108,
+        "kind": "ok",
+        "cells": [
+          107
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 109,
+        "kind": "ok",
+        "cells": [
+          108
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 110,
+        "kind": "ok",
+        "cells": [
+          109
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 111,
+        "kind": "ok",
+        "cells": [
+          110
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 112,
+        "kind": "ok",
+        "cells": [
+          111
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 113,
+        "kind": "ok",
+        "cells": [
+          112
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 114,
+        "kind": "ok",
+        "cells": [
+          113
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 115,
+        "kind": "ok",
+        "cells": [
+          114
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 116,
+        "kind": "ok",
+        "cells": [
+          115
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 117,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 116
+      },
+      {
+        "family": "unpack",
+        "id": 118,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 117
+      },
+      {
+        "family": "unpack",
+        "id": 119,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 118
+      },
+      {
+        "family": "unpack",
+        "id": 120,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 119
+      },
+      {
+        "family": "unpack",
+        "id": 121,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 120
+      },
+      {
+        "family": "unpack",
+        "id": 122,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 121
+      },
+      {
+        "family": "unpack",
+        "id": 123,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 122
+      },
+      {
+        "family": "unpack",
+        "id": 124,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 123
+      },
+      {
+        "family": "unpack",
+        "id": 125,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 124
+      },
+      {
+        "family": "unpack",
+        "id": 126,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 125
+      },
+      {
+        "family": "unpack",
+        "id": 127,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 126
+      },
+      {
+        "family": "unpack",
+        "id": 128,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 127
+      },
+      {
+        "family": "unpack",
+        "id": 129,
+        "kind": "ok",
+        "cells": [
+          0,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 130,
+        "kind": "ok",
+        "cells": [
+          0,
+          115
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 131,
+        "kind": "ok",
+        "cells": [
+          115,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 132,
+        "kind": "ok",
+        "cells": [
+          115,
+          115
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 133,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 116
+      },
+      {
+        "family": "unpack",
+        "id": 134,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 116
+      },
+      {
+        "family": "unpack",
+        "id": 135,
+        "kind": "OUTSIDE_DOMAIN",
+        "value": 127
+      },
+      {
+        "family": "unpack",
+        "id": 136,
+        "kind": "ok",
+        "cells": [
+          1,
+          2
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 137,
+        "kind": "ok",
+        "cells": [
+          64,
+          64
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 138,
+        "kind": "ok",
+        "cells": [
+          3,
+          32,
+          61
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "unpack",
+        "id": 139,
+        "kind": "ok",
+        "cells": [
+          4,
+          33,
+          62,
+          91
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "unpack",
+        "id": 140,
+        "kind": "ok",
+        "cells": [
+          5,
+          34,
+          63,
+          92,
+          5
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "unpack",
+        "id": 141,
+        "kind": "ok",
+        "cells": [
+          6,
+          35,
+          64,
+          93,
+          6,
+          35
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "unpack",
+        "id": 142,
+        "kind": "ok",
+        "cells": [
+          7,
+          36,
+          65,
+          94,
+          7,
+          36,
+          65
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "unpack",
+        "id": 143,
+        "kind": "ok",
+        "cells": [
+          8,
+          37,
+          66,
+          95,
+          8,
+          37,
+          66,
+          95
+        ],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "unpack",
+        "id": 144,
+        "kind": "ok",
+        "cells": [
+          9,
+          38,
+          67,
+          96,
+          9,
+          38,
+          67,
+          96,
+          9
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "unpack",
+        "id": 145,
+        "kind": "ok",
+        "cells": [
+          10,
+          39,
+          68,
+          97,
+          10,
+          39,
+          68,
+          97,
+          10,
+          39
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "unpack",
+        "id": 146,
+        "kind": "ok",
+        "cells": [
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "unpack",
+        "id": 147,
+        "kind": "ok",
+        "cells": [
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "unpack",
+        "id": 148,
+        "kind": "ok",
+        "cells": [
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "unpack",
+        "id": 149,
+        "kind": "ok",
+        "cells": [
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "unpack",
+        "id": 150,
+        "kind": "ok",
+        "cells": [
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "unpack",
+        "id": 151,
+        "kind": "ok",
+        "cells": [
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103
+        ],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "unpack",
+        "id": 152,
+        "kind": "ok",
+        "cells": [
+          17,
+          46,
+          75,
+          104,
+          17,
+          46,
+          75,
+          104,
+          17,
+          46,
+          75,
+          104,
+          17,
+          46,
+          75,
+          104,
+          17
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 0,
+        "input": [],
+        "body": [],
+        "kind": "ok",
+        "cells": [],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "roundtrip",
+        "id": 1,
+        "input": [
+          0
+        ],
+        "body": [
+          0
+        ],
+        "kind": "ok",
+        "cells": [
+          0
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 2,
+        "input": [
+          115
+        ],
+        "body": [
+          230
+        ],
+        "kind": "ok",
+        "cells": [
+          115
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 3,
+        "input": [
+          0,
+          0
+        ],
+        "body": [
+          0,
+          0
+        ],
+        "kind": "ok",
+        "cells": [
+          0,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 4,
+        "input": [
+          0,
+          1
+        ],
+        "body": [
+          0,
+          4
+        ],
+        "kind": "ok",
+        "cells": [
+          0,
+          1
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 5,
+        "input": [
+          1,
+          0
+        ],
+        "body": [
+          2,
+          0
+        ],
+        "kind": "ok",
+        "cells": [
+          1,
+          0
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 6,
+        "input": [
+          115,
+          115
+        ],
+        "body": [
+          231,
+          204
+        ],
+        "kind": "ok",
+        "cells": [
+          115,
+          115
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 7,
+        "input": [
+          0,
+          0,
+          115
+        ],
+        "body": [
+          0,
+          3,
+          152
+        ],
+        "kind": "ok",
+        "cells": [
+          0,
+          0,
+          115
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "roundtrip",
+        "id": 8,
+        "input": [
+          1
+        ],
+        "body": [
+          2
+        ],
+        "kind": "ok",
+        "cells": [
+          1
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 9,
+        "input": [
+          2,
+          31
+        ],
+        "body": [
+          4,
+          124
+        ],
+        "kind": "ok",
+        "cells": [
+          2,
+          31
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 10,
+        "input": [
+          3,
+          32,
+          61
+        ],
+        "body": [
+          6,
+          129,
+          232
+        ],
+        "kind": "ok",
+        "cells": [
+          3,
+          32,
+          61
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "roundtrip",
+        "id": 11,
+        "input": [
+          4,
+          33,
+          62,
+          91
+        ],
+        "body": [
+          8,
+          133,
+          245,
+          176
+        ],
+        "kind": "ok",
+        "cells": [
+          4,
+          33,
+          62,
+          91
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "roundtrip",
+        "id": 12,
+        "input": [
+          5,
+          34,
+          63,
+          92,
+          5
+        ],
+        "body": [
+          10,
+          137,
+          253,
+          192,
+          160
+        ],
+        "kind": "ok",
+        "cells": [
+          5,
+          34,
+          63,
+          92,
+          5
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "roundtrip",
+        "id": 13,
+        "input": [
+          6,
+          35,
+          64,
+          93,
+          6,
+          35
+        ],
+        "body": [
+          12,
+          142,
+          5,
+          208,
+          200,
+          192
+        ],
+        "kind": "ok",
+        "cells": [
+          6,
+          35,
+          64,
+          93,
+          6,
+          35
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "roundtrip",
+        "id": 14,
+        "input": [
+          7,
+          36,
+          65,
+          94,
+          7,
+          36,
+          65
+        ],
+        "body": [
+          14,
+          146,
+          13,
+          224,
+          233,
+          32,
+          128
+        ],
+        "kind": "ok",
+        "cells": [
+          7,
+          36,
+          65,
+          94,
+          7,
+          36,
+          65
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "roundtrip",
+        "id": 15,
+        "input": [
+          8,
+          37,
+          66,
+          95,
+          8,
+          37,
+          66,
+          95
+        ],
+        "body": [
+          16,
+          150,
+          21,
+          241,
+          9,
+          97,
+          95
+        ],
+        "kind": "ok",
+        "cells": [
+          8,
+          37,
+          66,
+          95,
+          8,
+          37,
+          66,
+          95
+        ],
+        "buffer": 0,
+        "width": 0
+      },
+      {
+        "family": "roundtrip",
+        "id": 16,
+        "input": [
+          9,
+          38,
+          67,
+          96,
+          9,
+          38,
+          67,
+          96,
+          9
+        ],
+        "body": [
+          18,
+          154,
+          30,
+          1,
+          41,
+          161,
+          224,
+          18
+        ],
+        "kind": "ok",
+        "cells": [
+          9,
+          38,
+          67,
+          96,
+          9,
+          38,
+          67,
+          96,
+          9
+        ],
+        "buffer": 0,
+        "width": 1
+      },
+      {
+        "family": "roundtrip",
+        "id": 17,
+        "input": [
+          10,
+          39,
+          68,
+          97,
+          10,
+          39,
+          68,
+          97,
+          10,
+          39
+        ],
+        "body": [
+          20,
+          158,
+          38,
+          17,
+          73,
+          226,
+          97,
+          20,
+          156
+        ],
+        "kind": "ok",
+        "cells": [
+          10,
+          39,
+          68,
+          97,
+          10,
+          39,
+          68,
+          97,
+          10,
+          39
+        ],
+        "buffer": 0,
+        "width": 2
+      },
+      {
+        "family": "roundtrip",
+        "id": 18,
+        "input": [
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69
+        ],
+        "body": [
+          22,
+          162,
+          46,
+          33,
+          106,
+          34,
+          226,
+          22,
+          162,
+          40
+        ],
+        "kind": "ok",
+        "cells": [
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69,
+          98,
+          11,
+          40,
+          69
+        ],
+        "buffer": 0,
+        "width": 3
+      },
+      {
+        "family": "roundtrip",
+        "id": 19,
+        "input": [
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99
+        ],
+        "body": [
+          24,
+          166,
+          54,
+          49,
+          138,
+          99,
+          99,
+          24,
+          166,
+          54,
+          48
+        ],
+        "kind": "ok",
+        "cells": [
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99,
+          12,
+          41,
+          70,
+          99
+        ],
+        "buffer": 0,
+        "width": 4
+      },
+      {
+        "family": "roundtrip",
+        "id": 20,
+        "input": [
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13
+        ],
+        "body": [
+          26,
+          170,
+          62,
+          65,
+          170,
+          163,
+          228,
+          26,
+          170,
+          62,
+          65,
+          160
+        ],
+        "kind": "ok",
+        "cells": [
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13,
+          42,
+          71,
+          100,
+          13
+        ],
+        "buffer": 0,
+        "width": 5
+      },
+      {
+        "family": "roundtrip",
+        "id": 21,
+        "input": [
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43
+        ],
+        "body": [
+          28,
+          174,
+          70,
+          81,
+          202,
+          228,
+          101,
+          28,
+          174,
+          70,
+          81,
+          202,
+          192
+        ],
+        "kind": "ok",
+        "cells": [
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43,
+          72,
+          101,
+          14,
+          43
+        ],
+        "buffer": 0,
+        "width": 6
+      },
+      {
+        "family": "roundtrip",
+        "id": 22,
+        "input": [
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73
+        ],
+        "body": [
+          30,
+          178,
+          78,
+          97,
+          235,
+          36,
+          230,
+          30,
+          178,
+          78,
+          97,
+          235,
+          36,
+          128
+        ],
+        "kind": "ok",
+        "cells": [
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73,
+          102,
+          15,
+          44,
+          73
+        ],
+        "buffer": 0,
+        "width": 7
+      },
+      {
+        "family": "roundtrip",
+        "id": 23,
+        "input": [
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103
+        ],
+        "body": [
+          32,
+          182,
+          86,
+          114,
+          11,
+          101,
+          103,
+          32,
+          182,
+          86,
+          114,
+          11,
+          101,
+          103
+        ],
+        "kind": "ok",
+        "cells": [
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103,
+          16,
+          45,
+          74,
+          103
+        ],
+        "buffer": 0,
+        "width": 0
+      }
+    ],
+    "codec_sha256": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+    "whole_runtime_refinement": false,
+    "all_inputs_exhausted_by_test": false
+  },
+  "bound_inputs": {
+    "src/nabt/codec.py": "6f0c5a9dd7a04a340e3d28fa74b6ec18dd4e24e875ddc933c37e3aaf568756b1",
+    "src/nabt/alphabet.py": "07014c0ddd129cd821ab35e7b332f730f9341dc110e6b7e4517b9a89df8d0abe",
+    "src/nabt/errors.py": "bbe25cbd5eae2c81cc226c2897dc9600d74c26d740567d90fde72bc3174e0974",
+    "tools/check_a116_packing_refinement.py": "b69b2e6831d2390f3e813e0bb4e21b5b1580f1eb026f8c4671edb6601999fccc",
+    "tools/check_a116_unpack_refinement.py": "b3ae278a452c0d34ffdd64f9852e1a5d7183176852d90aa054294597261c50c9",
+    "formal/Nabt/A116Packing.lean": "503666adfb5726891e01ed08cae49f1f26511e112976ac96874cfd5676ac7132",
+    "formal/Nabt/A116PackingPythonSemantics.lean": "ccacb1feddb41562eb130f48153b324d94ce213b38b2e3387d9fec525b0efc0b",
+    "formal/Nabt/A116PackingPythonSource.lean": "7809e6e61da0e12e53261bf83f8f444fb963ec6cb3b47442d8226b67c66a3e44",
+    "formal/Nabt/A116PackingPython.lean": "d0bb1b46273c82b3af733f0a4699f9dcc6366914bb1a9c84da50963a5d9b8ffe",
+    "formal/Nabt/A116UnpackSemantics.lean": "80e658f1e18d7a94dbacf698679077ac6b217dd0ae12542fdc0dca4718c3a8e9",
+    "formal/Nabt/A116UnpackSource.lean": "2196d5e5f97d7f3d2245af6ae593bfac3fa7647c2550ed6016ea372425ce43b6",
+    "formal/Nabt/A116UnpackProof.lean": "dd27b9bb58155c3c1a9dce16a9f2f866b025480dee2d9adf9ed7a2a54ca7d1f9",
+    "formal/Nabt/A116UnpackCorrectness.lean": "27a7bc41f7e23660dbb72d9537229b8d857cff53f146b5444d5bf08d1f65b946",
+    "formal/Nabt/A116UnpackValue.lean": "a9932f067aa7cbc6d51927844ef30235be1419155d2a942580feec343d57ea3f",
+    "formal/Nabt/A116UnpackDeterminism.lean": "0110d40aa032ebfa5fce221b17709bb68c68781a98dcbae0c7ee53720d86c945",
+    "formal/Nabt/A116UncheckedDecode.lean": "88f0b0e2fb809f7bfba636527e752d0c5fd06db693c699c107c1901f7d13f1bd",
+    "formal/Nabt/A116DigitUnique.lean": "8ac35167b85f581bce6065d38bf5a1ea45144c2f94b299aacf398e05b607edce",
+    "formal/Nabt/A116PackedPayload.lean": "f26693311b30b15480ad6ba4f715bce9b56a64e106869c7e10349790a6fa6a79",
+    "formal/Nabt/A116Roundtrip.lean": "844499eb5c7bc81b1d39b46e1370fbbf6452450efeb77611e88ba34a16b5510f",
+    "formal/.lake/build/lib/lean/Nabt/A116Packing.olean": "f28628b388fcdc0f633f60adedf1691a7de307910953a4f463e2c2a77e9188a8",
+    "formal/.lake/build/lib/lean/Nabt/A116PackingPythonSemantics.olean": "ab8aea256dcb3a3b66408ac2edb5256c7d01dd36199ccececcbb0a3970028a76",
+    "formal/.lake/build/lib/lean/Nabt/A116PackingPythonSource.olean": "7c8e418408c372b37124f58c58592cda231161c3f8890cd8d4267d9659039cbc",
+    "formal/.lake/build/lib/lean/Nabt/A116PackingPython.olean": "edb71f39d618be71ab56ce9815c51b88d7e8a215bb3b6d3f5babe51418e68000",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackSemantics.olean": "94ff2c6e7670168e2ae406857a42967fe99297318a221af1df21867723a015a9",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackSource.olean": "64245ad24480cb2774218008fdd7bbb3e86cab54e9eca4fd288a720eda8e0d94",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackProof.olean": "398273885537fd1c9a99c36aa02e67f7d06b65d04a293bb4190f6ed11cd4062d",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackCorrectness.olean": "09417c5f2d569d94b9909768d48e0ba833c29a3e76cea60b319657f234164759",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackValue.olean": "72596736385ab08757d2fbdc47076327cab4fe580f5a9d708a16f3eab835aae2",
+    "formal/.lake/build/lib/lean/Nabt/A116UnpackDeterminism.olean": "b031632610dea213c29f08023829f066660d9d272d13ae2b24c209c3f3d4d0f6",
+    "formal/.lake/build/lib/lean/Nabt/A116UncheckedDecode.olean": "536ab9bffd834ba478c31a4a786e394fb700d2887b7c854a070429d77da3a88e",
+    "formal/.lake/build/lib/lean/Nabt/A116DigitUnique.olean": "f2b9d4373a07a1976c7dbf4aa986ddfde48b367c56ed76ceec74b1135271e82e",
+    "formal/.lake/build/lib/lean/Nabt/A116PackedPayload.olean": "459d5fa1593ff097359f22b7291b6a424873c1ac6a0a058ec63258981a6e8d88",
+    "formal/.lake/build/lib/lean/Nabt/A116Roundtrip.olean": "3964feac93629023f137dc83d531f12e7adadc6c72a841feaf40f25e10bb5c7d"
+  },
+  "bound_inputs_unchanged": true
+}

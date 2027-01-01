@@ -1,0 +1,13 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_unpack_refinement.py", line 299, in <module>
+    main()
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_unpack_refinement.py", line 285, in main
+    result['comparison'] = check_comparison()
+                           ^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_unpack_refinement.py", line 233, in check_comparison
+    require(process.returncode == 0, 'Lean comparison failed: ' + process.stdout + process.stderr)
+  File "/workspace/scratch/cb8542933701/nabt_a116_integration/tools/check_a116_packing_refinement.py", line 27, in require
+    raise BindingError(message)
+tools.check_a116_packing_refinement.BindingError: Lean comparison failed: /tmp/nabt-payload-comparison-xygi0dua/Compare.lean:191:52: error: Invalid match expression: The type of pattern variable 'x' contains metavariables:
+  ?m.17
+

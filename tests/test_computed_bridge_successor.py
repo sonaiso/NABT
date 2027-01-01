@@ -1,0 +1,237 @@
+"""Exact identity successor and unchanged historical evidence boundaries."""
+from copy import deepcopy
+from hashlib import sha256
+import json
+from pathlib import Path
+import shutil
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools import computed_bridge_successor as migration
+from tools import ci_budget_successor as budget
+from tools import lafz_runtime_migration as lafz
+from tools import interpretive_links_regression as oracle
+
+class ComputedBridgeSuccessor(unittest.TestCase):
+    def test_exact_v8_inventory_and_older_inverses_are_preserved(self):
+        value=migration.validate()
+        previous=json.loads((migration.ROOT/migration.PREVIOUS_DEPENDENCIES).read_bytes())
+        self.assertEqual(len(previous['files']),139)
+        self.assertEqual(sha256((migration.ROOT/migration.PREVIOUS_DEPENDENCIES).read_bytes()).hexdigest(),
+                         migration.PREVIOUS_DEPENDENCIES_SHA256)
+        for row in previous['files']:
+            with self.subTest(path=row['path']):
+                self.assertEqual(migration.previous_file_row(migration.ROOT/row['path']),row)
+        for owner,count in ((budget,133),(lafz,122)):
+            frozen=json.loads((owner.ROOT/owner.PREVIOUS_DEPENDENCIES).read_bytes())
+            self.assertEqual(len(frozen['files']),count)
+            for row in frozen['files']:
+                self.assertEqual(owner.previous_file_row(owner.ROOT/row['path']),row)
+        self.assertEqual({r['path'] for r in value['files']},migration.PATHS)
+
+    def test_current_to_03fb_is_applied_once_even_outside_old_budget_paths(self):
+        historical=migration.historical_bytes()
+        for name in migration.PATHS:
+            raw=(migration.ROOT/name).read_bytes()
+            self.assertEqual(migration.predecessor_bytes(name,raw),historical[name])
+            with self.assertRaisesRegex(ValueError,'rollback'):
+                migration.predecessor_bytes(name,historical[name])
+            if name not in budget.PATHS:
+                self.assertEqual(budget.predecessor_bytes(name,raw),historical[name])
+        self.assertFalse(migration.PATHS <= budget.PATHS)
+
+    def test_rollback_truncation_extra_bytes_are_rejected_for_every_owned_path(self):
+        old=migration.historical_bytes()
+        for name in migration.PATHS:
+            current=(migration.ROOT/name).read_bytes()
+            for invalid in (old[name],current[:-1],current+b'\n'):
+                with self.subTest(path=name),self.assertRaisesRegex(ValueError,'rollback'):
+                    migration.predecessor_bytes(name,invalid)
+        # An unrelated path is passed through, never certified by this inverse.
+        self.assertEqual(migration.predecessor_bytes('unowned.py',b'changed'),b'changed')
+
+    def test_manifest_and_closed_inventory_are_not_caller_recomputable(self):
+        for field in ('files','assets','base_head','archive_sha256'):
+            forged=deepcopy(migration.manifest())
+            if field=='files': forged['files'].append(deepcopy(forged['files'][0]))
+            elif field=='assets': forged['assets']['unowned.py']={'bytes':0,'sha256':'0'*64}
+            else: forged[field]='0'*64
+            with tempfile.TemporaryDirectory() as folder:
+                p=Path(folder)/'forged.json';p.write_text(json.dumps(forged))
+                with patch.object(migration,'MIGRATION',p),self.assertRaisesRegex(ValueError,'Unapproved computed'):
+                    migration.manifest()
+
+    def test_cached_archive_is_rehashed_before_each_use(self):
+        value=migration.manifest();migration.historical_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            p=Path(folder)/value['archive_filename']
+            p.write_bytes((migration.DIRECTORY/value['archive_filename']).read_bytes()+b' ')
+            with patch.object(migration,'DIRECTORY',Path(folder)),self.assertRaisesRegex(ValueError,'archive changed'):
+                migration.historical_bytes()
+
+    def test_live_inputs_and_assets_reject_missing_symlink_and_tamper(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in migration.PATHS | migration.ASSETS | {migration.PREVIOUS_DEPENDENCIES,migration.RUNTIME}:
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            migration.validate(root)
+            for name in sorted(migration.PATHS | migration.ASSETS):
+                target=root/name;raw=target.read_bytes();target.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaises(ValueError): migration.validate(root)
+                target.write_bytes(raw)
+            target=root/next(iter(migration.PATHS));raw=target.read_bytes();target.unlink()
+            with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
+            elsewhere=root/'elsewhere';elsewhere.write_bytes(raw);target.symlink_to(elsewhere)
+            with self.assertRaisesRegex(ValueError,'Missing or symlink'):migration.validate(root)
+
+    def test_v11_retains_historical_rows_and_dynamic_current_sources(self):
+        checked=oracle.check_dependencies()
+        value=json.loads(oracle.DEPENDENCIES.read_bytes())
+        self.assertEqual(value['schema'],'nabt.interpretive-links-oracle-dependencies.v11')
+        self.assertEqual(value['storage_repack']['status'],'LOCAL_CHECKED_STORAGE_REPACK')
+        self.assertIs(value['storage_repack']['release_approval'],False)
+        self.assertEqual(value['supersedes_failed_candidate_v9'],migration.FAILED_FREEZE_SHA256)
+        self.assertEqual(value['previous_dependency_freeze_sha256'],migration.PREVIOUS_DEPENDENCIES_SHA256)
+        paths={r['path'] for r in checked['files']}
+        old=json.loads((migration.ROOT/migration.PREVIOUS_DEPENDENCIES).read_bytes())
+        self.assertTrue({r['path'] for r in old['files']} <= paths)
+        self.assertTrue(migration.dependency_paths() <= paths)
+        self.assertIn('tools/cognitive_fde/typed_support.py',paths)
+        self.assertIn('tools/cognitive_fde/signed_support.py',paths)
+        self.assertIn('formal/Nabt/SignedSupportCertificate.lean',paths)
+
+    def test_v11_omission_lineage_and_unlisted_byte_forgery_are_rejected(self):
+        current=json.loads(oracle.DEPENDENCIES.read_bytes())
+        for mode in ('omission','lineage','unlisted-byte'):
+            value=deepcopy(current)
+            if mode=='omission':
+                value['files']=[r for r in value['files'] if r['path']!='tools/cognitive_fde/typed_support.py']
+            elif mode=='lineage':value['previous_dependency_freeze_sha256']='0'*64
+            else:
+                next(r for r in value['files'] if r['path']=='tools/cognitive_fde/typed_support.py')['sha256']='0'*64
+            with tempfile.TemporaryDirectory() as folder:
+                p=Path(folder)/'forged.json';p.write_text(json.dumps(value))
+                with patch.object(oracle,'DEPENDENCIES',p),self.assertRaises(ValueError):oracle.check_dependencies()
+
+    def test_every_failed_v9_source_is_reconstructible_and_not_approved(self):
+        frozen=json.loads((migration.ROOT/migration.FAILED_FREEZE).read_bytes())
+        before=migration.failed_candidate_bytes()
+        self.assertEqual(len(before),810)
+        self.assertEqual(set(before),{r['path'] for r in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(before[row['path']])},row)
+        descriptor=json.loads((migration.ROOT/migration.FAILED_DESCRIPTOR).read_bytes())
+        self.assertEqual(descriptor['status'],'FAILED_NTP_JSON_SHAPE')
+        self.assertIs(descriptor['release_approval'],False)
+        self.assertNotEqual(before['tools/cognitive_fde/typed_support.py'],
+                            (migration.ROOT/'tools/cognitive_fde/typed_support.py').read_bytes())
+
+    def test_failed_candidate_cache_does_not_hide_archive_or_freeze_tampering(self):
+        migration.failed_candidate_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder)
+            for name in (migration.FAILED_DESCRIPTOR,migration.FAILED_FREEZE,
+                         migration.STORAGE_DESCRIPTOR,*migration.STORAGE_PARTS):
+                target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(migration.ROOT/name,target)
+            for name in (migration.FAILED_DESCRIPTOR,migration.FAILED_FREEZE,*migration.STORAGE_PARTS):
+                target=root/name;raw=target.read_bytes();target.write_bytes(raw+b' ')
+                with self.subTest(path=name),self.assertRaises(ValueError):
+                    migration.failed_candidate_bytes(root)
+                target.write_bytes(raw)
+
+    def storage_copy(self, root, sources=False):
+        names={migration.STORAGE_DESCRIPTOR,*migration.STORAGE_PARTS}
+        if sources:
+            names.add(migration.storage_manifest()['source_archive']['path'])
+        for name in names:
+            target=root/name;target.parent.mkdir(parents=True,exist_ok=True)
+            shutil.copyfile(migration.ROOT/name,target)
+
+    def test_storage_parts_reconstruct_original_byte_identity(self):
+        descriptor=migration.storage_manifest()
+        raw=migration.failed_archive_bytes()
+        self.assertEqual(migration.record(raw),{
+            'bytes':14979434,'sha256':migration.FAILED_ARCHIVE_SHA256})
+        self.assertEqual(tuple(p['path'] for p in descriptor['parts']),migration.STORAGE_PARTS)
+        self.assertTrue(all(p['bytes']<8000000 for p in descriptor['parts']))
+        self.assertFalse((migration.ROOT/migration.FAILED_ARCHIVE).exists())
+
+    def test_each_storage_part_tamper_is_rejected_after_cache_warmup(self):
+        migration.failed_candidate_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.storage_copy(root)
+            for name in migration.STORAGE_PARTS:
+                path=root/name;raw=path.read_bytes()
+                path.write_bytes(bytes([raw[0]^1])+raw[1:])
+                with self.subTest(part=name),self.assertRaisesRegex(ValueError,'Storage part changed'):
+                    migration.failed_archive_bytes(root)
+                path.write_bytes(raw)
+
+    def test_each_storage_part_deletion_is_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.storage_copy(root)
+            for name in migration.STORAGE_PARTS:
+                path=root/name;raw=path.read_bytes();path.unlink()
+                with self.subTest(part=name),self.assertRaisesRegex(ValueError,'Missing or symlink'):
+                    migration.failed_archive_bytes(root)
+                path.write_bytes(raw)
+
+    def test_swapped_part_bytes_and_descriptor_order_are_rejected(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.storage_copy(root)
+            first,second=(root/name for name in migration.STORAGE_PARTS)
+            a,b=first.read_bytes(),second.read_bytes()
+            first.write_bytes(b);second.write_bytes(a)
+            with self.assertRaisesRegex(ValueError,'Storage part changed'):
+                migration.failed_archive_bytes(root)
+            first.write_bytes(a);second.write_bytes(b)
+            descriptor=migration.storage_manifest();descriptor['parts'].reverse()
+            (root/migration.STORAGE_DESCRIPTOR).write_text(json.dumps(descriptor))
+            with self.assertRaisesRegex(ValueError,'Storage descriptor changed'):
+                migration.failed_archive_bytes(root)
+
+    def test_recomputed_descriptor_and_assembled_cache_cannot_bypass_parts(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.storage_copy(root)
+            descriptor=migration.storage_manifest();descriptor['original']['sha256']='0'*64
+            target=root/migration.STORAGE_DESCRIPTOR;before=target.read_bytes()
+            target.write_text(json.dumps(descriptor))
+            with self.assertRaisesRegex(ValueError,'Storage descriptor changed'):
+                migration.failed_archive_bytes(root)
+            target.write_bytes(before)
+            (root/migration.FAILED_ARCHIVE).write_bytes(b'forged assembled cache')
+            with self.assertRaisesRegex(ValueError,'assembled archive cache'):
+                migration.failed_archive_bytes(root)
+
+    def test_v10_all_815_inputs_are_restored_with_original_rows(self):
+        restored=migration.checked_v10_bytes()
+        frozen=json.loads((migration.ROOT/migration.CHECKED_FREEZE).read_bytes())
+        self.assertEqual(len(restored),815)
+        self.assertEqual(set(restored),{row['path'] for row in frozen['files']})
+        for row in frozen['files']:
+            self.assertEqual({'path':row['path'],**migration.record(restored[row['path']])},row)
+        descriptor=migration.storage_manifest()
+        self.assertEqual(descriptor['status'],'LOCAL_CHECKED_STORAGE_REPACK')
+        self.assertIs(descriptor['release_approval'],False)
+        self.assertEqual(migration.manifest()['base_head'],migration.BASE_HEAD)
+        self.assertEqual(migration.manifest()['previous_dependency_freeze_sha256'],
+                         migration.PREVIOUS_DEPENDENCIES_SHA256)
+
+    def test_v10_and_v5_remain_original_and_predecessor_archive_tamper_fails(self):
+        descriptor=migration.storage_manifest()
+        for key in ('previous_dependencies','previous_migration'):
+            row=descriptor[key]
+            self.assertEqual(migration.record((migration.ROOT/row['path']).read_bytes()),
+                             {'bytes':row['bytes'],'sha256':row['sha256']})
+        before=migration.storage_source_bytes()
+        self.assertEqual(set(before),migration.STORAGE_SOURCE_PATHS)
+        with tempfile.TemporaryDirectory() as folder:
+            root=Path(folder);self.storage_copy(root,sources=True)
+            path=root/descriptor['source_archive']['path'];path.write_bytes(path.read_bytes()+b' ')
+            with self.assertRaisesRegex(ValueError,'Storage predecessor source archive changed'):
+                migration.storage_source_bytes(root)
+
+if __name__=='__main__':unittest.main()

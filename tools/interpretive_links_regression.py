@@ -44,19 +44,23 @@ PREREQUISITE_DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_depende
 PREREQUISITE_DEPENDENCIES_SHA = "53fc3f48cdf198c0952055d60c352005954d89671a3bcfda20d9bcb34ccf8ff6"
 LAFZ_DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v7.json"
 LAFZ_DEPENDENCIES_SHA = "4f4bd1b2139a9918ba8b169ce2c3c3231abb673597ce4ffa766de29c8182d548"
-DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json"
+CI_SUCCESSOR_DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json"
+CI_SUCCESSOR_DEPENDENCIES_SHA = "78effbd4055d7965f7be6f2acd15313f337943fe6e65a02fef219992f597b5f6"
+DEPENDENCIES = ROOT / "evidence/computed_bridge_v1/oracle_dependency_freeze_v11.json"
 PREVIOUS_DEPENDENCIES_SHA = "6e8dde893aa919dec0dd23e37a7882b228d45d977743526ef2178483599fabb3"
 BASELINE_SHA = "1ca1469c18749b3ba7160c54029bfd449621ffdb97782a832325bdbf6a885080"
 VERSION = "nabt.interpretive-links-oracle-regression.v1"
-FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v8"
+FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v11"
 try:
     from tools import fde_runtime_migration as runtime_migration
     from tools import lafz_runtime_migration as lafz_migration
     from tools import ci_budget_successor as budget_successor
+    from tools import computed_bridge_successor as computed_successor
 except ModuleNotFoundError:  # Retain direct script execution.
     import fde_runtime_migration as runtime_migration
     import lafz_runtime_migration as lafz_migration
     import ci_budget_successor as budget_successor
+    import computed_bridge_successor as computed_successor
 _CHECKED_SOURCES = None
 REPORT_KEYS = frozenset("authority claims clauses construction_law_id construction_law_sha256 construction_policy_sha256 "
     "context derived_readings language_id law_id law_sha256 lexical_model occurrences partition policy_sha256 "
@@ -183,6 +187,7 @@ def check_runtime_budget(raw, previous_sha):
 
 
 def dependency_paths():
+    computed_successor.validate(ROOT)
     lafz_migration.validate(ROOT)
     runtime_migration.validate_migration(ROOT)
     old = json.loads(pinned(LEGACY / "runner_freeze_v6.json", PREVIOUS_DEPENDENCIES_SHA))
@@ -245,6 +250,12 @@ def dependency_paths():
                 "Retained v7 dependency changed: " + row["path"])
     paths.update(row["path"] for row in prior_lafz["files"])
     paths.update(budget_successor.dependency_paths())
+    prior_computed = json.loads(pinned(CI_SUCCESSOR_DEPENDENCIES, CI_SUCCESSOR_DEPENDENCIES_SHA))
+    for row in prior_computed["files"]:
+        require(computed_successor.previous_file_row(ROOT / row["path"]) == row,
+                "Retained v8 dependency changed: " + row["path"])
+    paths.update(row["path"] for row in prior_computed["files"])
+    paths.update(computed_successor.dependency_paths())
     return paths
 
 
@@ -258,7 +269,11 @@ def freeze_dependencies():
         runtime_paths = {row["path"] for row in json.loads(RUNTIME.read_bytes())["files"]}
         paths = dependency_paths() | {row["path"] for row in snapshot["files"] if row["path"] not in runtime_paths}
         value = {"schema": FREEZE_VERSION, "runtime_freeze_sha256": RUNTIME_SHA,
-            "previous_dependency_freeze_sha256": LAFZ_DEPENDENCIES_SHA,
+            "supersedes_failed_candidate_v9": computed_successor.FAILED_FREEZE_SHA256,
+            "storage_repack": {"status": "LOCAL_CHECKED_STORAGE_REPACK", "release_approval": False,
+                "checked_v10_sha256": computed_successor.CHECKED_FREEZE_SHA256,
+                "descriptor_sha256": computed_successor.STORAGE_DESCRIPTOR_SHA256},
+            "previous_dependency_freeze_sha256": CI_SUCCESSOR_DEPENDENCIES_SHA,
             "original_dependency_freeze_sha256": PRIOR_DEPENDENCIES_SHA,
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
@@ -273,7 +288,11 @@ def check_dependencies():
     raw = DEPENDENCIES.read_bytes()
     value = json.loads(raw)
     require(value["schema"] == FREEZE_VERSION and value["runtime_freeze_sha256"] == RUNTIME_SHA
-            and value["previous_dependency_freeze_sha256"] == LAFZ_DEPENDENCIES_SHA
+            and value["supersedes_failed_candidate_v9"] == computed_successor.FAILED_FREEZE_SHA256
+            and value["storage_repack"] == {"status": "LOCAL_CHECKED_STORAGE_REPACK", "release_approval": False,
+                "checked_v10_sha256": computed_successor.CHECKED_FREEZE_SHA256,
+                "descriptor_sha256": computed_successor.STORAGE_DESCRIPTOR_SHA256}
+            and value["previous_dependency_freeze_sha256"] == CI_SUCCESSOR_DEPENDENCIES_SHA
             and value["original_dependency_freeze_sha256"] == PRIOR_DEPENDENCIES_SHA
             and value["phase"] == "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
             "Unapproved current oracle dependency profile")
