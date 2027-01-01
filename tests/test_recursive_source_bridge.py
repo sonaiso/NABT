@@ -287,14 +287,14 @@ class RecursiveSourceBridgeTests(unittest.TestCase):
         # Inquiry is now part of the installed runtime; the recursive bridge
         # remains a standalone tool outside this approved exact inventory.
         from tools.word_evaluation import CODE_FREEZES
-        pin = CODE_FREEZES['fde_sufficiency_v0_6']
-        freeze_path = ROOT / "evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json"
+        pin = CODE_FREEZES['lafz_binary_bridge_v2']
+        freeze_path = ROOT / "evidence/lafz_binary_bridge_v2/code_freeze_v2.json"
         self.assertEqual(sha256(freeze_path.read_bytes()).hexdigest(),
                          pin[0])
         frozen = integrity.verify_code_freeze(freeze_path, ROOT)
         self.assertEqual(frozen["snapshot_sha256"],
                          pin[1])
-        self.assertEqual(len(frozen["files"]), 110)
+        self.assertEqual(len(frozen["files"]), 111)
         authoritative = integrity.authoritative_paths(ROOT)
         self.assertEqual({row["path"] for row in frozen["files"]}, authoritative)
         self.assertIn("src/nabt/rational_inquiry.py", authoritative)

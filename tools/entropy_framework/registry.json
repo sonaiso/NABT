@@ -1761,7 +1761,12 @@
         "formal_modules": [
           "Nabt.Cell",
           "Nabt.Sequence",
-          "Nabt.Bridges"
+          "Nabt.Bridges",
+          "Nabt.A116Packing",
+          "Nabt.A116PackingPythonSemantics",
+          "Nabt.A116PackingPythonSource",
+          "Nabt.A116PackingPython",
+          "Nabt.LafzRawCells"
         ],
         "runtime_paths": [
           "tools/lexical_training/cumulative_lesson.py",
@@ -1781,7 +1786,9 @@
           "tools/lexical_training/cumulative_v14_lesson.py",
           "tools/lexical_training/cumulative_v14_model.py",
           "src/nabt/cognitive_fde/framework_contract.py",
-          "src/nabt/cognitive_fde/framework_profile.py"
+          "src/nabt/cognitive_fde/framework_profile.py",
+          "src/nabt/lafz_raw_cells.py",
+          "tools/grammar_catalog/lafz_cells.py"
         ],
         "native_targets": [],
         "entrypoint_ids": [
@@ -1793,7 +1800,9 @@
         "checker_paths": [
           "tools/check_integrity.py",
           "tools/lexical_training/cumulative_v14_audit.py",
-          "integrations/document_concept/DocumentProof.lean"
+          "integrations/document_concept/DocumentProof.lean",
+          "tools/check_a116_packing_refinement.py",
+          "tools/check_lafz_raw_cells.py"
         ],
         "test_paths": [
           "tests/test_cumulative_outcomes.py",
@@ -1808,7 +1817,11 @@
           "tests/test_cumulative_v14_model.py",
           "tests/test_cumulative_v14_audit.py",
           "tests/test_cumulative_v14_gateway.py",
-          "tests/test_fde_framework.py"
+          "tests/test_fde_framework.py",
+          "tests/test_lafz_raw_cells.py",
+          "tests/test_ntp_lafz_cells.py",
+          "tests/test_a116_packing_refinement.py",
+          "tests/test_lafz_build_gate.py"
         ],
         "doc_paths": [
           "docs/CUMULATIVE_OUTCOMES_AR.md",
@@ -1823,11 +1836,14 @@
           "docs/UNIT_COMPOSITION_AGENT_SPEC_AR.md",
           "docs/CUMULATIVE_V14_ACCEPTANCE_AR.md",
           "docs/CUMULATIVE_V14_AR.md",
-          "docs/FDE_THREE_LAYER_CONTRACT_AR.md"
+          "docs/FDE_THREE_LAYER_CONTRACT_AR.md",
+          "docs/LAFZ_BINARY_BRIDGE_V2_CONTRACT_AR.md",
+          "docs/A116_PACKING_REFINEMENT_AR.md"
         ],
         "scope": "A116 is 29 carriers times four declared marks; reversible sequence numbering and versioned alphabet conversion preserve the selected representation.",
         "open_debts": [
-          "Cell/sequence identity does not establish licensed pronunciation, attested usage, lexical meaning or external truth."
+          "Cell/sequence identity does not establish licensed pronunciation, attested usage, lexical meaning or external truth.",
+          "The packing-loop AST refines the arithmetic payload model for finite validated cell lists. UTF-8 decoding, CPython, framing builtins, source extraction and the full raw parser remain outside that theorem; finite projection tests are not whole-runtime refinement."
         ]
       },
       {
@@ -3387,7 +3403,8 @@
         "id": "linguistic-truth",
         "title_ar": "الوضع والعرف وواقعة الاستعمال",
         "formal_modules": [
-          "Nabt.LinguisticTruth"
+          "Nabt.LinguisticTruth",
+          "Nabt.LafzSemanticBridge"
         ],
         "runtime_paths": [
           "tools/linguistic_truth/__main__.py",
@@ -3404,7 +3421,9 @@
           "tools/grammar_catalog/genus_chains.py",
           "tools/grammar_catalog/slge_pipeline.py",
           "tools/cognitive_fde/linguistic_profile.py",
-          "tools/cognitive_fde/owner.py"
+          "tools/cognitive_fde/owner.py",
+          "tools/grammar_catalog/semantic_projection.py",
+          "tools/grammar_catalog/orchestration.py"
         ],
         "native_targets": [
           "linguisticTruth"
@@ -3427,7 +3446,9 @@
           "tests/test_usage_witness.py",
           "tests/test_slge_pipeline.py",
           "tests/test_fde_native.py",
-          "tests/test_fde_linguistic.py"
+          "tests/test_fde_linguistic.py",
+          "tests/test_lafz_semantic_projection.py",
+          "tests/test_orchestration_semantic_projection.py"
         ],
         "doc_paths": [
           "docs/LINGUISTIC_TRUTH_AR.md",
@@ -3438,12 +3459,14 @@
           "docs/USAGE_WITNESS_BRIDGE_V1_AR.md",
           "docs/SLGE_PIPELINE_V1_AR.md",
           "docs/COGNITIVE_FDE_NATIVE_V1_AR.md",
-          "docs/FDE_LINGUISTIC_MAP_AR.md"
+          "docs/FDE_LINGUISTIC_MAP_AR.md",
+          "docs/LAFZ_SEMANTIC_PROJECTION_AR.md"
         ],
         "scope": "Existing convention profiles and occurrence records keep source usage, interpretation, and linguistic consistency distinct.",
         "open_debts": [
           "Finite installed conventional readings do not authenticate current speaker intention or cover all historical communities.",
-          "The use-witness adapter admits conditional source-use applications and one authored lion-sense identity alignment; independent semantic adjudication, general Arabic acquisition, and world grounding remain open. The ordered orchestration path still requires all lower owners before consuming a use witness."
+          "The use-witness adapter admits conditional source-use applications and one authored lion-sense identity alignment; independent semantic adjudication, general Arabic acquisition, and world grounding remain open. The ordered orchestration path still requires all lower owners before consuming a use witness.",
+          "The opt-in semantic projection reuses complete existing usage candidates and exact raw occurrences only after original mantuq closure. Finite rival exclusion licenses conditional source use, not grammar completion, independent editorial alignment, actual speaker intent, general Arabic coverage, world truth, or general Python/Lean refinement."
         ]
       },
       {
@@ -3930,7 +3953,8 @@
           "tests/test_bootstrap_lean.py",
           "tests/test_usage_witness.py",
           "tests/test_unit_article_bridge.py",
-          "tests/test_slge_pipeline.py"
+          "tests/test_slge_pipeline.py",
+          "tests/test_orchestration_semantic_projection.py"
         ],
         "formal_modules": [
           "Nabt.RuleRouting"
@@ -3950,7 +3974,8 @@
           "docs/COGNITIVE_ORCHESTRATION_V1_AR.md",
           "docs/USAGE_WITNESS_BRIDGE_V1_AR.md",
           "docs/UNIT_ARTICLE_BRIDGE_V1_AR.md",
-          "docs/SLGE_PIPELINE_V1_AR.md"
+          "docs/SLGE_PIPELINE_V1_AR.md",
+          "docs/LAFZ_SEMANTIC_PROJECTION_AR.md"
         ],
         "id": "rule-routing",
         "scope": "Retrieval order is a proposal; complete installed-rule scheduling keeps non-top-k rules eligible and reports budget exhaustion separately.",
@@ -3990,7 +4015,8 @@
           "tools/grammar_catalog/reader_client.py",
           "tools/grammar_catalog/usage_witness.py",
           "tools/grammar_catalog/slge_pipeline.py",
-          "tools/grammar_catalog/slge_support.py"
+          "tools/grammar_catalog/slge_support.py",
+          "tools/grammar_catalog/semantic_projection.py"
         ],
         "open_debts": [
           "Complete inventory routing cannot manufacture missing source premises or establish applicability of every retrieved rule."

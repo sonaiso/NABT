@@ -57,6 +57,7 @@ VERSION = 'nabt.constructions.independent-evaluation.v3'
 GOLD_FREEZE_SHA256 = '5e4e9856b00ee648888e58c84e62c0a334cd3875d14cea326273d7c0f732254e'
 SOURCE_ID = 'construction_authored_lexicon'
 PINS = {
+    '7f22ae6480a14ed86719bea476851bd58a42200d31c312bf9244de30d467a8d3': {'snapshot_sha256': 'fde4b101ac052d79a754cf5f2803281a458a683ab5f5aeb6dcf4021cfc98b86f', 'archive_sha256': '05f4ba8dbfd6495822df898936455b5d1d968a28b6aafa314d19a6470a3ff4a3', 'file_count': 111, 'version': '0.21.0a1'},
     '6ba9349ed99cac81360dcc61014a40c4926fa5b4d9badd976cc2d718ff23f94b': {'snapshot_sha256': '079e26271517e1dccf468a4955363755413454928fe22221adbb9e2de7c1c157', 'archive_sha256': '38465cf20d2e61d29d3fb1bfaf029d5a614d87f4b4a97bb3e8a3ba4f3d7c33fb', 'file_count': 110, 'version': '0.21.0a1'},
     '1d709c94842776699056c63969d62e8b3bb9a58af339cb8676b8091b27a37eda': {'snapshot_sha256': 'b084bc16aa0b6dcb4d17f9b149345f99995e63f52207c2b8307a146501cfd70d', 'archive_sha256': 'abf2e4f92eac94b4c6557a35af35c97a0ed17963443879b01f4f4d56c338f6be', 'file_count': 99, 'version': '0.21.0a1'},
     '31bd37d919364742033a08ab4cb557e93b92280539dd7a55364763cae236dfec': {'snapshot_sha256': '8d2e24747ee0a4ba454c1eaeb4936ba510945a24992653a47db9664348029d23', 'archive_sha256': '15bfc5ffdd08667cb79bf530d3b5baecd49f1c0493b8bf252f934b5fea55a922', 'file_count': 99, 'version': '0.20.0a1'},
@@ -1521,7 +1522,7 @@ def evaluate(output,manifest_path,runtime_root,allow_documented_boundaries=False
 def main(argv=None):
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--runtime-root',type=Path,default=ROOT)
-    parser.add_argument('--runtime-freeze',type=Path,default=ROOT/'evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json')
+    parser.add_argument('--runtime-freeze',type=Path,default=ROOT/'evidence/lafz_binary_bridge_v2/code_freeze_v2.json')
     parser.add_argument('--allow-documented-boundaries',action='store_true',
                         help='Accept only explicitly reviewed v2 coverage failures; strict_pass remains false.')
     parser.add_argument('--output',type=Path,required=True)

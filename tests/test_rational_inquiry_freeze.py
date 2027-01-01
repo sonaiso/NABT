@@ -23,7 +23,8 @@ PRODUCTIVE = ROOT / 'evidence/arabic_completion_v4/code_freeze_v2.json'
 CLASSICAL = ROOT / 'evidence/arabic_completion_v5/code_freeze_v1.json'
 CLASSICAL_EXTENDED = ROOT / 'evidence/arabic_completion_v6/code_freeze_v1.json'
 INTERPRETIVE = ROOT / 'evidence/interpretive_links_v1/code_freeze_v1.json'
-CURRENT = ROOT / 'evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json'
+FDE_PREDECESSOR = ROOT / 'evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json'
+CURRENT = ROOT / 'evidence/lafz_binary_bridge_v2/code_freeze_v2.json'
 PRE_CORRECTION = ROOT / 'evidence/arabic_completion_v3/code_freeze_v1.json'
 COVERAGE = ROOT / 'evidence/arabic_coverage/code_freeze_v2.json'
 PUBLISHED = ROOT / 'evidence/rational_inquiry/code_freeze_v2.json'
@@ -42,7 +43,7 @@ HISTORICAL_SHA256 = '42476d67e30e7e86506c3e878552966ce9dc784ae1e5d98bec3af50e6f0
 class InquiryRuntimeFreezeTests(unittest.TestCase):
     def test_current_inventory_includes_public_module_and_preserves_old_package(self):
         self.assertEqual(sha256(CURRENT.read_bytes()).hexdigest(),
-                         word_evaluation.CODE_FREEZES['fde_sufficiency_v0_6'][0])
+                         word_evaluation.CODE_FREEZES['lafz_binary_bridge_v2'][0])
         self.assertEqual(sha256(INTERPRETIVE.read_bytes()).hexdigest(),
                          word_evaluation.CODE_FREEZES['interpretive_links_v1'][0])
         self.assertEqual(sha256(CLASSICAL_EXTENDED.read_bytes()).hexdigest(), CLASSICAL_EXTENDED_SHA256)
@@ -101,9 +102,9 @@ class InquiryRuntimeFreezeTests(unittest.TestCase):
         verify_code_freeze(CURRENT, ROOT)
 
     def test_all_registered_evaluators_verify_current_bytes_and_archive(self):
-        word_evaluation.verify_implementation_freeze('fde_sufficiency_v0_6')
+        word_evaluation.verify_implementation_freeze('lafz_binary_bridge_v2')
         morphology_evaluation.verify_runtime_freeze(
-            morphology_evaluation.snapshot(), 'fde_sufficiency_v0_6')
+            morphology_evaluation.snapshot(), 'lafz_binary_bridge_v2')
         inflection_evaluation.runtime_snapshot(CURRENT, ROOT)
         discourse_evaluation.runtime_snapshot(CURRENT, ROOT)
         construction_evaluation.runtime_snapshot(CURRENT, ROOT)
@@ -111,6 +112,9 @@ class InquiryRuntimeFreezeTests(unittest.TestCase):
 
     def test_old_freeze_does_not_authorize_the_new_current_inventory(self):
         checks = (
+            lambda: verify_code_freeze(FDE_PREDECESSOR, ROOT),
+            lambda: word_evaluation.verify_implementation_freeze("fde_sufficiency_v0_6"),
+            lambda: morphology_evaluation.verify_runtime_freeze(morphology_evaluation.snapshot(), "fde_sufficiency_v0_6"),
             lambda: verify_code_freeze(INTERPRETIVE, ROOT),
             lambda: word_evaluation.verify_implementation_freeze('interpretive_links_v1'),
             lambda: morphology_evaluation.verify_runtime_freeze(

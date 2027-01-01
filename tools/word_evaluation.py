@@ -31,6 +31,7 @@ FREEZE_SHA256 = "493626c2bed79ba40a733e7c35995efbbf9d1190139d9e6783fee05a08ad0fc
 SNAPSHOT_SHA256 = "96d7e5328966d41eaf0cb5fd012e52b0fd48f783ad5d170bd9eac76e3988fef4"
 ARCHIVE_SHA256 = "fcd06e9eaa0c5edefed68684a96a1c5e78bb1a5e3a3e227c971458a00cce2d3d"
 CODE_FREEZES = {
+    'lafz_binary_bridge_v2': ('7f22ae6480a14ed86719bea476851bd58a42200d31c312bf9244de30d467a8d3', 'fde4b101ac052d79a754cf5f2803281a458a683ab5f5aeb6dcf4021cfc98b86f', '05f4ba8dbfd6495822df898936455b5d1d968a28b6aafa314d19a6470a3ff4a3'),
     'fde_sufficiency_v0_6': ('6ba9349ed99cac81360dcc61014a40c4926fa5b4d9badd976cc2d718ff23f94b', '079e26271517e1dccf468a4955363755413454928fe22221adbb9e2de7c1c157', '38465cf20d2e61d29d3fb1bfaf029d5a614d87f4b4a97bb3e8a3ba4f3d7c33fb'),
     'interpretive_links_v1': ('1d709c94842776699056c63969d62e8b3bb9a58af339cb8676b8091b27a37eda', 'b084bc16aa0b6dcb4d17f9b149345f99995e63f52207c2b8307a146501cfd70d', 'abf2e4f92eac94b4c6557a35af35c97a0ed17963443879b01f4f4d56c338f6be'),
     'arabic_completion_v6': ('31bd37d919364742033a08ab4cb557e93b92280539dd7a55364763cae236dfec', '8d2e24747ee0a4ba454c1eaeb4936ba510945a24992653a47db9664348029d23', '15bfc5ffdd08667cb79bf530d3b5baecd49f1c0493b8bf252f934b5fea55a922'),
@@ -107,6 +108,7 @@ CODE_FREEZES = {
            "1753f8cc46e7176d013d7a7297b61e5e194e3c628828f83ec66be84f3480c026"),
 }
 CODE_FREEZE_PATHS = {
+    'lafz_binary_bridge_v2': ROOT / 'evidence/lafz_binary_bridge_v2/code_freeze_v2.json',
     'fde_sufficiency_v0_6': ROOT / 'evidence/fde_sufficiency_v0_6/code_freeze_v0_6.json',
     'interpretive_links_v1': ROOT / 'evidence/interpretive_links_v1/code_freeze_v1.json',
     'arabic_completion_v6': ROOT / 'evidence/arabic_completion_v6/code_freeze_v1.json',
@@ -194,7 +196,7 @@ def load_material():
     return data
 
 
-def verify_implementation_freeze(version="fde_sufficiency_v0_6"):
+def verify_implementation_freeze(version="lafz_binary_bridge_v2"):
     manifest_sha, snapshot_sha, archive_sha = CODE_FREEZES[version]
     manifest_path = CODE_FREEZE_PATHS[version]
     raw = manifest_path.read_bytes()
@@ -501,7 +503,7 @@ def regression_gate_passes(results):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--freeze-version", choices=tuple(CODE_FREEZES), default="fde_sufficiency_v0_6")
+    parser.add_argument("--freeze-version", choices=tuple(CODE_FREEZES), default="lafz_binary_bridge_v2")
     parser.add_argument("--require-regression-gates", action="store_true",
                         help="Allow only the documented frame-coverage misses w15/w16/w17; never mark them passed")
     args = parser.parse_args()
