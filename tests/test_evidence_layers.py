@@ -3,9 +3,9 @@ from pathlib import Path
 import unittest
 from unittest.mock import patch
 
-from nabt.cognitive_fde import evidence_layers as layers
+from tools.cognitive_fde import evidence_layers as layers
 from nabt.cognitive_fde.core import EvidenceRef, Rejected
-from nabt.cognitive_fde.evidence_law import Witness
+from tools.cognitive_fde.evidence_law import Witness
 
 
 class EvidenceLayersTests(unittest.TestCase):

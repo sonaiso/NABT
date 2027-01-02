@@ -1,7 +1,7 @@
 """Installed FDE owner. External access uses the sole NTP gateway boundary."""
 from __future__ import annotations
 from copy import deepcopy
-from nabt.cognitive_fde import evidence_projection as ranking
+from tools.cognitive_fde import evidence_projection as ranking
 from tools.evidence_lifecycle_v1 import ResourceLimit as BoundaryResourceLimit
 from nabt.cognitive_fde.core import Ledger, Rejected, ResourceLimit, EvidenceRef, node_data
 from nabt.cognitive_fde.fde import FDEEngine, receipt_data
@@ -122,7 +122,7 @@ def run(payload):
         final=engine.evaluate(target);graph=engine.graph_snapshot(tuple(nodes.values()))
         completion=engine.completion_report(target);negative_completion=engine.completion_report(target,False)
         if 'evidence_law' in request:
-            from nabt.cognitive_fde.evidence_layers import curriculum_report
+            from tools.cognitive_fde.evidence_layers import curriculum_report
             report=ranking.project(profile,graph,target_id,receipt_data(final))
             report['curriculum']=curriculum_report()
         replay=FDEEngine(Ledger.replay(engine.ledger.policy,engine.ledger.events),tuple(engine.rules.values()),max_proofs=engine.max_proofs)

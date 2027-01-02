@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from itertools import combinations
 from typing import Sequence
 
-from .core import EvidenceRef, Rejected, ResourceLimit, text
+from nabt.cognitive_fde.core import EvidenceRef, Rejected, ResourceLimit, text
 
 VERSION = 'nabt.evidence-rank.v1'
 FIELDS = ('independent', 'live', 'scoped', 'opposition', 'cover', 'tie', 'floor',

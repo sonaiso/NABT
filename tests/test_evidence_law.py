@@ -7,7 +7,7 @@ from itertools import product
 
 from nabt.cognitive_fde import evidence_sufficiency as es
 from nabt.cognitive_fde.core import EvidenceRef, Rejected, ResourceLimit
-from nabt.cognitive_fde.evidence_law import VERSION, Witness, assess, classify
+from tools.cognitive_fde.evidence_law import VERSION, Witness, assess, classify
 from tools.check_fde_sufficiency import cases
 from tools.cognitive_fde import owner
 from tools.cognitive_fde.evidence_preferences import rows
@@ -171,10 +171,13 @@ class NegativeControls(unittest.TestCase):
         for bits in ('111010111000000', '110010311000100', '111010111000101', '101010311000101'):
             self.assertEqual(classify([int(x) for x in bits]), 'SEARCH')
 
-    def test_batch_preserves_both_signed_families(self):
-        from nabt.cognitive_fde.fde import RelationTarget
+    def test_projection_rejects_stale_target(self):
+        from nabt.cognitive_fde.fde import receipt_data
+        from tools.cognitive_fde.evidence_projection import project
         profile = es.build_profile()
         engine = profile['engine']
-        targets = list(profile['nodes'].values()) + [RelationTarget(k) for k in engine.rules]
-        for target, pair in zip(targets, engine.signed_residuals(targets), strict=True):
-            self.assertEqual(pair, (engine.missing_sets(target), engine.missing_sets(target, False)))
+        target = profile['target']
+        stale = receipt_data(engine.evaluate(profile['nodes'][target]))
+        stale['ledger_version'] += 1
+        with self.assertRaises(Rejected):
+            project(profile, engine.graph_snapshot(), target, stale)

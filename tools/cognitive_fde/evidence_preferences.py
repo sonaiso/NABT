@@ -1,5 +1,5 @@
 """Fictitious contracts, no privileged grants. Pairs supervise proposed actions only."""
-from nabt.cognitive_fde.evidence_law import FIELDS, classify
+from tools.cognitive_fde.evidence_law import FIELDS, classify
 import json
 LAYERS=[
 ('cell','الخلايا','هوية الخلية'),('sound','الصوت','كم الحركة'),('syllable','المقاطع','حدّ المقطع'),

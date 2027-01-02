@@ -10,10 +10,10 @@ import json
 from pathlib import Path
 
 from nabt import alphabet, codec, phonological_modes
-from .core import Rejected, digest
+from nabt.cognitive_fde.core import Rejected, digest
 from .evidence_law import VERSION, assess
 
-_ROOT = Path(__file__).resolve().parents[3]
+_ROOT = Path(__file__).resolve().parents[2]
 _STAGES = 'evidence/learning_completion_v1/stages.json'
 _FRAMEWORK = 'evidence/cognitive_curriculum_v1/learning_framework.json'
 _PINS = {

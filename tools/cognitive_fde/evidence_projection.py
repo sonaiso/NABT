@@ -1,10 +1,10 @@
 """Read-only evidence layer on the actual FDE ledger and signed support graph."""
 from __future__ import annotations
 
-from . import evidence_sufficiency as es
-from .core import EvidenceRef, Rejected, digest, node_data, node_from
+from nabt.cognitive_fde import evidence_sufficiency as es
+from nabt.cognitive_fde.core import EvidenceRef, Rejected, digest, node_data, node_from
 from .evidence_law import VERSION, Witness, assess
-from .fde import RelationTarget, receipt_data
+from nabt.cognitive_fde.fde import RelationTarget, receipt_data
 
 # Finite contrast, conditional on precisely the same defective use of kana.
 # Other constructions and case values lie outside this comparison.
@@ -96,8 +96,9 @@ def project(profile, graph, target_id, target_receipt):
     targets = [node_from(row['target']['formula']['node']) for row in graph['nodes']]
     targets.extend(RelationTarget(row['rule_id']) for row in graph['relations'])
     nodes, relations = [], []
-    for row, target, (positive, negative) in zip(graph['nodes'] + graph['relations'], targets,
-                                                  engine.signed_residuals(targets), strict=True):
+    for row, target in zip(graph['nodes'] + graph['relations'], targets, strict=True):
+        positive = engine.missing_sets(target)
+        negative = engine.missing_sets(target, False)
         relation = isinstance(target, RelationTarget)
         key = target.rule_id if relation else labels.get(target)
         status = rank(profile, None if relation else key, row)

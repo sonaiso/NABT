@@ -18,9 +18,9 @@ LABELS = {"c": "CERTAIN", "p": "PREFERRED", "s": "SEARCH", "x": "CONFLICT", "d":
 
 
 def run():
-    from nabt.cognitive_fde import evidence_law as law
+    from tools.cognitive_fde import evidence_law as law
 
-    if Path(law.__file__).resolve() != ROOT / "src/nabt/cognitive_fde/evidence_law.py":
+    if Path(law.__file__).resolve() != ROOT / "tools/cognitive_fde/evidence_law.py":
         raise ValueError("Unexpected classifier source")
     if tuple(law.FIELDS) != FIELDS:
         raise ValueError("Classifier schema changed")
