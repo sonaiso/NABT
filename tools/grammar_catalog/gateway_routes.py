@@ -24,7 +24,7 @@ DOCUMENT_FAMILIES = ("identity", "progressive-units", "arabic-governors",
 # Per-owner validation still runs; these fields only close the outer boundary.
 ROUTES = {
     "fde.language": (("identity", "signed-inference", "arabic-governors"), ("schema", "text"), ("source_id", "scope")),
-    "cognitive.fde": (("identity", "signed-inference", "evidence-lifecycle", "linguistic-truth"), ("schema", "profile", "initial", "events"), ("target",)),
+    "cognitive.fde": (("identity", "signed-inference", "evidence-lifecycle", "linguistic-truth"), ("schema", "profile", "initial", "events"), ("target", "evidence_law")),
     "ntp": (("identity", "transition-law", "progressive-units", "recursive-source", "rule-learning", "lexical-denotation") + RELATIONAL_FAMILIES, ("operation", "input"), ()),
     "ayat.read": (("rule-routing", "discourse", "arabic-governors"), ("text",), ("withdraw","withdraw_context","question","scene")),
     "text.read": (("recursive-source", "epistemic-measurement", "signed-inference", "arabic-governors", "rule-routing", "rule-learning", "aligned-acquisition", "lexical-denotation", "linguistic-truth", "inflection", "discourse"), ("text",), ("question", "answer", "question_cycle", "question_chain", "witness_recall", "licensed_speech")),

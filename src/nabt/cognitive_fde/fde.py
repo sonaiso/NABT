@@ -355,26 +355,44 @@ class FDEEngine:
         Plans add requested support, not absence of contrary support. Only
         explicit negative evidence can satisfy a negative fact need.
         """
-        if type(polarity) is not bool: raise Rejected('support polarity must be boolean')
-        if isinstance(target,RelationTarget): return self.relation_missing_sets(target.rule_id,polarity)
-        target=as_formula(target); _check_scope(target)
-        version=self.ledger.version; budget=_Budget(self.max_proofs)
-        available=self._derive(budget)
-        result=self._missing(target,polarity,budget,available,{})
-        if self.ledger.version!=version: raise Rejected('ledger changed during gap analysis')
-        return result
+        return self._batch_missing(((target,polarity),))[0]
 
     def relation_missing_sets(self,rule_id,polarity=True):
-        if type(polarity) is not bool: raise Rejected('support polarity must be boolean')
-        if rule_id not in self.rules: raise Rejected('unknown relation/rule ID')
-        version=self.ledger.version; budget=_Budget(self.max_proofs)
-        available=self._derive(budget); rule=self.rules[rule_id]
-        result=self._missing(rule_condition(rule),polarity,budget,available,{})
-        if polarity:
-            license_need=self._license_needs(rule)
-            result=_both(result,license_need,budget)
-        if self.ledger.version!=version: raise Rejected('ledger changed during relation gap analysis')
-        return result
+        return self.missing_sets(RelationTarget(rule_id),polarity)
+
+    def _batch_missing(self,queries):
+        """Share one derivation, charging its cost against each original query."""
+        version=self.ledger.version
+        available=None
+        spent=0
+        reports=[]
+        for target,polarity in queries:
+            if type(polarity) is not bool: raise Rejected('support polarity must be boolean')
+            relation=isinstance(target,RelationTarget)
+            if relation:
+                if target.rule_id not in self.rules: raise Rejected('unknown relation/rule ID')
+                rule=self.rules[target.rule_id]
+                expr=rule_condition(rule)
+            else:
+                expr=as_formula(target)
+                _check_scope(expr)
+            budget=_Budget(self.max_proofs)
+            if available is None:
+                available=self._derive(budget)
+                spent=budget.used
+            else:
+                budget.used=spent
+            result=self._missing(expr,polarity,budget,available,{})
+            if relation and polarity:
+                result=_both(result,self._license_needs(rule),budget)
+            if self.ledger.version!=version: raise Rejected('ledger changed during gap analysis')
+            reports.append(result)
+        return tuple(reports)
+
+    def signed_residuals(self,targets):
+        """Both polarities over a single pinned graph, without mixing alternatives."""
+        rows=self._batch_missing((t,p) for t in targets for p in (True,False))
+        return tuple(zip(rows[::2],rows[1::2],strict=True))
 
     @staticmethod
     def executable_plans(plans):

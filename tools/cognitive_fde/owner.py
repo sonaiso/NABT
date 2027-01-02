@@ -1,6 +1,7 @@
 """Installed FDE owner. External access uses the sole NTP gateway boundary."""
 from __future__ import annotations
 from copy import deepcopy
+from nabt.cognitive_fde import evidence_projection as ranking
 from tools.evidence_lifecycle_v1 import ResourceLimit as BoundaryResourceLimit
 from nabt.cognitive_fde.core import Ledger, Rejected, ResourceLimit, EvidenceRef, node_data
 from nabt.cognitive_fde.fde import FDEEngine, receipt_data
@@ -16,8 +17,10 @@ def _require(condition,message):
 def validate(payload):
     from .profiles import profile_ids
     required={'schema','profile','initial','events'}
-    _require(type(payload) is dict and required<=payload.keys() and set(payload)<=required|{'target'},
-             'FDE requires only schema/profile/initial/events/optional target')
+    _require(type(payload) is dict and required<=payload.keys() and set(payload)<=required|{'target','evidence_law'},
+             'FDE requires only schema/profile/initial/events/optional target/evidence_law')
+    if 'evidence_law' in payload:
+        _require(payload['evidence_law']==ranking.VERSION, 'Unknown installed evidence law')
     _require(payload['schema']==SCHEMA,'Unknown installed FDE request schema')
     _require(type(payload['profile']) is str and payload['profile'] in profile_ids(),'Unknown installed FDE profile')
     _require(type(payload['initial']) is list and all(type(x) is str and x for x in payload['initial']),
@@ -102,6 +105,8 @@ def run(payload):
             timeline[-1]['matrix_projection']=projected
         sufficiency=sufficiency_snapshot(profile,target_id)
         if sufficiency is not None:timeline[-1]['sufficiency']=sufficiency
+        if 'evidence_law' in request:
+            timeline[-1]['evidence_rank']=ranking.rank(profile,target_id,timeline[-1]['target'])
         prior.append(receipt)
     try:
         for identity in request['initial']:
@@ -116,6 +121,10 @@ def run(payload):
             record(event,applied)
         final=engine.evaluate(target);graph=engine.graph_snapshot(tuple(nodes.values()))
         completion=engine.completion_report(target);negative_completion=engine.completion_report(target,False)
+        if 'evidence_law' in request:
+            from nabt.cognitive_fde.evidence_layers import curriculum_report
+            report=ranking.project(profile,graph,target_id,receipt_data(final))
+            report['curriculum']=curriculum_report()
         replay=FDEEngine(Ledger.replay(engine.ledger.policy,engine.ledger.events),tuple(engine.rules.values()),max_proofs=engine.max_proofs)
         replay_equal=replay.graph_snapshot(tuple(nodes.values()))==graph
         _require(replay_equal,'Internal event replay differs from final graph')
@@ -138,4 +147,6 @@ def run(payload):
         result['support_matrix']=projection.matrix.data()
         result['knowledge_delta']=timeline[-1]['knowledge_delta']
     if 'sufficiency' in timeline[-1]:result['sufficiency']=timeline[-1]['sufficiency']
+    if 'evidence_law' in request:
+        result['evidence_law']=report
     return result

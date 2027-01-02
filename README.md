@@ -1,5 +1,7 @@
 # NABT — نواة جبرية مستقلة للغة المرخّصة
 
+[دستور الشاهد وترتيب الاقتراح وحدود الاعتماد في FDE وNTP](docs/EVIDENCE_CONSTITUTION_V1_AR.md)
+
 [قانون استعادة الحكم وأسانيده وبدائله ومصفوفة SLGE](docs/SLGE15_AR.md) · [صفوف علّام المستخدمة في التشغيل](docs/FIBER116_AR.md) · [أوزان تركيب الإفادة](docs/NTP_IFADAH_V2_AR.md).
 
 مدخل NTP الموحد: `PYTHONPATH=src:. python -m tools.ntp read --text 'زيد حكيم'`.
