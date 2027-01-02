@@ -1,0 +1,118 @@
+name: NABT selected 71 exact-Python qualification
+
+on:
+  push:
+    branches: [codex/qualify-ce65-supplemental71-001]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: nabt-supplemental71-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  selected-methods:
+    name: Selected 71 on Python ${{ matrix.python }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ['3.11.18', '3.12.16', '3.13.18']
+    steps:
+      - name: Read the reviewed harness commit
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Pin and retain harness inputs outside the product checkout
+        run: |
+          set -euo pipefail
+          export SETUP_DIR="$RUNNER_TEMP/nabt-supplemental71-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-${{ matrix.python }}"
+          mkdir "$SETUP_DIR"
+          echo "SETUP_DIR=$SETUP_DIR" >> "$GITHUB_ENV"
+          python - <<'PY'
+          import hashlib,json,os,pathlib,shutil,sys
+          source=pathlib.Path(".github/qualification/supplemental71")
+          destination=pathlib.Path(os.environ["SETUP_DIR"])
+          pins={
+              "runner.py":"9f63ec6f593c5a3087fa1e0dba119e35c6e0b1bc",
+              "selection.json":"1fbcf7e82e37935007b428a609a8eccc81066f31",
+              "source_matrix.json":"a4016ef9c8ec3ad1e470a5a5d3d5a92294077a52",
+          }
+          records={}
+          for name,expected in pins.items():
+              raw=(source/name).read_bytes()
+              actual=hashlib.sha1(b"blob "+str(len(raw)).encode()+b"\0"+raw).hexdigest()
+              if actual!=expected:raise SystemExit("HARNESS_BLOB_MISMATCH:"+name)
+              (destination/name).write_bytes(raw)
+              records[name]={"git_blob":actual,"sha256":hashlib.sha256(raw).hexdigest(),"bytes":len(raw)}
+          receipt={"harness_github_sha":os.environ["GITHUB_SHA"],
+                   "harness_ref":os.environ["GITHUB_REF"],
+                   "run_id":os.environ["GITHUB_RUN_ID"],"run_attempt":os.environ["GITHUB_RUN_ATTEMPT"],
+                   "product_head":"ce65a337b333486db427ace3bef9a1866658c917",
+                   "product_tree":"411112c11f44a83dcf90c4cf64c4582664a0cfd5",
+                   "python":sys.version,"inputs":records,"preparation_is_not_test_success":True}
+          (destination/"harness_identity.json").write_text(json.dumps(receipt,indent=2)+"\n")
+          print(json.dumps(receipt,sort_keys=True))
+          PY
+          python -m py_compile "$SETUP_DIR/runner.py"
+      - name: Check out the immutable product into the original workspace root
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ce65a337b333486db427ace3bef9a1866658c917
+          persist-credentials: false
+          clean: true
+      - name: Install only the decompressor for the hash-verified Lean archive
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install --no-install-recommends -y zstd
+      - name: Prepare verified wheels, six native owners and pinned source bytes
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python -B "$SETUP_DIR/runner.py" prepare \
+            --manifest "$SETUP_DIR/selection.json" \
+            --product "$GITHUB_WORKSPACE" \
+            --output "$SETUP_DIR/evidence" \
+            --python-version "${{ matrix.python }}" \
+            2>&1 | tee "$SETUP_DIR/controller-prepare.log"
+      - name: Execute the exact 71 methods once and reject all skips
+        run: |
+          set -euo pipefail
+          python -B "$SETUP_DIR/runner.py" run \
+            --manifest "$SETUP_DIR/selection.json" \
+            --product "$GITHUB_WORKSPACE" \
+            --output "$SETUP_DIR/evidence" \
+            --python-version "${{ matrix.python }}" \
+            2>&1 | tee "$SETUP_DIR/controller-run.log"
+      - name: Display complete receipts and bounded raw-log tails
+        if: always()
+        run: |
+          set -euo pipefail
+          test -f "$SETUP_DIR/runner.py"
+          python -B "$SETUP_DIR/runner.py" report \
+            --manifest "$SETUP_DIR/selection.json" \
+            --product "$GITHUB_WORKSPACE" \
+            --output "$SETUP_DIR/evidence" \
+            --python-version "${{ matrix.python }}" \
+            2>&1 | tee "$SETUP_DIR/controller-report.log"
+      - name: Retain full raw evidence independently of the job conclusion
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ce65-supplemental71-${{ matrix.python }}-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ env.SETUP_DIR }}/runner.py
+            ${{ env.SETUP_DIR }}/selection.json
+            ${{ env.SETUP_DIR }}/source_matrix.json
+            ${{ env.SETUP_DIR }}/harness_identity.json
+            ${{ env.SETUP_DIR }}/controller-*.log
+            ${{ env.SETUP_DIR }}/evidence/
+          if-no-files-found: error
+          retention-days: 30
