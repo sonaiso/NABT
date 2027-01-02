@@ -1,0 +1,173 @@
+{
+  "source_sha256": "a1d12923815341face765083805d2148ed2d9f5cc3f7d6665219d887675d8c46",
+  "split": {
+    "train_words": 64665,
+    "test_words": 12763,
+    "test_roots": 325,
+    "train_roots": 1317,
+    "core_words": 59982,
+    "inner_dev_occurrences": 4683,
+    "same_frozen_qac_split": true
+  },
+  "qac": {
+    "n": 12763,
+    "baseline_joint_any": 6590,
+    "new_joint_any": 9825,
+    "new_root_any": 10156,
+    "new_joint_candidates": 368949,
+    "base_joint_candidates": 35306,
+    "rule_rank_top_joint": 5042,
+    "trained_top_joint": 6146,
+    "newly_recovered": 3235
+  },
+  "old_gap_6114": {
+    "original_6114": 6114,
+    "recovered": 3235,
+    "remaining": 2879
+  },
+  "scope_by_prior": {
+    "gold_root_missing_in_joint_parse": {
+      "n": 6114,
+      "new_joint_any": 3235,
+      "newly_recovered": 3235
+    },
+    "ambiguity_or_multiple_analyses": {
+      "n": 6590,
+      "new_joint_any": 6590,
+      "newly_recovered": 0
+    },
+    "gold_segmentation_not_generated": {
+      "n": 59,
+      "new_joint_any": 0,
+      "newly_recovered": 0
+    }
+  },
+  "recovery_rule_occurrences": {
+    "R00": 3235,
+    "R02": 687,
+    "R05": 782,
+    "R03": 1318,
+    "R01": 674
+  },
+  "external": {
+    "n": 2033,
+    "any_reference": 1742,
+    "top_reference": 741,
+    "no_candidate": 7,
+    "candidate_total": 16590,
+    "novel_root_n": 984,
+    "novel_root_any": 782,
+    "novel_root_top": 277
+  },
+  "external_files": {
+    "0450AbuHasanMawardi.HawiKabir-sample.csv": {
+      "sha256": "b5eb5623d66b2f8482a94318b3408cbf05a5d8587ff114ea1593eafbd43ea214",
+      "counts": {
+        "n": 668,
+        "any_reference": 583,
+        "top_reference": 246,
+        "no_candidate": 3,
+        "candidate_total": 5375,
+        "novel_root_n": 339,
+        "novel_root_any": 276,
+        "novel_root_top": 97,
+        "excluded_nonroot_or_invalid": 317
+      }
+    },
+    "0460ShaykhTusi.Mabsut-sample.csv": {
+      "sha256": "80a3278e8305c7a58e91098d7ff21466d1c11a55f102322817c2d5ef9d09c5df",
+      "counts": {
+        "n": 645,
+        "any_reference": 563,
+        "top_reference": 260,
+        "no_candidate": 3,
+        "candidate_total": 5157,
+        "novel_root_n": 307,
+        "novel_root_any": 257,
+        "novel_root_top": 104,
+        "excluded_nonroot_or_invalid": 336
+      }
+    },
+    "0483IbnAhmadSarakhsi.Mabsut-sample.csv": {
+      "sha256": "4947878c112b9a3b949ee6ccf18ec844e54e1b9a012d175e6e0bf2d628d04c8b",
+      "counts": {
+        "n": 720,
+        "any_reference": 596,
+        "top_reference": 235,
+        "no_candidate": 1,
+        "candidate_total": 6058,
+        "novel_root_n": 338,
+        "novel_root_any": 249,
+        "novel_root_top": 76,
+        "excluded_nonroot_or_invalid": 276
+      }
+    }
+  },
+  "head": {
+    "model": "linear-logistic neural proposal head; no authority",
+    "dimensions": 11,
+    "weights": [
+      -0.9289847710595802,
+      0.19075210092936745,
+      0.013010729681101577,
+      0.09225726832979293,
+      0.07967859205903734,
+      0.7657242617754264,
+      0.856088144704092,
+      0.27071433990758254,
+      0.25528007599122066,
+      -0.40517502814870526,
+      0.035507914537399654
+    ],
+    "initial_weights": [
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "mean": [
+      0.0,
+      1.2591919981445288,
+      3.5576513410153314,
+      0.24676189323326475,
+      0.13630311100351047,
+      0.2887059678005084,
+      0.8346447161360611,
+      0.8726133822692766,
+      0.7290884880765041,
+      1.9915869749425008,
+      3.94894779422922
+    ],
+    "std": [
+      1.0,
+      3.0923053704564025,
+      2.2619717151516,
+      0.4311269665436612,
+      0.34416693225209477,
+      0.45316093383800266,
+      0.3715008936224163,
+      0.2399595471811004,
+      0.4444304947129181,
+      0.7209587638211861,
+      2.4899249564746655
+    ],
+    "train_rows": 16522,
+    "positive_rows": 1557,
+    "dev_cases": 1557,
+    "loss_before": 1.3862943611198906,
+    "loss_after": 0.9511178965689634,
+    "changed": 11,
+    "root_disjoint_inner": true,
+    "no_outer_or_external_labels": true,
+    "promotion": "UNAPPROVED_RESEARCH_CANDIDATE"
+  },
+  "rule_patterns": 2309,
+  "scope": "Proposals only. External root-only unvowelled comparison; no reference segments. QAC exposes historical corpus; no training on external and no final approval."
+}
