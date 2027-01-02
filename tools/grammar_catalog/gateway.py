@@ -210,6 +210,7 @@ def catalog():
                 {"id": gateway_routes.MATRIX_OPERATION, "proof_families": list(gateway_routes.MATRIX_FAMILIES)},
                 {"id": gateway_routes.FIBER_OPERATION, "proof_families": list(gateway_routes.FIBER_FAMILIES)},
                 {"id": gateway_routes.TAKMIL_OPERATION, "proof_families": list(gateway_routes.TAKMIL_FAMILIES)},
+                {"id": gateway_routes.A116_JOINT_OPERATION, "proof_families": list(gateway_routes.A116_JOINT_FAMILIES)},
                 {"id": gateway_routes.LAFZ_CELLS_OPERATION, "proof_families": list(gateway_routes.LAFZ_CELLS_FAMILIES)},
                 {"id": gateway_routes.DOCUMENT_OPERATION, "proof_families": list(gateway_routes.DOCUMENT_FAMILIES)}],
             "proof_test_links": links, "internal_interfaces_are_public_outputs": False}

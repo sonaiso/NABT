@@ -155,3 +155,18 @@ masdar-matrix:
 	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/masdar_check.py --lean "$(LEAN)"
 
 check relational-bridge: masdar-matrix
+
+# Joint finite coverage extends the existing fiber/NTP gate, not the theorem registry.
+.PHONY: a116-joint-check
+a116-joint-check:
+	mkdir -p $(EVIDENCE_DIR)
+	cd formal && $(LAKE) build Nabt.Law
+	(cd formal && $(LAKE) env lean -j1 -DwarningAsError=true --run ../integrations/fiber116/JointRelations.lean) > $(EVIDENCE_DIR)/joint-lean-counts.csv
+	PYTHONPATH=src:. $(PYTHON) -B integrations/fiber116/check_joint_counts.py < $(EVIDENCE_DIR)/joint-lean-counts.csv
+	PYTHONPATH=src:. $(PYTHON) -B -m unittest tests.test_a116_joint -v
+	PYTHONPATH=src:. $(PYTHON) -B -m tools.lexical_training.train_a116_joint_missing --check
+	$(PYTHON) -B integrations/fiber116/check_joint_frontiers.py
+	PYTHONPATH=src:. $(PYTHON) -m tools.ntp run --request examples/io_gateway/a116_joint.json --output $(EVIDENCE_DIR)/a116-joint.json
+	PYTHONPATH=src:. $(PYTHON) -m tools.ntp verify --request examples/io_gateway/a116_joint.json --receipt $(EVIDENCE_DIR)/a116-joint.json
+
+check io-gateway-native ntp-check: a116-joint-check

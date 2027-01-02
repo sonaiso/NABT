@@ -72,6 +72,9 @@ def validate(payload):
     elif op == routes.TAKMIL_OPERATION:
         from .document116.takmil import validate as validate_takmil
         validate_takmil(payload["input"])
+    elif op == routes.A116_JOINT_OPERATION:
+        from .a116_joint import validate as validate_a116_joint
+        validate_a116_joint(payload['input'])
     elif op == routes.LAFZ_CELLS_OPERATION:
         from .lafz_cells import validate as validate_lafz_cells
         validate_lafz_cells(payload['input'])
@@ -401,6 +404,8 @@ def execute(route, payload, *, inside_worker=False):
         raise ValueError('Fiber116 requires the NTP envelope')
     elif route == routes.TAKMIL_OPERATION:
         raise ValueError("Takmil requires the NTP envelope")
+    elif route == routes.A116_JOINT_OPERATION:
+        raise ValueError('A116 joint coverage requires the NTP envelope')
     elif route == routes.LAFZ_CELLS_OPERATION:
         raise ValueError('Lafz cells requires the NTP envelope')
     elif route == routes.DOCUMENT_OPERATION:
@@ -427,6 +432,11 @@ def execute(route, payload, *, inside_worker=False):
               'recursive_observations': [], 'authority': 'ORIGINAL_OWNER_CONDITIONS',
               'observation_coverage': 'NO_TEXT_FIELD',
               'neural_selection_permitted': False, 'world_truth_established': False}
+    if operation == routes.A116_JOINT_OPERATION:
+        result.update(representation_source='CANONICAL_A116_CELLS',
+                      authority='FINITE_SHAPE_ONLY',
+                      observation_coverage='DECLARED_PREMISE_AVAILABILITY_ONLY')
+        return result
     if operation == routes.LAFZ_CELLS_OPERATION:
         result.update(representation_source='EXACT_UTF8_BYTES_WITH_DECLARED_OCCURRENCES',
                       authority='ENCODING_ONLY',
