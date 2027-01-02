@@ -1,0 +1,309 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "-m",
+        "pip",
+        "download",
+        "--disable-pip-version-check",
+        "--no-cache-dir",
+        "--only-binary=:all:",
+        "--no-deps",
+        "--index-url",
+        "https://pypi.org/simple",
+        "--dest",
+        "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/work/wheels",
+        "numpy==2.3.5",
+        "cryptography==50.0.2",
+        "cffi==2.1.1",
+        "pycparser==3.12"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:12:30.577335+00:00",
+      "label": "download_wheels",
+      "logs": [
+        {
+          "bytes": 1716,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/download_wheels/stdout.log",
+          "sha256": "e5bf6648abff1fe058285f9f21ac355b910a1adcb81e3dd3e8097fa4a4c8606d"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/download_wheels/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 2.552207,
+      "started": "2027-01-02T01:12:28.024492+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "-m",
+        "pip",
+        "install",
+        "--disable-pip-version-check",
+        "--no-index",
+        "--no-deps",
+        "--force-reinstall",
+        "--find-links",
+        "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/work/wheels",
+        "--require-hashes",
+        "-r",
+        "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/resolved_requirements.txt"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:12:33.094443+00:00",
+      "label": "install_verified_wheel_bundle",
+      "logs": [
+        {
+          "bytes": 1313,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/install_verified_wheel_bundle/stdout.log",
+          "sha256": "e74fca62326e09664106be07b6810ec54fc2b0ffad14790ee80f468bcc2489ca"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/install_verified_wheel_bundle/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 2.49602,
+      "started": "2027-01-02T01:12:30.598125+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "-c",
+        "import json,numpy,cffi,pycparser,cryptography; from cryptography.hazmat.primitives.ciphers.aead import AESGCM; print(json.dumps({'numpy':numpy.__version__,'cryptography':cryptography.__version__,'cffi':cffi.__version__,'pycparser':pycparser.__version__}))"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:12:33.184633+00:00",
+      "label": "verify_dependency_imports",
+      "logs": [
+        {
+          "bytes": 83,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/verify_dependency_imports/stdout.log",
+          "sha256": "d4d6206bae9f29864b39c77c02aefd2dc01495d1695eb1a819a2db5dcc14a09b"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/verify_dependency_imports/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 0.08883,
+      "started": "2027-01-02T01:12:33.095397+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "/home/runner/work/NABT/NABT/tools/bootstrap_lean.py",
+        "--destination",
+        "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/work/lean"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:12:42.655850+00:00",
+      "label": "bootstrap_lean",
+      "logs": [
+        {
+          "bytes": 224,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/bootstrap_lean/stdout.log",
+          "sha256": "080adb05c7eca6ce40c40a4e5f65c89b5895b77662250209d634f559aae3f989"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/bootstrap_lean/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 9.466221,
+      "started": "2027-01-02T01:12:33.189236+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/work/lean/lean-4.34.1-linux/bin/lean",
+        "--version"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:12:42.829702+00:00",
+      "label": "lean_version",
+      "logs": [
+        {
+          "bytes": 106,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/lean_version/stdout.log",
+          "sha256": "355a9a028f81641782d75d6e6b58dec70f29d2f61238a9e271690259d9bf5680"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/lean_version/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 0.030378,
+      "started": "2027-01-02T01:12:42.776930+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/work/lean/lean-4.34.1-linux/bin/lake",
+        "--dir",
+        "/home/runner/work/NABT/NABT/formal",
+        "build",
+        "classicalSemanticProbe",
+        "epistemicMeasurement",
+        "lexicalDenotation",
+        "licensedInference",
+        "scopedCompositionProbe",
+        "verifiedReading"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:13:07.373535+00:00",
+      "label": "build_six_native",
+      "logs": [
+        {
+          "bytes": 4349,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/build_six_native/stdout.log",
+          "sha256": "680fe03b2dc6c290694c9a254f69636bd060f67a5872f03b49e3f178213360db"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/build_six_native/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 24.514319,
+      "started": "2027-01-02T01:12:42.847295+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "/home/runner/work/NABT/NABT/tools/fetch_qac_source.py",
+        "--output",
+        "/home/runner/work/NABT/NABT/artifacts/local/external/quranic-corpus-morphology-0.4.txt.gz"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:13:07.495023+00:00",
+      "label": "fetch_qac",
+      "logs": [
+        {
+          "bytes": 558,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/fetch_qac/stdout.log",
+          "sha256": "a2deee32f386598d967cdf1a01c0fd247bb7e5c2eab7ca93e7138de4bcdcae40"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/fetch_qac/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 0.115245,
+      "started": "2027-01-02T01:13:07.379376+00:00",
+      "status": "EXIT_ZERO"
+    },
+    {
+      "argv": [
+        "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python",
+        "/home/runner/work/NABT/NABT/tools/fetch_lisan_source.py",
+        "--output",
+        "/home/runner/work/NABT/NABT/artifacts/local/lisan.txt"
+      ],
+      "cwd": "/home/runner/work/NABT/NABT",
+      "exit_code": 0,
+      "finished": "2027-01-02T01:13:07.691904+00:00",
+      "label": "fetch_lisan",
+      "logs": [
+        {
+          "bytes": 98,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/fetch_lisan/stdout.log",
+          "sha256": "e653622c9a361c3e85fb9536d2b7fff77eca5a63977dbaf49d15d4795d77bcac"
+        },
+        {
+          "bytes": 0,
+          "mode": 420,
+          "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/evidence/commands/fetch_lisan/stderr.log",
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        }
+      ],
+      "seconds": 0.19592,
+      "started": "2027-01-02T01:13:07.495732+00:00",
+      "status": "EXIT_ZERO"
+    }
+  ],
+  "dependency_integrity_scope": "Publisher wheel hashes checked before force-installation; only dependency versions, not site-packages file bytes, compared after execution.",
+  "finished": "2027-01-02T01:13:08.269774+00:00",
+  "harness_github_sha": "360c4825bff77947bb59a1c422c85f4a5268c0fe",
+  "identity_adapter": {
+    "check_run_is_product_head": false,
+    "child_github_sha": "ce65a337b333486db427ace3bef9a1866658c917",
+    "harness_github_sha": "360c4825bff77947bb59a1c422c85f4a5268c0fe",
+    "reason": "ProofLab expects the actual product Git HEAD"
+  },
+  "inputs": {
+    "manifest": {
+      "bytes": 11206,
+      "mode": 420,
+      "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/selection.json",
+      "sha256": "d8944612f3d908d831adec812b2a9bfb9b48668a887f386770ae585b8f21faf8"
+    },
+    "runner": {
+      "bytes": 31626,
+      "mode": 420,
+      "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/runner.py",
+      "sha256": "06352827b6ec0401fb7e3c5d1f0972d42c82f7f40aa7c38f803d128733e4612e"
+    },
+    "source_matrix": {
+      "bytes": 685333,
+      "mode": 420,
+      "path": "/home/runner/work/_temp/nabt-supplemental71-53227717600-1-3.13.18/source_matrix.json",
+      "sha256": "1efdcdf672060aeb601aeffdbd863dec6d48c8a9b4fa23ea8fa75df4602264d1"
+    }
+  },
+  "no_production_promotion": true,
+  "phase": "prepare",
+  "product_head": "ce65a337b333486db427ace3bef9a1866658c917",
+  "product_tree": "411112c11f44a83dcf90c4cf64c4582664a0cfd5",
+  "python": {
+    "executable": {
+      "bytes": 17752,
+      "mode": 511,
+      "path": "/opt/hostedtoolcache/Python/3.13.18/x64/bin/python3.13",
+      "sha256": "5d782b88e6d48cc376d3e4b890539876ccaf7235acb1a265b7880ba471432cba"
+    },
+    "full_version": "3.13.18 (main, Oct 26 2026, 14:20:56) [GCC 13.3.0]",
+    "optimize": 0,
+    "version": "3.13.18"
+  },
+  "qualification": "NOT_GRANTED",
+  "schema": "nabt.supplemental71.execution.v1",
+  "source_unchanged": true,
+  "started": "2027-01-02T01:12:26.637193+00:00",
+  "status": "PREPARED_ONLY"
+}
