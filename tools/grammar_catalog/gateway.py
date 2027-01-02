@@ -127,6 +127,7 @@ def snapshot():
             value["files"][relative] = "UNAVAILABLE"
     # Bind optional style and usage source bytes, including their absence.
     optional_sources = ("evidence/cognitive_curriculum_v1/learning_framework.json",
+                        "evidence/learning_completion_v1/stages.json",
                         STYLE_FILE, "evidence/linguistic_truth_v1/source_inventory.json",) + tuple(
         "evidence/linguistic_truth_v1/sources/"+name for name in (
             "shakhsiyya3_linguistic_truth_selected.txt", "shakhsiyya3_command_supplement.txt",

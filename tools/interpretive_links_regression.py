@@ -44,11 +44,11 @@ PREREQUISITE_DEPENDENCIES = ROOT / "evidence/fde_sufficiency_v0_6/oracle_depende
 PREREQUISITE_DEPENDENCIES_SHA = "53fc3f48cdf198c0952055d60c352005954d89671a3bcfda20d9bcb34ccf8ff6"
 LAFZ_DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v7.json"
 LAFZ_DEPENDENCIES_SHA = "4f4bd1b2139a9918ba8b169ce2c3c3231abb673597ce4ffa766de29c8182d548"
-DEPENDENCIES = ROOT / "evidence/lafz_binary_bridge_v2/oracle_dependency_freeze_v8.json"
+DEPENDENCIES = ROOT / "evidence/fde_evidence_rank_v1/oracle_dependency_freeze_v9.json"
 PREVIOUS_DEPENDENCIES_SHA = "6e8dde893aa919dec0dd23e37a7882b228d45d977743526ef2178483599fabb3"
 BASELINE_SHA = "1ca1469c18749b3ba7160c54029bfd449621ffdb97782a832325bdbf6a885080"
 VERSION = "nabt.interpretive-links-oracle-regression.v1"
-FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v8"
+FREEZE_VERSION = "nabt.interpretive-links-oracle-dependencies.v9"
 try:
     from tools import fde_runtime_migration as runtime_migration
     from tools import lafz_runtime_migration as lafz_migration
@@ -245,6 +245,7 @@ def dependency_paths():
                 "Retained v7 dependency changed: " + row["path"])
     paths.update(row["path"] for row in prior_lafz["files"])
     paths.update(budget_successor.dependency_paths())
+    paths.update(budget_successor.proof_reference_successor.dependencies())
     return paths
 
 
@@ -258,7 +259,7 @@ def freeze_dependencies():
         runtime_paths = {row["path"] for row in json.loads(RUNTIME.read_bytes())["files"]}
         paths = dependency_paths() | {row["path"] for row in snapshot["files"] if row["path"] not in runtime_paths}
         value = {"schema": FREEZE_VERSION, "runtime_freeze_sha256": RUNTIME_SHA,
-            "previous_dependency_freeze_sha256": LAFZ_DEPENDENCIES_SHA,
+            "previous_dependency_freeze_sha256": budget_successor.proof_reference_successor.PRIOR_SHA,
             "original_dependency_freeze_sha256": PRIOR_DEPENDENCIES_SHA,
             "created_utc": datetime.now(timezone.utc).isoformat(),
             "phase": "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
@@ -273,7 +274,7 @@ def check_dependencies():
     raw = DEPENDENCIES.read_bytes()
     value = json.loads(raw)
     require(value["schema"] == FREEZE_VERSION and value["runtime_freeze_sha256"] == RUNTIME_SHA
-            and value["previous_dependency_freeze_sha256"] == LAFZ_DEPENDENCIES_SHA
+            and value["previous_dependency_freeze_sha256"] == budget_successor.proof_reference_successor.PRIOR_SHA
             and value["original_dependency_freeze_sha256"] == PRIOR_DEPENDENCIES_SHA
             and value["phase"] == "EXPOSED_REGRESSION_NOT_A_NEW_BLIND_EXPERIMENT",
             "Unapproved current oracle dependency profile")

@@ -19,12 +19,13 @@ fde-sufficiency-prerequisites: fde-goals-proof
 
 fde-sufficiency-test: fde-sufficiency-prerequisites
 	PYTHONPATH=src:. $(PYTHON) -m unittest discover -s tests -p 'test_fde*.py' -v
-	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_evidence_sufficiency tests.test_ntp_cli -v
+	PYTHONPATH=src:. $(PYTHON) -m unittest tests.test_evidence_sufficiency tests.test_evidence_layers tests.test_ntp_cli -v
+	PYTHONPATH=src:. $(PYTHON) tools/check_evidence_law.py
 	PYTHONPATH=src:. $(PYTHON) -m tools.check_fde_refinement
 	PYTHONPATH=src:. $(PYTHON) -m tools.evaluate_fde_language --output $(EVIDENCE_DIR)/fde-language-external.json
 
 fde-sufficiency-native: fde-sufficiency-prerequisites
-	PYTHONPATH=src:. NABT_FDE_GATEWAY_LIVE=1 $(PYTHON) -m unittest tests.test_fde_native -v
+	PYTHONPATH=src:. NABT_FDE_GATEWAY_LIVE=1 $(PYTHON) -m unittest tests.test_fde_native tests.test_evidence_law -v
 	PYTHONPATH=src:. $(PYTHON) -m tools.check_fde_sufficiency --output $(EVIDENCE_DIR)/fde-sufficiency-gateway
 
 check: fde-sufficiency-test fde-sufficiency-native

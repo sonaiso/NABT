@@ -5,6 +5,10 @@ import io
 import json
 from pathlib import Path, PurePosixPath
 import tarfile
+try:
+    from tools import proof_reference_successor
+except ModuleNotFoundError:
+    import proof_reference_successor
 
 ROOT = Path(__file__).resolve().parents[1]
 DIRECTORY = ROOT / "evidence/lafz_binary_bridge_v2"
@@ -92,6 +96,7 @@ def historical_bytes(value=None):
 
 def predecessor_bytes(name, raw):
     require(type(raw) is bytes, "Budget predecessor input must be bytes")
+    raw = proof_reference_successor.predecessor_bytes(name, raw)
     if name not in PATHS:
         return raw
     value = manifest()
